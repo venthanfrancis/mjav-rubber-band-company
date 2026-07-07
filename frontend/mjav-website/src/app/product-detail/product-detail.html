@@ -1,0 +1,110 @@
+@if (product) {
+<section class="product-detail-page">
+  <div class="detail-container">
+    <a routerLink="/products" class="back-link">Back to Products</a>
+
+    <section class="product-hero">
+      <div class="hero-content">
+        <p class="section-label">Wholesale Product</p>
+        <h1>{{ product.name }}</h1>
+        <p class="hero-description">{{ product.description }}</p>
+
+        <div class="hero-actions">
+          <a routerLink="/enquiry" class="primary-button">Request Bulk Enquiry</a>
+          <a routerLink="/contact-us" class="secondary-button">Contact MJAV</a>
+        </div>
+      </div>
+
+      <div class="hero-image-panel">
+        <img [src]="product.image" [alt]="product.name" />
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      @for (card of summaryCards; track card.label) {
+      <article class="summary-card">
+        <span>{{ card.label }}</span>
+        <strong>{{ card.value }}</strong>
+      </article>
+      }
+    </section>
+
+    <section class="detail-layout">
+      <article class="detail-panel">
+        <p class="section-label">Product Overview</p>
+        <h2>Built for repeat wholesale supply</h2>
+        <p>
+          {{ product.name }} is suitable for businesses that need dependable rubber bands
+          in bulk quantity for packaging, bundling, sorting, and distribution requirements.
+        </p>
+
+        <div class="tag-section">
+          <h3>Available Colors</h3>
+          <div class="tag-list">
+            @for (color of product.colors; track color) {
+            <span>{{ color }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="tag-section">
+          <h3>Available Sizes</h3>
+          <div class="tag-list">
+            @for (size of product.sizes; track size) {
+            <span>{{ size }}</span>
+            }
+          </div>
+        </div>
+      </article>
+
+      <aside class="detail-panel">
+        <p class="section-label">Best For</p>
+        <h2>Recommended use</h2>
+
+        <div class="use-list">
+          @for (item of product.bestFor; track item) {
+          <div>
+            <span></span>
+            <strong>{{ item }}</strong>
+          </div>
+          }
+        </div>
+      </aside>
+    </section>
+
+    <section class="spec-panel">
+      <div class="spec-heading">
+        <p class="section-label">Specifications</p>
+        <h2>Product supply details</h2>
+      </div>
+
+      <div class="spec-table">
+        @for (spec of specifications; track spec.label) {
+        <div class="spec-row">
+          <span>{{ spec.label }}</span>
+          <strong>{{ spec.value }}</strong>
+        </div>
+        }
+      </div>
+    </section>
+
+    <section class="detail-cta">
+      <div>
+        <p class="section-label">Wholesale Enquiry</p>
+        <h2>Need {{ product.name }} in tons?</h2>
+        <span>Share your quantity, size, color, packaging, and delivery requirements with MJAV.</span>
+      </div>
+
+      <a routerLink="/enquiry" class="primary-button">Send Enquiry</a>
+    </section>
+  </div>
+</section>
+} @else {
+<section class="product-detail-page">
+  <div class="detail-container not-found">
+    <h1>Product Not Found</h1>
+    <p>The product you are looking for does not exist.</p>
+    <a routerLink="/products" class="primary-button">Back to Products</a>
+  </div>
+</section>
+}

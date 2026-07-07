@@ -1,0 +1,184 @@
+<section class="enquiry-page">
+    <div class="enquiry-container">
+        <div class="enquiry-hero">
+            <p class="page-label">BUSINESS ENQUIRY</p>
+            <h1>Send Your Bulk Rubber Band Requirement</h1>
+            <p>
+                Share your product, quantity, color, and supply requirements.
+                MJAV supports wholesalers, distributors, packaging businesses,
+                and industrial buyers with large-volume rubber band supply.
+            </p>
+        </div>
+
+        <div class="enquiry-layout">
+            <form class="enquiry-form" [formGroup]="enquiryForm" (ngSubmit)="onSubmit()">
+                <div class="form-heading">
+                    <p class="page-label">ENQUIRY FORM</p>
+                    <h2>Request Product Information</h2>
+                </div>
+
+                <div class="form-row">
+                    <label>Full Name</label>
+                    <input type="text" formControlName="fullName" placeholder="Enter your full name" />
+
+                    @if (enquiryForm.get('fullName')?.touched && enquiryForm.get('fullName')?.invalid) {
+                    <small>Full name is required.</small>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label>Company Name</label>
+                    <input type="text" formControlName="companyName" placeholder="Enter company name" />
+
+                    @if (enquiryForm.get('companyName')?.touched && enquiryForm.get('companyName')?.invalid) {
+                    <small>Company name is required.</small>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label>Email Address</label>
+                    <input type="email" formControlName="email" placeholder="Enter email address" />
+
+                    @if (enquiryForm.get('email')?.touched && enquiryForm.get('email')?.hasError('required')) {
+                    <small>Email address is required.</small>
+                    }
+
+                    @if (enquiryForm.get('email')?.touched && enquiryForm.get('email')?.hasError('email')) {
+                    <small>Enter a valid email address.</small>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label>Phone Number</label>
+                    <input type="tel" formControlName="phone" placeholder="Enter phone number" />
+
+                    @if (enquiryForm.get('phone')?.touched && enquiryForm.get('phone')?.invalid) {
+                    <small>Phone number is required.</small>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label>Company Type</label>
+                    <select formControlName="companyType">
+                        <option>Wholesaler</option>
+                        <option>Distributor</option>
+                        <option>Packaging Business</option>
+                        <option>Industrial Buyer</option>
+                        <option>Manufacturing Unit</option>
+                    </select>
+                </div>
+
+                <div class="product-items-section full" formArrayName="productItems">
+                    <div class="product-section-heading">
+                        <div>
+                            <p class="page-label">PRODUCTS REQUIRED</p>
+                            <h3>Select one or more products</h3>
+                            <span>Add each rubber band type with its color, size, and wholesale quantity.</span>
+                        </div>
+                    </div>
+
+                    @for (productGroup of productItems.controls; track $index) {
+                    <div class="product-item-card" [formGroupName]="$index">
+                        <div class="product-item-header">
+                            <span>Item {{ $index + 1 }}</span>
+
+                            @if (productItems.length > 1) {
+                            <button type="button" class="remove-button" (click)="removeProduct($index)">
+                                Remove
+                            </button>
+                            }
+                        </div>
+
+                        <div class="product-item-fields">
+                            <label class="product-field product-name-field">
+                                <span>Product</span>
+                                <select formControlName="productName">
+                                    @for (product of products; track product) {
+                                    <option [value]="product">{{ product }}</option>
+                                    }
+                                </select>
+                            </label>
+
+                            <label class="product-field">
+                                <span>Color</span>
+                                <select formControlName="color">
+                                    @for (color of colors; track color) {
+                                    <option [value]="color">{{ color }}</option>
+                                    }
+                                </select>
+                            </label>
+
+                            <label class="product-field">
+                                <span>Size</span>
+                                <select formControlName="size">
+                                    @for (size of sizes; track size) {
+                                    <option [value]="size">{{ size }}</option>
+                                    }
+                                </select>
+                            </label>
+
+                            <label class="product-field">
+                                <span>Quantity</span>
+                                <input type="text" formControlName="quantity" placeholder="Example: 2 tons" />
+
+                                @if (productGroup.get('quantity')?.touched && productGroup.get('quantity')?.invalid) {
+                                <small>Quantity is required.</small>
+                                }
+                            </label>
+                        </div>
+                    </div>
+                    }
+
+                    <button type="button" class="add-product-button" (click)="addProduct()">
+                        Add Another Product
+                    </button>
+                </div>
+
+                <div class="form-row full">
+                    <label>Message</label>
+                    <textarea rows="5" formControlName="message"
+                        placeholder="Tell us your size, color, packaging, and delivery requirements"></textarea>
+
+                    @if (enquiryForm.get('message')?.touched && enquiryForm.get('message')?.invalid) {
+                    <small>Message is required.</small>
+                    }
+                </div>
+
+                <button type="submit">Submit Enquiry</button>
+            </form>
+
+            <div class="enquiry-info">
+                <p class="side-label">HOW IT WORKS</p>
+                <h2>From Enquiry to Quotation</h2>
+                <p>
+                    After you submit an enquiry, MJAV will review your requirement and contact you with suitable product
+                    and quantity options.
+                </p>
+
+                <div class="process-item">
+                    <span>01</span>
+                    <div>
+                        <strong>Submit Requirement</strong>
+                        <p>Send product, quantity, and company information.</p>
+                    </div>
+                </div>
+
+                <div class="process-item">
+                    <span>02</span>
+                    <div>
+                        <strong>Admin Review</strong>
+                        <p>MJAV reviews the enquiry and confirms business details.</p>
+                    </div>
+                </div>
+
+                <div class="process-item">
+                    <span>03</span>
+                    <div>
+                        <strong>Quotation Shared</strong>
+                        <p>A quotation can be sent through the customer portal.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

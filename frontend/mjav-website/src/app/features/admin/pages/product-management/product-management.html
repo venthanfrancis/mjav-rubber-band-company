@@ -1,0 +1,60 @@
+<section class="product-management-page">
+    <div class="page-heading">
+        <p>Product Management</p>
+        <h2>Manage MJAV product catalog</h2>
+        <span>Maintain rubber band products, available sizes, colors, minimum order quantities, and catalog
+            status.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ products.length }}</strong>
+            <span>Products in catalog</span>
+        </div>
+
+        <button type="button">Add Product</button>
+    </div>
+
+    <section class="product-list">
+        @for (product of products; track product.code) {
+        <article class="product-card">
+            <div class="product-main">
+                <div>
+                    <p class="label">Product Code</p>
+                    <h3>{{ product.code }}</h3>
+                </div>
+
+                <span [class]="product.statusClass">{{ product.status }}</span>
+            </div>
+
+            <div class="product-title">
+                <h4>{{ product.name }}</h4>
+                <p>{{ product.category }}</p>
+            </div>
+
+            <div class="product-details">
+                <div>
+                    <p class="label">Available Colors</p>
+                    <strong>{{ product.colors }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Available Sizes</p>
+                    <strong>{{ product.sizes }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Minimum Order</p>
+                    <strong>{{ product.minimumOrder }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button">Edit</button>
+                <button type="button" class="primary-button">Update Status</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

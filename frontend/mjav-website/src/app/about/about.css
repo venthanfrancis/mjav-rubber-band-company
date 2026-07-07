@@ -1,0 +1,251 @@
+.about-hero {
+    padding: 84px 0;
+    background: linear-gradient(90deg, #ffffff 0%, #f7faf8 62%, #eef5f1 100%);
+}
+
+.about-container {
+    width: min(100% - 48px, 1520px);
+    max-width: none;
+}
+
+.about-hero-grid,
+.overview-grid,
+.buyer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+}
+
+.page-label {
+    margin-bottom: 10px;
+    color: #d71920;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.about-hero h1 {
+    max-width: 720px;
+    color: #10233f;
+    font-size: 50px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.about-hero-copy p,
+.overview-text p,
+.capability-card p,
+.wholesale-cta-box p {
+    color: #5d6b82;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.about-stats div {
+    padding: 16px;
+    border: 1px solid #dce6e1;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.about-stats strong,
+.about-stats span {
+    display: block;
+}
+
+.about-stats strong {
+    color: #d71920;
+    font-size: 22px;
+}
+
+.about-stats span {
+    color: #5d6b82;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.about-image-panel {
+    padding: 28px;
+    border: 1px solid #dce6e1;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.about-image-panel img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.about-overview {
+    padding: 72px 0;
+    background: #ffffff;
+}
+
+.buyer-section {
+    padding: 60px 0 28px;
+    background: #ffffff;
+}
+
+.wholesale-cta {
+    padding: 28px 0 56px;
+    background: #ffffff;
+}
+
+.capability-section {
+    padding: 72px 0;
+    background: #f7faf8;
+}
+
+.overview-grid h2,
+.section-title h2,
+.buyer-grid h2,
+.wholesale-cta-box h2 {
+    color: #10233f;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.section-title {
+    max-width: 760px;
+    margin-bottom: 34px;
+}
+
+.section-title p {
+    margin-bottom: 10px;
+    color: #d71920;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.capability-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.capability-card {
+    padding: 28px;
+    border: 1px solid #dce6e1;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.capability-card span {
+    color: #d71920;
+    font-weight: 800;
+}
+
+.capability-card h3 {
+    margin: 14px 0 10px;
+    color: #10233f;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.buyer-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.buyer-list span {
+    padding: 10px 16px;
+    border: 1px solid #dce6e1;
+    border-radius: 4px;
+    color: #10233f;
+    background: #f7faf8;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.wholesale-cta-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    padding: 34px 36px;
+    border: 1px solid #dce6e1;
+    border-left: 5px solid #d71920;
+    border-radius: 8px;
+    background: #f7faf8;
+}
+
+.wholesale-cta-box a {
+    flex: 0 0 auto;
+    padding: 12px 22px;
+    border-radius: 4px;
+    color: #ffffff;
+    background: #d71920;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 991px) {
+
+    .about-hero-grid,
+    .overview-grid,
+    .buyer-grid,
+    .capability-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wholesale-cta-box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 575px) {
+    .about-hero {
+        padding: 48px 0;
+    }
+
+    .about-container {
+        width: 100%;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .about-overview,
+    .capability-section,
+    .buyer-section {
+        padding: 44px 0;
+    }
+
+    .wholesale-cta {
+        padding: 0 0 52px;
+    }
+
+    .about-hero h1 {
+        font-size: 32px;
+    }
+
+    .overview-grid h2,
+    .section-title h2,
+    .buyer-grid h2,
+    .wholesale-cta-box h2 {
+        font-size: 26px;
+    }
+
+    .about-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .wholesale-cta-box {
+        padding: 24px;
+    }
+
+    .wholesale-cta-box a {
+        width: 100%;
+        text-align: center;
+    }
+}

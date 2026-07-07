@@ -1,0 +1,57 @@
+<section class="enquiries-page">
+    <div class="page-heading">
+        <p>My Enquiries</p>
+        <h2>Track your wholesale enquiries</h2>
+        <span>Review submitted enquiries, admin responses, quotation status, and next steps.</span>
+    </div>
+
+    <div class="enquiry-toolbar">
+        <div>
+            <strong>{{ enquiries.length }}</strong>
+            <span>Total enquiries submitted</span>
+        </div>
+
+        <a routerLink="/enquiry">Send New Enquiry</a>
+    </div>
+
+    <section class="enquiry-list">
+        @for (enquiry of enquiries; track enquiry.enquiryNo) {
+        <article class="enquiry-card">
+            <div class="enquiry-main">
+                <div>
+                    <p class="label">Enquiry Number</p>
+                    <h3>{{ enquiry.enquiryNo }}</h3>
+                </div>
+
+                <span [class]="enquiry.statusClass">{{ enquiry.status }}</span>
+            </div>
+
+            <div class="enquiry-details">
+                <div>
+                    <p class="label">Product</p>
+                    <strong>{{ enquiry.product }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Quantity</p>
+                    <strong>{{ enquiry.quantity }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Submitted Date</p>
+                    <strong>{{ enquiry.submittedDate }}</strong>
+                </div>
+            </div>
+
+            <div class="admin-response">
+                <p class="label">Admin Response</p>
+                <span>{{ enquiry.response }}</span>
+            </div>
+
+            <div class="card-actions">
+                <button type="button">View Details</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

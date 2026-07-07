@@ -1,0 +1,101 @@
+<section class="contact-page">
+    <div class="contact-container">
+        <div class="contact-hero">
+            <p class="page-label">WHOLESALE INQUIRIES</p>
+            <h1>Request Bulk Rubber Band Supply from MJAV</h1>
+            <p>
+                Share your quantity, product type, color, and size requirements.
+                MJAV supports wholesalers, distributors, packaging businesses,
+                and industrial buyers with large-volume rubber band supply.
+            </p>
+        </div>
+
+        <div class="contact-layout">
+            <form class="contact-form" [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+                <div class="form-heading">
+                    <p class="page-label">SEND REQUIREMENT</p>
+                    <h2>Wholesale Inquiry Form</h2>
+                </div>
+
+                <div class="form-row">
+                    <label>Full Name</label>
+                    <input type="text" placeholder="Enter your full name" formControlName="fullName" />
+                </div>
+
+                <div class="form-row">
+                    <label>Company Name</label>
+                    <input type="text" placeholder="Enter company name" formControlName="companyName" />
+                </div>
+
+                <div class="form-row">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="Enter email address" formControlName="email" />
+                </div>
+
+                <div class="form-row">
+                    <label>Phone Number</label>
+                    <input type="tel" placeholder="Enter phone number" formControlName="phone" />
+                </div>
+
+                <div class="form-row">
+                    <label>Product Interest</label>
+                    <select formControlName="productInterest">
+                        <option>DC Rubber Band</option>
+                        <option>Natural Rubber Band</option>
+                        <option>Center Line Rubber Band</option>
+                        <option>White Rubber Band</option>
+                        <option>Pure Rubber Band</option>
+                        <option>Red Rubber Band</option>
+                        <option>Plain Rubber Band</option>
+                        <option>Silky Rubber Band</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label>Quantity Requirement</label>
+                    <input type="text" formControlName="quantityRequirement"
+                        placeholder="Example: 2 tons, 5 tons, monthly supply" />
+                </div>
+
+                <div class="form-row full">
+                    <label>Message</label>
+                    <textarea rows="5" formControlName="message"
+                        placeholder="Tell us your size, color, and supply requirements"></textarea>
+                </div>
+
+                <button type="submit">Submit Inquiry</button>
+            </form>
+
+            <div class="contact-info">
+                <p class="side-label">MJAV SUPPORT</p>
+                <h2>Bulk Order Support</h2>
+                <p>Use this page when your business needs regular bulk rubber band supply with clear product and
+                    quantity requirements.</p>
+
+                <div class="info-item">
+                    <span class="info-number">01</span>
+                    <div>
+                        <strong>Bulk Supply</strong>
+                        <span>Large-volume rubber band orders for business buyers.</span>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-number">02</span>
+                    <div>
+                        <strong>Custom Requirements</strong>
+                        <span>Size, color, and product options based on buyer needs.</span>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-number">03</span>
+                    <div>
+                        <strong>Wholesale Focus</strong>
+                        <span>Built for wholesalers, distributors, and industrial customers.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,38 @@
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <span>MJAV</span>
+            <strong>Admin Panel</strong>
+        </div>
+
+        <nav>
+            <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+            <a routerLink="/admin/customers" routerLinkActive="active">Customer Management</a>
+            <a routerLink="/admin/enquiries" routerLinkActive="active">Enquiry Management</a>
+            <a routerLink="/admin/quotations" routerLinkActive="active">Quotation Management</a>
+            <a routerLink="/admin/orders" routerLinkActive="active">Order Management</a>
+            <a routerLink="/admin/products" routerLinkActive="active">Product Management</a>
+            <a routerLink="/admin/invoices" routerLinkActive="active">Invoice Management</a>
+            <a routerLink="/admin/reports" routerLinkActive="active">Reports</a>
+            <a routerLink="/admin/users" routerLinkActive="active">User Management</a>
+        </nav>
+    </aside>
+
+    <section class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p>Administration</p>
+                <h1>MJAV Business Management</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <a routerLink="/home">Back to Website</a>
+                <button type="button" (click)="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="admin-content">
+            <router-outlet></router-outlet>
+        </main>
+    </section>
+</div>

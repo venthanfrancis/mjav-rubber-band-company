@@ -1,0 +1,36 @@
+<div class="portal-layout">
+    <aside class="portal-sidebar">
+        <div class="portal-brand">
+            <span>MJAV</span>
+            <strong>Customer Portal</strong>
+        </div>
+
+        <nav>
+            <a routerLink="/customer/dashboard" routerLinkActive="active">Dashboard</a>
+            <a routerLink="/customer/profile" routerLinkActive="active">My Profile</a>
+            <a routerLink="/customer/enquiries" routerLinkActive="active">My Enquiries</a>
+            <a routerLink="/customer/quotations" routerLinkActive="active">My Quotations</a>
+            <a routerLink="/customer/orders" routerLinkActive="active">My Orders</a>
+            <a routerLink="/customer/invoices" routerLinkActive="active">My Invoices</a>
+            <a routerLink="/customer/support" routerLinkActive="active">Messages / Support</a>
+        </nav>
+    </aside>
+
+    <section class="portal-main">
+        <header class="portal-topbar">
+            <div>
+                <p>Customer Area</p>
+                <h1>MJAV Portal</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <a routerLink="/home">Back to Website</a>
+                <button type="button" (click)="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="portal-content">
+            <router-outlet></router-outlet>
+        </main>
+    </section>
+</div>

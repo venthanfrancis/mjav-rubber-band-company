@@ -1,0 +1,55 @@
+<section class="user-management-page">
+    <div class="page-heading">
+        <p>User Management</p>
+        <h2>Manage users and roles</h2>
+        <span>Control customer, staff, and admin access for the MJAV business portal.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ users.length }}</strong>
+            <span>Total system users</span>
+        </div>
+
+        <button type="button">Create User</button>
+    </div>
+
+    <section class="user-list">
+        @for (user of users; track user.email) {
+        <article class="user-card">
+            <div class="user-main">
+                <div>
+                    <p class="label">User</p>
+                    <h3>{{ user.name }}</h3>
+                    <span>{{ user.email }}</span>
+                </div>
+
+                <strong class="role-badge">{{ user.role }}</strong>
+            </div>
+
+            <div class="user-details">
+                <div>
+                    <p class="label">Linked Account</p>
+                    <strong>{{ user.linkedAccount }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Status</p>
+                    <span [class]="user.statusClass">{{ user.status }}</span>
+                </div>
+
+                <div>
+                    <p class="label">Last Login</p>
+                    <strong>{{ user.lastLogin }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button">Change Role</button>
+                <button type="button" class="primary-button">Disable User</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

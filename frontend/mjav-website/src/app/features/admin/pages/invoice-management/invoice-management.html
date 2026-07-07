@@ -1,0 +1,59 @@
+<section class="invoice-management-page">
+    <div class="page-heading">
+        <p>Invoice Management</p>
+        <h2>Manage customer invoices</h2>
+        <span>Track generated invoices, payment status, due dates, and wholesale billing history.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ invoices.length }}</strong>
+            <span>Total invoices</span>
+        </div>
+
+        <button type="button">Create Invoice</button>
+    </div>
+
+    <section class="invoice-list">
+        @for (invoice of invoices; track invoice.invoiceNo) {
+        <article class="invoice-card">
+            <div class="invoice-main">
+                <div>
+                    <p class="label">Invoice Number</p>
+                    <h3>{{ invoice.invoiceNo }}</h3>
+                </div>
+
+                <span [class]="invoice.statusClass">{{ invoice.paymentStatus }}</span>
+            </div>
+
+            <div class="company-block">
+                <h4>{{ invoice.company }}</h4>
+                <p>Related order: {{ invoice.orderNo }}</p>
+            </div>
+
+            <div class="invoice-details">
+                <div>
+                    <p class="label">Invoice Date</p>
+                    <strong>{{ invoice.invoiceDate }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Due Date</p>
+                    <strong>{{ invoice.dueDate }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Amount</p>
+                    <strong>{{ invoice.amount }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button">Download PDF</button>
+                <button type="button" class="primary-button">Mark Paid</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

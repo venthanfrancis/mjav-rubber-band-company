@@ -1,0 +1,55 @@
+<section class="customer-dashboard">
+    <div class="dashboard-heading">
+        <p>Customer Dashboard</p>
+        <h2>Welcome back to your MJAV account</h2>
+        <span>Track enquiries, quotations, orders, invoices, and support updates in one place.</span>
+    </div>
+
+    <div class="summary-grid">
+        @for (card of summaryCards; track card.label) {
+        <article class="summary-card">
+            <p>{{ card.label }}</p>
+            <strong>{{ card.value }}</strong>
+            <span>{{ card.note }}</span>
+        </article>
+        }
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <p>Recent Activity</p>
+                    <h3>Latest updates</h3>
+                </div>
+                <a routerLink="/customer/enquiries">View all</a>
+            </div>
+
+            <div class="activity-list">
+                @for (activity of recentActivities; track activity.title) {
+                <div class="activity-item">
+                    <div>
+                        <h4>{{ activity.title }}</h4>
+                        <p>{{ activity.details }}</p>
+                    </div>
+                    <span [class]="activity.statusClass">{{ activity.status }}</span>
+                </div>
+                }
+            </div>
+        </section>
+
+        <aside class="dashboard-panel quick-actions">
+            <div class="panel-heading">
+                <div>
+                    <p>Quick Actions</p>
+                    <h3>Common tasks</h3>
+                </div>
+            </div>
+
+            <a routerLink="/enquiry">Send New Enquiry</a>
+            <a routerLink="/customer/quotations">View Quotations</a>
+            <a routerLink="/customer/orders">Track Orders</a>
+            <a routerLink="/customer/support">Contact Support</a>
+        </aside>
+    </div>
+</section>

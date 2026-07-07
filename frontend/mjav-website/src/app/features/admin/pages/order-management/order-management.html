@@ -1,0 +1,69 @@
+<section class="order-management-page">
+    <div class="page-heading">
+        <p>Order Management</p>
+        <h2>Manage confirmed customer orders</h2>
+        <span>Track order progress, delivery timelines, invoice status, and customer fulfilment activity.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ orders.length }}</strong>
+            <span>Total active and completed orders</span>
+        </div>
+
+        <button type="button">Export Orders</button>
+    </div>
+
+    <section class="order-list">
+        @for (order of orders; track order.orderNo) {
+        <article class="order-card">
+            <div class="order-main">
+                <div>
+                    <p class="label">Order Number</p>
+                    <h3>{{ order.orderNo }}</h3>
+                </div>
+
+                <span [class]="order.orderStatusClass">{{ order.orderStatus }}</span>
+            </div>
+
+            <div class="company-block">
+                <h4>{{ order.company }}</h4>
+                <p>Related quotation: {{ order.quoteNo }}</p>
+            </div>
+
+            <div class="order-details">
+                <div>
+                    <p class="label">Product</p>
+                    <strong>{{ order.product }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Quantity</p>
+                    <strong>{{ order.quantity }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Order Date</p>
+                    <strong>{{ order.orderDate }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Expected Delivery</p>
+                    <strong>{{ order.expectedDelivery }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Invoice Status</p>
+                    <strong>{{ order.invoiceStatus }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button">Update Status</button>
+                <button type="button" class="primary-button">Create Invoice</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

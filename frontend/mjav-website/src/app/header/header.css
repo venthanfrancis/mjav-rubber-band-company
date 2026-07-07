@@ -1,0 +1,155 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #ffffff;
+  border-bottom: 1px solid var(--brand-border);
+  box-shadow: 0 8px 24px rgba(24, 38, 32, 0.06);
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  width: min(100% - 48px, 1520px);
+  min-height: 76px;
+  margin: 0 auto;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--brand-ink);
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 44px;
+  flex: 0 0 54px;
+  border-radius: 6px;
+  background: var(--brand-green);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.brand-name {
+  color: var(--brand-ink);
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.menu-button {
+  display: none;
+  padding: 9px 14px;
+  border: 1px solid var(--brand-border);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--brand-ink);
+  font-weight: 800;
+}
+
+.header-menu {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-menu a {
+  color: var(--brand-muted);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.header-menu a:hover {
+  color: var(--brand-green);
+}
+
+.auth-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 4px;
+}
+
+.login-link {
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #d71920;
+  color: #ffffff !important;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.logout-button {
+  padding: 10px 16px;
+  border: 1px solid #d71920;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #d71920;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .header-container {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 14px 0;
+  }
+
+  .menu-button {
+    display: inline-block;
+  }
+
+  .header-menu {
+    display: none;
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 0 4px;
+  }
+
+  .header-menu.is-open {
+    display: flex;
+  }
+
+  .auth-links {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-container {
+    width: 100%;
+    min-height: 66px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand-mark {
+    width: 48px;
+    height: 40px;
+    flex-basis: 48px;
+    font-size: 13px;
+  }
+
+  .menu-button,
+  .login-link,
+  .logout-button {
+    width: 100%;
+  }
+
+  .brand-name {
+    white-space: normal;
+  }
+}

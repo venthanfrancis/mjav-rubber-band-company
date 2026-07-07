@@ -1,0 +1,71 @@
+import { Component } from '@angular/core';
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-enquiry',
+  imports: [ReactiveFormsModule],
+  templateUrl: './enquiry.html',
+  styleUrl: './enquiry.css',
+})
+export class Enquiry {
+  enquiryForm;
+  products = [
+    'DC Rubber Band',
+    'Natural Rubber Band',
+    'Center Line Rubber Band',
+    'White Rubber Band',
+    'Pure Rubber Band',
+    'Red Rubber Band',
+    'Plain Rubber Band',
+    'Silky Rubber Band'
+  ];
+
+  colors = ['Natural', 'Red', 'White', 'Amber', 'Mixed', 'Custom'];
+  sizes = ['Small', 'Medium', 'Large', 'Custom bulk sizes'];
+
+  constructor(private formBuilder: FormBuilder) {
+    this.enquiryForm = this.formBuilder.group({
+      fullName: ['', Validators.required],
+      companyName: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      phone: ['', Validators.required],
+      companyType: ['Wholesaler', Validators.required],
+      productItems: this.formBuilder.array([this.createProductItem()]),
+      message: ['', Validators.required],
+    });
+  }
+
+  get productItems(): FormArray {
+    return this.enquiryForm.get('productItems') as FormArray;
+  }
+
+  addProduct(): void {
+    this.productItems.push(this.createProductItem());
+  }
+
+  removeProduct(index: number): void {
+    if (this.productItems.length === 1) {
+      return;
+    }
+
+    this.productItems.removeAt(index);
+  }
+
+  onSubmit(): void {
+    if (this.enquiryForm.invalid) {
+      this.enquiryForm.markAllAsTouched();
+      return;
+    }
+
+    console.log(this.enquiryForm.value);
+  }
+
+  private createProductItem() {
+    return this.formBuilder.group({
+      productName: ['Natural Rubber Band', Validators.required],
+      color: ['Natural', Validators.required],
+      size: ['Large', Validators.required],
+      quantity: ['', Validators.required]
+    });
+  }
+}

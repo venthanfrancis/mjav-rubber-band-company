@@ -1,0 +1,54 @@
+<section class="quotations-page">
+    <div class="page-heading">
+        <p>My Quotations</p>
+        <h2>Review wholesale quotations</h2>
+        <span>View pricing, quantity details, validity dates, and quotation status from MJAV.</span>
+    </div>
+
+    <section class="quote-list">
+        @for (quote of quotations; track quote.quoteNo) {
+        <article class="quote-card">
+            <div class="quote-header">
+                <div>
+                    <p class="label">Quotation Number</p>
+                    <h3>{{ quote.quoteNo }}</h3>
+                </div>
+
+                <span [class]="quote.statusClass">{{ quote.status }}</span>
+            </div>
+
+            <div class="quote-details">
+                <div>
+                    <p class="label">Related Enquiry</p>
+                    <strong>{{ quote.enquiryNo }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Product</p>
+                    <strong>{{ quote.product }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Quantity</p>
+                    <strong>{{ quote.quantity }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Quoted Amount</p>
+                    <strong>{{ quote.amount }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Valid Until</p>
+                    <strong>{{ quote.validUntil }}</strong>
+                </div>
+            </div>
+
+            <div class="quote-actions">
+                <button type="button" class="secondary-button">View Quote</button>
+                <button type="button" class="primary-button">Confirm Order</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

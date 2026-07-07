@@ -1,0 +1,64 @@
+<section class="quotation-management-page">
+    <div class="page-heading">
+        <p>Quotation Management</p>
+        <h2>Create and manage customer quotations</h2>
+        <span>Prepare wholesale pricing, track validity dates, and send quotations to customers.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ quotations.length }}</strong>
+            <span>Total quotations</span>
+        </div>
+
+        <button type="button">Create Quotation</button>
+    </div>
+
+    <section class="quotation-list">
+        @for (quote of quotations; track quote.quoteNo) {
+        <article class="quote-card">
+            <div class="quote-main">
+                <div>
+                    <p class="label">Quotation Number</p>
+                    <h3>{{ quote.quoteNo }}</h3>
+                </div>
+
+                <span [class]="quote.statusClass">{{ quote.status }}</span>
+            </div>
+
+            <div class="company-block">
+                <h4>{{ quote.company }}</h4>
+                <p>Related enquiry: {{ quote.enquiryNo }}</p>
+            </div>
+
+            <div class="quote-details">
+                <div>
+                    <p class="label">Product</p>
+                    <strong>{{ quote.product }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Quantity</p>
+                    <strong>{{ quote.quantity }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Amount</p>
+                    <strong>{{ quote.amount }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Valid Until</p>
+                    <strong>{{ quote.validUntil }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button">Edit</button>
+                <button type="button" class="primary-button">Send to Customer</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

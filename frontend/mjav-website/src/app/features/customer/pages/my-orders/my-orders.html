@@ -1,0 +1,58 @@
+<section class="orders-page">
+    <div class="page-heading">
+        <p>My Orders</p>
+        <h2>Track confirmed wholesale orders</h2>
+        <span>View order progress, delivery timelines, and invoice status for your MJAV purchases.</span>
+    </div>
+
+    <section class="orders-list">
+        @for (order of orders; track order.orderNo) {
+        <article class="order-card">
+            <div class="order-header">
+                <div>
+                    <p class="label">Order Number</p>
+                    <h3>{{ order.orderNo }}</h3>
+                </div>
+
+                <span [class]="order.orderStatusClass">{{ order.orderStatus }}</span>
+            </div>
+
+            <div class="order-details">
+                <div>
+                    <p class="label">Quotation</p>
+                    <strong>{{ order.quoteNo }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Product</p>
+                    <strong>{{ order.product }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Quantity</p>
+                    <strong>{{ order.quantity }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Order Date</p>
+                    <strong>{{ order.orderDate }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Expected Delivery</p>
+                    <strong>{{ order.expectedDelivery }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Invoice Status</p>
+                    <strong>{{ order.invoiceStatus }}</strong>
+                </div>
+            </div>
+
+            <div class="order-actions">
+                <button type="button">View Order Details</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

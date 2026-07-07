@@ -1,0 +1,68 @@
+<section class="profile-page">
+    <div class="profile-heading">
+        <p>My Profile</p>
+        <h2>Customer account details</h2>
+        <span>View your company information, contact details, and wholesale buying preferences.</span>
+    </div>
+
+    <div class="profile-grid">
+        <article class="profile-card main-profile">
+            <div class="company-avatar">MW</div>
+
+            <div>
+                <p class="profile-label">Company</p>
+                <h3>{{ customer.companyName }}</h3>
+                <span>{{ customer.accountType }}</span>
+            </div>
+
+            <strong>{{ customer.status }}</strong>
+        </article>
+
+        <article class="profile-card">
+            <p class="profile-label">Customer Code</p>
+            <h4>{{ customer.customerCode }}</h4>
+        </article>
+
+        <article class="profile-card">
+            <p class="profile-label">Contact Person</p>
+            <h4>{{ customer.contactPerson }}</h4>
+        </article>
+
+        <article class="profile-card">
+            <p class="profile-label">Email</p>
+            <h4>{{ customer.email }}</h4>
+        </article>
+
+        <article class="profile-card">
+            <p class="profile-label">Phone</p>
+            <h4>{{ customer.phone }}</h4>
+        </article>
+    </div>
+
+    <div class="details-grid">
+        <section class="details-panel">
+            <div class="panel-heading">
+                <p>Company Address</p>
+                <h3>Billing and communication address</h3>
+            </div>
+
+            <address>{{ customer.address }}</address>
+        </section>
+
+        <section class="details-panel">
+            <div class="panel-heading">
+                <p>Business Preferences</p>
+                <h3>Wholesale buying details</h3>
+            </div>
+
+            <div class="business-list">
+                @for (item of businessDetails; track item.label) {
+                <div class="business-row">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                </div>
+                }
+            </div>
+        </section>
+    </div>
+</section>

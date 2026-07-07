@@ -1,0 +1,58 @@
+<section class="customer-management-page">
+    <div class="page-heading">
+        <p>Customer Management</p>
+        <h2>Manage wholesale customer accounts</h2>
+        <span>View customer profiles, account status, enquiries, orders, and customer history.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ customers.length }}</strong>
+            <span>Total customer accounts</span>
+        </div>
+
+        <button type="button">Create Customer</button>
+    </div>
+
+    <section class="customer-list">
+        @for (customer of customers; track customer.code) {
+        <article class="customer-card">
+            <div class="customer-main">
+                <div>
+                    <p class="label">Customer Code</p>
+                    <h3>{{ customer.code }}</h3>
+                </div>
+
+                <span [class]="customer.statusClass">{{ customer.status }}</span>
+            </div>
+
+            <div class="company-block">
+                <h4>{{ customer.company }}</h4>
+                <p>{{ customer.contact }} · {{ customer.email }}</p>
+            </div>
+
+            <div class="customer-details">
+                <div>
+                    <p class="label">Customer Type</p>
+                    <strong>{{ customer.type }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Enquiries</p>
+                    <strong>{{ customer.enquiries }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Orders</p>
+                    <strong>{{ customer.orders }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button type="button" class="secondary-button">View Profile</button>
+                <button type="button" class="primary-button">View History</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

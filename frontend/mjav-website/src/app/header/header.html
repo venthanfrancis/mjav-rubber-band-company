@@ -1,0 +1,36 @@
+<header class="site-header">
+  <div class="header-container">
+    <a routerLink="/home" class="brand-lockup" (click)="closeMenu()">
+      <span class="brand-mark">MJAV</span>
+      <span class="brand-name">MJAV</span>
+    </a>
+
+    <button class="menu-button" type="button" (click)="toggleMenu()">
+      Menu
+    </button>
+
+    <nav class="header-menu" [class.is-open]="isMenuOpen">
+      <a routerLink="/home" (click)="closeMenu()">Home</a>
+      <a routerLink="/about-us" (click)="closeMenu()">About Us</a>
+      <a routerLink="/products" (click)="closeMenu()">Products</a>
+      <a routerLink="/enquiry" (click)="closeMenu()">Enquiry</a>
+      <a routerLink="/contact-us" (click)="closeMenu()">Contact Us</a>
+
+      <div class="auth-links">
+        @if (!isLoggedIn()) {
+        <a routerLink="/login" class="login-link" (click)="closeMenu()">Login</a>
+        }
+
+        @if (isLoggedIn() && isCustomer()) {
+        <a routerLink="/customer/dashboard" class="login-link" (click)="closeMenu()">My Portal</a>
+        <button type="button" class="logout-button" (click)="logout()">Logout</button>
+        }
+
+        @if (isLoggedIn() && isAdminOrStaff()) {
+        <a routerLink="/admin/dashboard" class="login-link" (click)="closeMenu()">Admin Panel</a>
+        <button type="button" class="logout-button" (click)="logout()">Logout</button>
+        }
+      </div>
+    </nav>
+  </div>
+</header>

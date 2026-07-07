@@ -1,0 +1,49 @@
+<section class="invoices-page">
+    <div class="page-heading">
+        <p>My Invoices</p>
+        <h2>View invoice and payment history</h2>
+        <span>Access invoices connected to your confirmed MJAV wholesale rubber band orders.</span>
+    </div>
+
+    <section class="invoice-list">
+        @for (invoice of invoices; track invoice.invoiceNo) {
+        <article class="invoice-card">
+            <div class="invoice-header">
+                <div>
+                    <p class="label">Invoice Number</p>
+                    <h3>{{ invoice.invoiceNo }}</h3>
+                </div>
+
+                <span [class]="invoice.statusClass">{{ invoice.paymentStatus }}</span>
+            </div>
+
+            <div class="invoice-details">
+                <div>
+                    <p class="label">Order Number</p>
+                    <strong>{{ invoice.orderNo }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Invoice Date</p>
+                    <strong>{{ invoice.invoiceDate }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Due Date</p>
+                    <strong>{{ invoice.dueDate }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Amount</p>
+                    <strong>{{ invoice.amount }}</strong>
+                </div>
+            </div>
+
+            <div class="invoice-actions">
+                <button type="button" class="secondary-button">View Invoice</button>
+                <button type="button" class="primary-button">Download PDF</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

@@ -1,0 +1,23 @@
+<section class="products-page">
+    <div class="container products-container">
+        <div class="products-hero">
+            <p class="page-label">OUR PRODUCTS</p>
+            <h1>Wholesale Rubber Band Products</h1>
+            <p>
+                Explore MJAV rubber band products available for wholesalers, distributors,
+                packaging businesses, and industrial buyers who purchase in bulk.
+            </p>
+        </div>
+
+        <div class="products-grid">
+            @for (product of products; track product.slug) {
+            <a class="product-card" [routerLink]="['/products', product.slug]">
+                <img [src]="product.image" [alt]="product.name" />
+                <h2>{{ product.name }}</h2>
+                <p>{{ product.shortDescription }}</p>
+                <span>View Product</span>
+            </a>
+            }
+        </div>
+    </div>
+</section>

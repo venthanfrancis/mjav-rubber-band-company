@@ -1,0 +1,155 @@
+.invoices-page {
+    display: grid;
+    gap: 28px;
+}
+
+.page-heading {
+    max-width: 900px;
+}
+
+.page-heading p,
+.label {
+    margin: 0 0 8px;
+    color: #e51b2a;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.page-heading h2 {
+    margin: 0 0 10px;
+    color: #08213f;
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 900;
+}
+
+.page-heading span {
+    color: #516177;
+    font-size: 1.08rem;
+    line-height: 1.7;
+}
+
+.invoice-list {
+    display: grid;
+    gap: 18px;
+}
+
+.invoice-card {
+    display: grid;
+    gap: 22px;
+    padding: 26px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 35px rgba(8, 33, 63, 0.06);
+}
+
+.invoice-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.invoice-header h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.45rem;
+    font-weight: 900;
+}
+
+.invoice-header span {
+    min-width: 120px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.status-pending {
+    background: #fff4d8;
+    color: #8a5a00;
+}
+
+.status-generated {
+    background: #e8f1ff;
+    color: #1d4f91;
+}
+
+.status-paid {
+    background: #e7f4ee;
+    color: #176b4d;
+}
+
+.invoice-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    padding: 20px;
+    border-radius: 8px;
+    background: #f7faf9;
+}
+
+.invoice-details strong {
+    color: #08213f;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.invoice-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.invoice-actions button {
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.secondary-button {
+    border: 1px solid #dbe5e1;
+    background: #ffffff;
+    color: #08213f;
+}
+
+.secondary-button:hover {
+    border-color: #e51b2a;
+    color: #e51b2a;
+}
+
+.primary-button {
+    border: 1px solid #e51b2a;
+    background: #e51b2a;
+    color: #ffffff;
+}
+
+.primary-button:hover {
+    background: #c91522;
+}
+
+@media (max-width: 900px) {
+    .invoice-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+
+    .invoice-header,
+    .invoice-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .invoice-details {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-actions button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,62 @@
+<section class="reports-page">
+    <div class="page-heading">
+        <p>Reports</p>
+        <h2>Business reporting overview</h2>
+        <span>Review enquiry volume, quotation activity, order progress, invoice value, and product demand.</span>
+    </div>
+
+    <div class="report-grid">
+        @for (card of reportCards; track card.label) {
+        <article class="report-card">
+            <p>{{ card.label }}</p>
+            <strong>{{ card.value }}</strong>
+            <span>{{ card.note }}</span>
+        </article>
+        }
+    </div>
+
+    <div class="reports-layout">
+        <section class="report-panel">
+            <div class="panel-heading">
+                <div>
+                    <p>Top Products</p>
+                    <h3>Most requested products</h3>
+                </div>
+
+                <button type="button">Export CSV</button>
+            </div>
+
+            <div class="product-report-list">
+                @for (product of topProducts; track product.name) {
+                <div class="product-report-row">
+                    <div>
+                        <h4>{{ product.name }}</h4>
+                        <span>{{ product.requests }} enquiries</span>
+                    </div>
+
+                    <strong>{{ product.percentage }}</strong>
+                </div>
+                }
+            </div>
+        </section>
+
+        <aside class="report-panel">
+            <div class="panel-heading">
+                <div>
+                    <p>Recent Reports</p>
+                    <h3>Activity log</h3>
+                </div>
+            </div>
+
+            <div class="activity-list">
+                @for (report of recentReports; track report.title) {
+                <article class="activity-item">
+                    <h4>{{ report.title }}</h4>
+                    <p>{{ report.details }}</p>
+                    <span>{{ report.date }}</span>
+                </article>
+                }
+            </div>
+        </aside>
+    </div>
+</section>

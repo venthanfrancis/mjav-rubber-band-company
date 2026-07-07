@@ -1,0 +1,58 @@
+<section class="admin-dashboard">
+    <div class="dashboard-heading">
+        <p>Admin Dashboard</p>
+        <h2>Manage MJAV business operations</h2>
+        <span>Monitor enquiries, customers, quotations, orders, invoices, and business activity from one place.</span>
+    </div>
+
+    <div class="summary-grid">
+        @for (card of summaryCards; track card.label) {
+        <article class="summary-card">
+            <p>{{ card.label }}</p>
+            <strong>{{ card.value }}</strong>
+            <span>{{ card.note }}</span>
+        </article>
+        }
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="dashboard-panel activity-panel">
+            <div class="panel-heading">
+                <div>
+                    <p>Recent Activity</p>
+                    <h3>Business updates</h3>
+                </div>
+                <a routerLink="/admin/enquiries">View enquiries</a>
+            </div>
+
+            <div class="activity-list">
+                @for (activity of recentActivities; track activity.title) {
+                <article class="activity-item">
+                    <div>
+                        <h4>{{ activity.title }}</h4>
+                        <p>{{ activity.details }}</p>
+                        <small>{{ activity.time }}</small>
+                    </div>
+
+                    <span [class]="activity.statusClass">{{ activity.status }}</span>
+                </article>
+                }
+            </div>
+        </section>
+
+        <aside class="dashboard-panel quick-links">
+            <div class="panel-heading">
+                <div>
+                    <p>Quick Links</p>
+                    <h3>Admin actions</h3>
+                </div>
+            </div>
+
+            <a routerLink="/admin/customers">Manage Customers</a>
+            <a routerLink="/admin/enquiries">Review Enquiries</a>
+            <a routerLink="/admin/quotations">Create Quotations</a>
+            <a routerLink="/admin/orders">Update Orders</a>
+            <a routerLink="/admin/invoices">Manage Invoices</a>
+        </aside>
+    </div>
+</section>

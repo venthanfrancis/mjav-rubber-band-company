@@ -1,0 +1,64 @@
+<section class="enquiry-management-page">
+    <div class="page-heading">
+        <p>Enquiry Management</p>
+        <h2>Review wholesale enquiries</h2>
+        <span>Track incoming enquiries, assign review work, link customers, and prepare quotations.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ enquiries.length }}</strong>
+            <span>Total enquiries awaiting admin action</span>
+        </div>
+
+        <button type="button">Export Enquiries</button>
+    </div>
+
+    <section class="enquiry-list">
+        @for (enquiry of enquiries; track enquiry.enquiryNo) {
+        <article class="enquiry-card">
+            <div class="enquiry-main">
+                <div>
+                    <p class="label">Enquiry Number</p>
+                    <h3>{{ enquiry.enquiryNo }}</h3>
+                </div>
+
+                <span [class]="enquiry.statusClass">{{ enquiry.status }}</span>
+            </div>
+
+            <div class="company-block">
+                <h4>{{ enquiry.company }}</h4>
+                <p>{{ enquiry.contact }}</p>
+            </div>
+
+            <div class="enquiry-details">
+                <div>
+                    <p class="label">Product</p>
+                    <strong>{{ enquiry.product }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Quantity</p>
+                    <strong>{{ enquiry.quantity }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Submitted Date</p>
+                    <strong>{{ enquiry.submittedDate }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Assigned To</p>
+                    <strong>{{ enquiry.assignedTo }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button type="button" class="secondary-button">Review</button>
+                <button type="button" class="secondary-button">Link Customer</button>
+                <button type="button" class="primary-button">Create Quote</button>
+            </div>
+        </article>
+        }
+    </section>
+</section>
