@@ -13,7 +13,11 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/health", "/api/users/sample-admin").permitAll()
+                        .requestMatchers(
+                                "/api/health",
+                                "/api/users/sample-admin",
+                                "/api/customers/sample")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form.disable())
                 .httpBasic(httpBasic -> httpBasic.disable());
