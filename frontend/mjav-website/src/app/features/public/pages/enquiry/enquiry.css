@@ -188,6 +188,7 @@ button {
         padding-left: 16px;
         padding-right: 16px;
     }
+
     .enquiry-form,
     .enquiry-info {
         padding: 22px;
@@ -323,4 +324,30 @@ button {
         justify-self: stretch;
         width: 100%;
     }
+}
+
+.form-success,
+.form-error {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.form-success {
+    color: #0f5132;
+    background-color: #d1e7dd;
+    border: 1px solid #badbcc;
+}
+
+.form-error {
+    color: #842029;
+    background-color: #f8d7da;
+    border: 1px solid #f5c2c7;
+}
+
+.enquiry-form button[disabled] {
+    opacity: 0.7;
+    cursor: not-allowed;
 }

@@ -144,7 +144,17 @@
                     }
                 </div>
 
-                <button type="submit">Submit Enquiry</button>
+                @if (successMessage) {
+                <p class="form-success">{{ successMessage }}</p>
+                }
+
+                @if (errorMessage) {
+                <p class="form-error">{{ errorMessage }}</p>
+                }
+
+                <button type="submit" [disabled]="isSubmitting">
+                    {{ isSubmitting ? 'Submitting...' : 'Submit Enquiry' }}
+                </button>
             </form>
 
             <div class="enquiry-info">

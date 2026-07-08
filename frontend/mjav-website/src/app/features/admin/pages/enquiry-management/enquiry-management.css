@@ -205,3 +205,23 @@
         width: 100%;
     }
 }
+
+.state-message {
+    padding: 18px 20px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #516177;
+    font-weight: 800;
+}
+
+.state-message.error {
+    border-color: #f5c2c7;
+    background: #f8d7da;
+    color: #842029;
+}
+
+.status-closed {
+    background: #eef1f4;
+    color: #516177;
+}

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { EnquiryResponse, EnquiryService } from '../../../../core/services/enquiry';
 
 @Component({
   selector: 'app-enquiry-management',
@@ -6,40 +7,56 @@ import { Component } from '@angular/core';
   templateUrl: './enquiry-management.html',
   styleUrl: './enquiry-management.css',
 })
-export class EnquiryManagement {
-  enquiries = [
-    {
-      enquiryNo: 'MJAV-ENQ-1008',
-      company: 'Maple Wholesale Supplies Inc.',
-      contact: 'Arun Kumar',
-      product: 'Natural Rubber Bands',
-      quantity: '2 tons',
-      submittedDate: 'July 01, 2026',
-      assignedTo: 'MJAV Admin',
-      status: 'New',
-      statusClass: 'status-new'
-    },
-    {
-      enquiryNo: 'MJAV-ENQ-1007',
-      company: 'Ontario Packaging Distributors',
-      contact: 'Sarah Williams',
-      product: 'Color Rubber Bands',
-      quantity: '1.5 tons',
-      submittedDate: 'June 29, 2026',
-      assignedTo: 'Staff Review',
-      status: 'Under Review',
-      statusClass: 'status-review'
-    },
-    {
-      enquiryNo: 'MJAV-ENQ-1006',
-      company: 'NorthLine Industrial Supply',
-      contact: 'Michael Chen',
-      product: 'Heavy Duty Rubber Bands',
-      quantity: '3 tons',
-      submittedDate: 'June 24, 2026',
-      assignedTo: 'MJAV Admin',
-      status: 'Quote Ready',
-      statusClass: 'status-ready'
+export class EnquiryManagement implements OnInit {
+  enquiries: EnquiryResponse[] = [];
+  isLoading = true;
+  errorMessage = '';
+
+  constructor(
+    private enquiryService: EnquiryService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) { }
+
+  ngOnInit(): void {
+    this.enquiryService.getEnquiries().subscribe({
+      next: (enquiries) => {
+        this.enquiries = enquiries;
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load enquiries.';
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      }
+    });
+  }
+
+  getStatusClass(status: string): string {
+    if (status === 'NEW') {
+      return 'status-new';
     }
-  ];
+
+    if (status === 'IN_REVIEW') {
+      return 'status-review';
+    }
+
+    if (status === 'QUOTED') {
+      return 'status-ready';
+    }
+
+    return 'status-closed';
+  }
+
+  formatStatus(status: string): string {
+    return status.replaceAll('_', ' ');
+  }
+
+  formatDate(dateValue: string): string {
+    return new Date(dateValue).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'long',
+      day: '2-digit'
+    });
+  }
 }

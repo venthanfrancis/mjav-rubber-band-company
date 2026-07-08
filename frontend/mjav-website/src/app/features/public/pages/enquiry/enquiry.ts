@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CreateEnquiryRequest, EnquiryService } from '../../../../core/services/enquiry';
 
 @Component({
   selector: 'app-enquiry',
@@ -9,6 +10,10 @@ import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angula
 })
 export class Enquiry {
   enquiryForm;
+  isSubmitting = false;
+  successMessage = '';
+  errorMessage = '';
+
   products = [
     'DC Rubber Band',
     'Natural Rubber Band',
@@ -23,7 +28,11 @@ export class Enquiry {
   colors = ['Natural', 'Red', 'White', 'Amber', 'Mixed', 'Custom'];
   sizes = ['Small', 'Medium', 'Large', 'Custom bulk sizes'];
 
-  constructor(private formBuilder: FormBuilder) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private enquiryService: EnquiryService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {
     this.enquiryForm = this.formBuilder.group({
       fullName: ['', Validators.required],
       companyName: ['', Validators.required],
@@ -52,12 +61,50 @@ export class Enquiry {
   }
 
   onSubmit(): void {
+    this.successMessage = '';
+    this.errorMessage = '';
+
     if (this.enquiryForm.invalid) {
       this.enquiryForm.markAllAsTouched();
       return;
     }
 
-    console.log(this.enquiryForm.value);
+    const formValue = this.enquiryForm.value;
+
+    const productsRequired = (formValue.productItems ?? [])
+      .map((item: any) => `${item.productName} - ${item.color} - ${item.size} - ${item.quantity}`)
+      .join('; ');
+
+    const request: CreateEnquiryRequest = {
+      fullName: formValue.fullName ?? '',
+      companyName: formValue.companyName ?? '',
+      emailAddress: formValue.email ?? '',
+      phoneNumber: formValue.phone ?? '',
+      companyType: formValue.companyType ?? '',
+      productsRequired,
+      message: formValue.message ?? ''
+    };
+
+    this.isSubmitting = true;
+
+    this.enquiryService.createEnquiry(request).subscribe({
+      next: () => {
+        this.successMessage = 'Your enquiry has been submitted successfully.';
+        this.isSubmitting = false;
+        this.enquiryForm.reset({
+          companyType: 'Wholesaler',
+          message: ''
+        });
+        this.productItems.clear();
+        this.productItems.push(this.createProductItem());
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to submit enquiry. Please try again.';
+        this.isSubmitting = false;
+        this.changeDetectorRef.detectChanges();
+      }
+    });
   }
 
   private createProductItem() {

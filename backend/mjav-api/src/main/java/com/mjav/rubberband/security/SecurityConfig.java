@@ -17,7 +17,8 @@ public class SecurityConfig {
                                                                 "/api/users/sample-admin",
                                                                 "/api/customers/sample",
                                                                 "/api/products",
-                                                                "/api/products/**")
+                                                                "/api/products/**",
+                                                                "/api/enquiries")
                                                 .permitAll()
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form.disable())

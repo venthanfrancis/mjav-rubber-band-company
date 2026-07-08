@@ -14,42 +14,52 @@
         <button type="button">Export Enquiries</button>
     </div>
 
+    @if (isLoading) {
+    <p class="state-message">Loading enquiries...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
     <section class="enquiry-list">
-        @for (enquiry of enquiries; track enquiry.enquiryNo) {
+        @for (enquiry of enquiries; track enquiry.id) {
         <article class="enquiry-card">
             <div class="enquiry-main">
                 <div>
                     <p class="label">Enquiry Number</p>
-                    <h3>{{ enquiry.enquiryNo }}</h3>
+                    <h3>MJAV-ENQ-{{ enquiry.id }}</h3>
                 </div>
 
-                <span [class]="enquiry.statusClass">{{ enquiry.status }}</span>
+                <span [class]="getStatusClass(enquiry.status)">
+                    {{ formatStatus(enquiry.status) }}
+                </span>
             </div>
 
             <div class="company-block">
-                <h4>{{ enquiry.company }}</h4>
-                <p>{{ enquiry.contact }}</p>
+                <h4>{{ enquiry.companyName }}</h4>
+                <p>{{ enquiry.fullName }}</p>
             </div>
 
             <div class="enquiry-details">
                 <div>
-                    <p class="label">Product</p>
-                    <strong>{{ enquiry.product }}</strong>
+                    <p class="label">Products Required</p>
+                    <strong>{{ enquiry.productsRequired }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Quantity</p>
-                    <strong>{{ enquiry.quantity }}</strong>
+                    <p class="label">Company Type</p>
+                    <strong>{{ enquiry.companyType }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Submitted Date</p>
-                    <strong>{{ enquiry.submittedDate }}</strong>
+                    <strong>{{ formatDate(enquiry.createdAt) }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Assigned To</p>
-                    <strong>{{ enquiry.assignedTo }}</strong>
+                    <p class="label">Contact</p>
+                    <strong>{{ enquiry.emailAddress }} / {{ enquiry.phoneNumber }}</strong>
                 </div>
             </div>
 
