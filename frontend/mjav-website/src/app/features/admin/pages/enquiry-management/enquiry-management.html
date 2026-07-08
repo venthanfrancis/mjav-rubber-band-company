@@ -22,6 +22,63 @@
     <p class="state-message error">{{ errorMessage }}</p>
     }
 
+    @if (selectedEnquiry) {
+    <section class="review-panel">
+        <div class="review-header">
+            <div>
+                <p class="label">Selected Enquiry</p>
+                <h3>MJAV-ENQ-{{ selectedEnquiry.id }}</h3>
+            </div>
+
+            <span [class]="getStatusClass(selectedEnquiry.status)">
+                {{ formatStatus(selectedEnquiry.status) }}
+            </span>
+        </div>
+
+        <div class="review-grid">
+            <div>
+                <p class="label">Company</p>
+                <strong>{{ selectedEnquiry.companyName }}</strong>
+            </div>
+
+            <div>
+                <p class="label">Buyer Name</p>
+                <strong>{{ selectedEnquiry.fullName }}</strong>
+            </div>
+
+            <div>
+                <p class="label">Email</p>
+                <strong>{{ selectedEnquiry.emailAddress }}</strong>
+            </div>
+
+            <div>
+                <p class="label">Phone</p>
+                <strong>{{ selectedEnquiry.phoneNumber }}</strong>
+            </div>
+
+            <div>
+                <p class="label">Company Type</p>
+                <strong>{{ selectedEnquiry.companyType }}</strong>
+            </div>
+
+            <div>
+                <p class="label">Submitted Date</p>
+                <strong>{{ formatDate(selectedEnquiry.createdAt) }}</strong>
+            </div>
+        </div>
+
+        <div class="review-message">
+            <p class="label">Products Required</p>
+            <strong>{{ selectedEnquiry.productsRequired }}</strong>
+        </div>
+
+        <div class="review-message">
+            <p class="label">Message</p>
+            <strong>{{ selectedEnquiry.message }}</strong>
+        </div>
+    </section>
+    }
+
     <section class="enquiry-list">
         @for (enquiry of enquiries; track enquiry.id) {
         <article class="enquiry-card">
@@ -64,7 +121,9 @@
             </div>
 
             <div class="card-actions">
-                <button type="button" class="secondary-button">Review</button>
+                <button type="button" class="secondary-button" (click)="reviewEnquiry(enquiry)">
+                    Review
+                </button>
                 <button type="button" class="secondary-button">Link Customer</button>
                 <button type="button" class="primary-button">Create Quote</button>
             </div>

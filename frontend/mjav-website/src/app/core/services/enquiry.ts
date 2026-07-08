@@ -41,4 +41,8 @@ export class EnquiryService {
   getEnquiries(): Observable<EnquiryResponse[]> {
     return this.http.get<EnquiryResponse[]>(this.apiUrl);
   }
+
+  getEnquiryById(id: number): Observable<EnquiryResponse> {
+    return this.http.get<EnquiryResponse>(`${this.apiUrl}/${id}`);
+  }
 }

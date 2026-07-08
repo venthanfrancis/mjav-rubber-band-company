@@ -28,4 +28,9 @@ public class EnquiryController {
     public List<EnquiryResponseDto> getAllEnquiries() {
         return enquiryService.getAllEnquiries();
     }
+
+    @GetMapping("/{id}")
+    public EnquiryResponseDto getEnquiryById(@PathVariable Long id) {
+        return enquiryService.getEnquiryById(id);
+    }
 }

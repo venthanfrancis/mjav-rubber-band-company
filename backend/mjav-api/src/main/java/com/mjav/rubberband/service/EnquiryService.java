@@ -39,6 +39,13 @@ public class EnquiryService {
                 .toList();
     }
 
+    public EnquiryResponseDto getEnquiryById(Long id) {
+        Enquiry enquiry = enquiryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Enquiry not found"));
+
+        return mapToResponseDto(enquiry);
+    }
+
     private EnquiryResponseDto mapToResponseDto(Enquiry enquiry) {
         return new EnquiryResponseDto(
                 enquiry.getId(),

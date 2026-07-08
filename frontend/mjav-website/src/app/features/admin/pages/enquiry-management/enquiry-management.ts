@@ -11,6 +11,7 @@ export class EnquiryManagement implements OnInit {
   enquiries: EnquiryResponse[] = [];
   isLoading = true;
   errorMessage = '';
+  selectedEnquiry: EnquiryResponse | null = null;
 
   constructor(
     private enquiryService: EnquiryService,
@@ -58,5 +59,9 @@ export class EnquiryManagement implements OnInit {
       month: 'long',
       day: '2-digit'
     });
+  }
+
+  reviewEnquiry(enquiry: EnquiryResponse): void {
+    this.selectedEnquiry = enquiry;
   }
 }
