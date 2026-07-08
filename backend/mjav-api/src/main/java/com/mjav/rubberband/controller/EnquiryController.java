@@ -1,6 +1,7 @@
 package com.mjav.rubberband.controller;
 
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
+import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.dto.UpdateEnquiryStatusRequestDto;
 import com.mjav.rubberband.service.EnquiryService;
@@ -40,5 +41,10 @@ public class EnquiryController {
             @PathVariable Long id,
             @Valid @RequestBody UpdateEnquiryStatusRequestDto requestDto) {
         return enquiryService.updateEnquiryStatus(id, requestDto.getStatus());
+    }
+
+    @PostMapping("/{id}/convert-to-customer")
+    public CustomerResponseDto convertEnquiryToCustomer(@PathVariable Long id) {
+        return enquiryService.convertEnquiryToCustomer(id);
     }
 }

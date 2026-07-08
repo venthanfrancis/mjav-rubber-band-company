@@ -22,6 +22,14 @@
     <p class="state-message error">{{ errorMessage }}</p>
     }
 
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
     @if (selectedEnquiry) {
     <section class="review-panel">
         <div class="review-header">
@@ -133,7 +141,14 @@
                 <button type="button" class="secondary-button" (click)="reviewEnquiry(enquiry)">
                     Review
                 </button>
-                <button type="button" class="secondary-button">Link Customer</button>
+                <button
+                    type="button"
+                    class="secondary-button"
+                    [disabled]="enquiry.customerId !== null"
+                    (click)="convertToCustomer(enquiry)"
+                >
+                    {{ enquiry.customerId ? 'Customer Created' : 'Create Customer' }}
+                </button>
                 <button type="button" class="primary-button">Create Quote</button>
             </div>
         </article>

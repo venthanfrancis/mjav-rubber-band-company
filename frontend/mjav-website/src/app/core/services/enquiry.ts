@@ -18,6 +18,22 @@ export interface UpdateEnquiryStatusRequest {
   status: EnquiryStatus;
 }
 
+export interface CustomerResponse {
+  id: number;
+  userId: number;
+  companyName: string;
+  companyType: string;
+  phone: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  province: string | null;
+  postalCode: string | null;
+  country: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
 export interface EnquiryResponse {
   id: number;
   customerId: number | null;
@@ -54,5 +70,9 @@ export class EnquiryService {
 
   updateEnquiryStatus(id: number, request: UpdateEnquiryStatusRequest): Observable<EnquiryResponse> {
     return this.http.patch<EnquiryResponse>(`${this.apiUrl}/${id}/status`, request);
+  }
+
+  convertEnquiryToCustomer(id: number): Observable<CustomerResponse> {
+    return this.http.post<CustomerResponse>(`${this.apiUrl}/${id}/convert-to-customer`, {});
   }
 }

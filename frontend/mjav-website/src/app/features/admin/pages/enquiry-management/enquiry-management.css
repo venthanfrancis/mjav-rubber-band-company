@@ -221,6 +221,19 @@
     color: #842029;
 }
 
+.state-message.success {
+    border-color: #badbcc;
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.secondary-button:disabled {
+    border-color: #dbe5e1;
+    background: #f1f5f3;
+    color: #8a98a8;
+    cursor: not-allowed;
+}
+
 .status-closed {
     background: #eef1f4;
     color: #516177;

@@ -1,10 +1,16 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
+import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
+import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Enquiry;
 import com.mjav.rubberband.entity.EnquiryStatus;
+import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.EnquiryRepository;
+import com.mjav.rubberband.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,9 +19,19 @@ import java.util.List;
 public class EnquiryService {
 
     private final EnquiryRepository enquiryRepository;
+    private final UserRepository userRepository;
+    private final CustomerRepository customerRepository;
+    private final CustomerService customerService;
 
-    public EnquiryService(EnquiryRepository enquiryRepository) {
+    public EnquiryService(
+            EnquiryRepository enquiryRepository,
+            UserRepository userRepository,
+            CustomerRepository customerRepository,
+            CustomerService customerService) {
         this.enquiryRepository = enquiryRepository;
+        this.userRepository = userRepository;
+        this.customerRepository = customerRepository;
+        this.customerService = customerService;
     }
 
     public EnquiryResponseDto createEnquiry(CreateEnquiryRequestDto requestDto) {
@@ -71,5 +87,38 @@ public class EnquiryService {
         Enquiry savedEnquiry = enquiryRepository.save(enquiry);
 
         return mapToResponseDto(savedEnquiry);
+    }
+
+    public CustomerResponseDto convertEnquiryToCustomer(Long enquiryId) {
+        Enquiry enquiry = enquiryRepository.findById(enquiryId)
+                .orElseThrow(() -> new RuntimeException("Enquiry not found"));
+
+        if (enquiry.getCustomerId() != null) {
+            throw new RuntimeException("Enquiry is already linked to a customer");
+        }
+
+        if (userRepository.existsByEmail(enquiry.getEmailAddress())) {
+            throw new RuntimeException("A user already exists with this email address");
+        }
+
+        User user = new User(
+                enquiry.getFullName(),
+                enquiry.getEmailAddress(),
+                "temporary-password",
+                UserRole.CUSTOMER);
+
+        User savedUser = userRepository.save(user);
+
+        Customer customer = new Customer(
+                savedUser,
+                enquiry.getCompanyName(),
+                enquiry.getCompanyType());
+
+        Customer savedCustomer = customerRepository.save(customer);
+
+        enquiry.setCustomerId(savedCustomer.getId());
+        enquiryRepository.save(enquiry);
+
+        return customerService.convertToResponseDto(savedCustomer);
     }
 }

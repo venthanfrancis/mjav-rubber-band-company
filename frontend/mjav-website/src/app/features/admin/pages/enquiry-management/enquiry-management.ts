@@ -11,6 +11,8 @@ export class EnquiryManagement implements OnInit {
   enquiries: EnquiryResponse[] = [];
   isLoading = true;
   errorMessage = '';
+  successMessage = '';
+  actionErrorMessage = '';
   selectedEnquiry: EnquiryResponse | null = null;
   statusOptions: EnquiryStatus[] = ['NEW', 'IN_REVIEW', 'QUOTED', 'CONVERTED_TO_ORDER', 'CLOSED'];
 
@@ -79,6 +81,31 @@ export class EnquiryManagement implements OnInit {
       },
       error: (error) => {
         console.error('Failed to update enquiry status', error);
+      }
+    });
+  }
+
+  convertToCustomer(enquiry: EnquiryResponse): void {
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+
+    this.enquiryService.convertEnquiryToCustomer(enquiry.id).subscribe({
+      next: (customer) => {
+        enquiry.customerId = customer.id;
+
+        if (this.selectedEnquiry?.id === enquiry.id) {
+          this.selectedEnquiry = {
+            ...enquiry,
+            customerId: customer.id
+          };
+        }
+
+        this.successMessage = `Customer account created for ${customer.companyName}.`;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: (error) => {
+        this.actionErrorMessage = error.error?.message || 'Unable to create customer from enquiry.';
+        this.changeDetectorRef.detectChanges();
       }
     });
   }

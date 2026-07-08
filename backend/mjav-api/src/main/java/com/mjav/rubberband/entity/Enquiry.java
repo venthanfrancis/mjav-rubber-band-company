@@ -70,6 +70,10 @@ public class Enquiry {
         return customerId;
     }
 
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
+    }
+
     public String getFullName() {
         return fullName;
     }
