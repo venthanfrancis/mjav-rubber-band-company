@@ -11,9 +11,11 @@ import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.EnquiryRepository;
 import com.mjav.rubberband.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class EnquiryService {
@@ -22,16 +24,19 @@ public class EnquiryService {
     private final UserRepository userRepository;
     private final CustomerRepository customerRepository;
     private final CustomerService customerService;
+    private final PasswordEncoder passwordEncoder;
 
     public EnquiryService(
             EnquiryRepository enquiryRepository,
             UserRepository userRepository,
             CustomerRepository customerRepository,
-            CustomerService customerService) {
+            CustomerService customerService,
+            PasswordEncoder passwordEncoder) {
         this.enquiryRepository = enquiryRepository;
         this.userRepository = userRepository;
         this.customerRepository = customerRepository;
         this.customerService = customerService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public EnquiryResponseDto createEnquiry(CreateEnquiryRequestDto requestDto) {
@@ -101,10 +106,13 @@ public class EnquiryService {
             throw new RuntimeException("A user already exists with this email address");
         }
 
+        String temporaryPassword = UUID.randomUUID().toString();
+        String encodedPassword = passwordEncoder.encode(temporaryPassword);
+
         User user = new User(
                 enquiry.getFullName(),
                 enquiry.getEmailAddress(),
-                "temporary-password",
+                encodedPassword,
                 UserRole.CUSTOMER);
 
         User savedUser = userRepository.save(user);
