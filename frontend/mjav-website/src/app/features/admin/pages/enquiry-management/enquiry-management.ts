@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { EnquiryResponse, EnquiryService } from '../../../../core/services/enquiry';
+import { EnquiryResponse, EnquiryService, EnquiryStatus } from '../../../../core/services/enquiry';
 
 @Component({
   selector: 'app-enquiry-management',
@@ -12,6 +12,7 @@ export class EnquiryManagement implements OnInit {
   isLoading = true;
   errorMessage = '';
   selectedEnquiry: EnquiryResponse | null = null;
+  statusOptions: EnquiryStatus[] = ['NEW', 'IN_REVIEW', 'QUOTED', 'CONVERTED_TO_ORDER', 'CLOSED'];
 
   constructor(
     private enquiryService: EnquiryService,
@@ -63,5 +64,22 @@ export class EnquiryManagement implements OnInit {
 
   reviewEnquiry(enquiry: EnquiryResponse): void {
     this.selectedEnquiry = enquiry;
+  }
+
+  updateStatus(enquiry: EnquiryResponse, status: EnquiryStatus): void {
+    this.enquiryService.updateEnquiryStatus(enquiry.id, { status }).subscribe({
+      next: (updatedEnquiry) => {
+        enquiry.status = updatedEnquiry.status;
+
+        if (this.selectedEnquiry?.id === updatedEnquiry.id) {
+          this.selectedEnquiry = updatedEnquiry;
+        }
+
+        this.changeDetectorRef.detectChanges();
+      },
+      error: (error) => {
+        console.error('Failed to update enquiry status', error);
+      }
+    });
   }
 }

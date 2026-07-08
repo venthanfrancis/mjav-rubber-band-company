@@ -102,6 +102,10 @@ public class Enquiry {
         return status;
     }
 
+    public void setStatus(EnquiryStatus status) {
+        this.status = status;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

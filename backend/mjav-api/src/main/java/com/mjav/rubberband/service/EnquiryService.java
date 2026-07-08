@@ -3,6 +3,7 @@ package com.mjav.rubberband.service;
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.entity.Enquiry;
+import com.mjav.rubberband.entity.EnquiryStatus;
 import com.mjav.rubberband.repository.EnquiryRepository;
 import org.springframework.stereotype.Service;
 
@@ -59,5 +60,16 @@ public class EnquiryService {
                 enquiry.getMessage(),
                 enquiry.getStatus(),
                 enquiry.getCreatedAt());
+    }
+
+    public EnquiryResponseDto updateEnquiryStatus(Long id, EnquiryStatus status) {
+        Enquiry enquiry = enquiryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Enquiry not found"));
+
+        enquiry.setStatus(status);
+
+        Enquiry savedEnquiry = enquiryRepository.save(enquiry);
+
+        return mapToResponseDto(savedEnquiry);
     }
 }

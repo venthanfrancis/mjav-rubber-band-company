@@ -260,6 +260,27 @@
     text-align: center;
 }
 
+.status-control {
+    display: grid;
+    gap: 8px;
+    max-width: 260px;
+}
+
+.status-control span {
+    color: #516174;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.status-control select {
+    border: 1px solid #cfd9d3;
+    border-radius: 6px;
+    color: #061f3f;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 14px;
+}
+
 .review-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

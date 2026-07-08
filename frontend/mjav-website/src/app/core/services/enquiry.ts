@@ -12,6 +12,12 @@ export interface CreateEnquiryRequest {
   message: string;
 }
 
+export type EnquiryStatus = 'NEW' | 'IN_REVIEW' | 'QUOTED' | 'CONVERTED_TO_ORDER' | 'CLOSED';
+
+export interface UpdateEnquiryStatusRequest {
+  status: EnquiryStatus;
+}
+
 export interface EnquiryResponse {
   id: number;
   customerId: number | null;
@@ -22,7 +28,7 @@ export interface EnquiryResponse {
   companyType: string;
   productsRequired: string;
   message: string;
-  status: string;
+  status: EnquiryStatus;
   createdAt: string;
 }
 
@@ -44,5 +50,9 @@ export class EnquiryService {
 
   getEnquiryById(id: number): Observable<EnquiryResponse> {
     return this.http.get<EnquiryResponse>(`${this.apiUrl}/${id}`);
+  }
+
+  updateEnquiryStatus(id: number, request: UpdateEnquiryStatusRequest): Observable<EnquiryResponse> {
+    return this.http.patch<EnquiryResponse>(`${this.apiUrl}/${id}/status`, request);
   }
 }

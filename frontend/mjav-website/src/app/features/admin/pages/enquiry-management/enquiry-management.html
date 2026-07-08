@@ -35,6 +35,15 @@
             </span>
         </div>
 
+        <label class="status-control">
+            <span>Status</span>
+            <select [value]="selectedEnquiry.status" (change)="updateStatus(selectedEnquiry, $any($event.target).value)">
+                @for (status of statusOptions; track status) {
+                <option [value]="status">{{ formatStatus(status) }}</option>
+                }
+            </select>
+        </label>
+
         <div class="review-grid">
             <div>
                 <p class="label">Company</p>

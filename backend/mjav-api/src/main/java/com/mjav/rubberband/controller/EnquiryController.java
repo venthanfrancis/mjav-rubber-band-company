@@ -2,6 +2,7 @@ package com.mjav.rubberband.controller;
 
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
+import com.mjav.rubberband.dto.UpdateEnquiryStatusRequestDto;
 import com.mjav.rubberband.service.EnquiryService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -32,5 +33,12 @@ public class EnquiryController {
     @GetMapping("/{id}")
     public EnquiryResponseDto getEnquiryById(@PathVariable Long id) {
         return enquiryService.getEnquiryById(id);
+    }
+
+    @PatchMapping("/{id}/status")
+    public EnquiryResponseDto updateEnquiryStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateEnquiryStatusRequestDto requestDto) {
+        return enquiryService.updateEnquiryStatus(id, requestDto.getStatus());
     }
 }
