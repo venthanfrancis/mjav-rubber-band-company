@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { rubberBandProducts } from './product-data';
+import { ProductResponse, ProductService } from '../core/services/product';
 
 @Component({
     selector: 'app-products',
@@ -9,6 +9,28 @@ import { rubberBandProducts } from './product-data';
     templateUrl: './products.html',
     styleUrl: './products.css'
 })
-export class ProductsComponent {
-    protected products = rubberBandProducts;
+export class ProductsComponent implements OnInit {
+    protected products: ProductResponse[] = [];
+    protected isLoading = true;
+    protected errorMessage = '';
+
+    constructor(
+        private productService: ProductService,
+        private changeDetectorRef: ChangeDetectorRef
+    ) { }
+
+    ngOnInit(): void {
+        this.productService.getProducts().subscribe({
+            next: (products) => {
+                this.products = products;
+                this.isLoading = false;
+                this.changeDetectorRef.detectChanges();
+            },
+            error: () => {
+                this.errorMessage = 'Unable to load products. Please try again later.';
+                this.isLoading = false;
+                this.changeDetectorRef.detectChanges();
+            }
+        });
+    }
 }

@@ -12,12 +12,19 @@
         <div class="products-grid">
             @for (product of products; track product.slug) {
             <a class="product-card" [routerLink]="['/products', product.slug]">
-                <img [src]="product.image" [alt]="product.name" />
-                <h2>{{ product.name }}</h2>
-                <p>{{ product.shortDescription }}</p>
+                <img [src]="product.imageUrl" [alt]="product.productName" />
+                <h2>{{ product.productName }}</h2>
+                <p>{{ product.description }}</p>
                 <span>View Product</span>
             </a>
             }
         </div>
+        @if (isLoading) {
+        <p>Loading products...</p>
+        }
+
+        @if (errorMessage) {
+        <p>{{ errorMessage }}</p>
+        }
     </div>
 </section>

@@ -1,4 +1,18 @@
-@if (product) {
+@if (isLoading) {
+<section class="product-detail-page">
+  <div class="detail-container not-found">
+    <h1>Loading product details...</h1>
+  </div>
+</section>
+} @else if (errorMessage) {
+<section class="product-detail-page">
+  <div class="detail-container not-found">
+    <h1>Product Details Unavailable</h1>
+    <p>{{ errorMessage }}</p>
+    <a routerLink="/products" class="primary-button">Back to Products</a>
+  </div>
+</section>
+} @else if (product) {
 <section class="product-detail-page">
   <div class="detail-container">
     <a routerLink="/products" class="back-link">Back to Products</a>
@@ -6,7 +20,7 @@
     <section class="product-hero">
       <div class="hero-content">
         <p class="section-label">Wholesale Product</p>
-        <h1>{{ product.name }}</h1>
+        <h1>{{ product.productName }}</h1>
         <p class="hero-description">{{ product.description }}</p>
 
         <div class="hero-actions">
@@ -16,7 +30,7 @@
       </div>
 
       <div class="hero-image-panel">
-        <img [src]="product.image" [alt]="product.name" />
+        <img [src]="product.imageUrl" [alt]="product.productName" />
       </div>
     </section>
 
@@ -34,25 +48,21 @@
         <p class="section-label">Product Overview</p>
         <h2>Built for repeat wholesale supply</h2>
         <p>
-          {{ product.name }} is suitable for businesses that need dependable rubber bands
+          {{ product.productName }} is suitable for businesses that need dependable rubber bands
           in bulk quantity for packaging, bundling, sorting, and distribution requirements.
         </p>
 
         <div class="tag-section">
           <h3>Available Colors</h3>
           <div class="tag-list">
-            @for (color of product.colors; track color) {
-            <span>{{ color }}</span>
-            }
+            <span>{{ product.availableColors }}</span>
           </div>
         </div>
 
         <div class="tag-section">
           <h3>Available Sizes</h3>
           <div class="tag-list">
-            @for (size of product.sizes; track size) {
-            <span>{{ size }}</span>
-            }
+            <span>{{ product.availableSizes }}</span>
           </div>
         </div>
       </article>
@@ -62,12 +72,10 @@
         <h2>Recommended use</h2>
 
         <div class="use-list">
-          @for (item of product.bestFor; track item) {
           <div>
             <span></span>
-            <strong>{{ item }}</strong>
+            <strong>{{ product.bestFor }}</strong>
           </div>
-          }
         </div>
       </aside>
     </section>
@@ -91,7 +99,7 @@
     <section class="detail-cta">
       <div>
         <p class="section-label">Wholesale Enquiry</p>
-        <h2>Need {{ product.name }} in tons?</h2>
+        <h2>Need {{ product.productName }} in tons?</h2>
         <span>Share your quantity, size, color, packaging, and delivery requirements with MJAV.</span>
       </div>
 

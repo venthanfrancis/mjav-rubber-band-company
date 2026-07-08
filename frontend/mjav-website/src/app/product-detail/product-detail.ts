@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { rubberBandProducts, RubberBandProduct } from '../products/product-data';
+import { finalize } from 'rxjs';
+import { ProductResponse, ProductService } from '../core/services/product';
 
 @Component({
   selector: 'app-product-detail',
@@ -9,12 +10,39 @@ import { rubberBandProducts, RubberBandProduct } from '../products/product-data'
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })
-export class ProductDetailComponent {
-  protected product: RubberBandProduct | undefined;
+export class ProductDetailComponent implements OnInit {
+  protected product: ProductResponse | undefined;
+  protected isLoading = true;
+  protected errorMessage = '';
 
-  constructor(private route: ActivatedRoute) {
+  constructor(
+    private route: ActivatedRoute,
+    private productService: ProductService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) { }
+
+  ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug');
-    this.product = rubberBandProducts.find((item) => item.slug === slug);
+
+    if (!slug) {
+      this.errorMessage = 'Product not found.';
+      this.isLoading = false;
+      return;
+    }
+
+    this.productService.getProductBySlug(slug).pipe(
+      finalize(() => {
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      })
+    ).subscribe({
+      next: (product) => {
+        this.product = product;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load product details.';
+      }
+    });
   }
 
   protected get summaryCards() {
@@ -29,10 +57,10 @@ export class ProductDetailComponent {
   protected get specifications() {
     return [
       { label: 'Material', value: 'Durable rubber compound' },
-      { label: 'Color Options', value: this.product?.colors.join(', ') ?? '' },
-      { label: 'Size Options', value: this.product?.sizes.join(', ') ?? '' },
+      { label: 'Color Options', value: this.product?.availableColors ?? '' },
+      { label: 'Size Options', value: this.product?.availableSizes ?? '' },
       { label: 'Order Type', value: 'Bulk wholesale quantity' },
-      { label: 'Business Use', value: this.product?.bestFor.join(', ') ?? '' }
+      { label: 'Business Use', value: this.product?.bestFor ?? '' }
     ];
   }
 }
