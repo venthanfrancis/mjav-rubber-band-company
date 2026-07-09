@@ -4,7 +4,7 @@ MJAV Rubber Band Company is a full-stack B2B wholesale rubber band management pr
 
 ## Project Status
 
-The Angular frontend is currently implemented. The Spring Boot backend, MySQL database, authentication integration, and AWS deployment will be added in upcoming phases.
+The Angular frontend, Spring Boot backend, MySQL database connection, enquiry workflow, customer conversion flow, and backend login API are currently implemented. JWT security, quotation management, order management, invoice management, testing coverage, and AWS deployment will be added in upcoming phases.
 
 ## Tech Stack
 
@@ -98,21 +98,15 @@ Open:
 http://127.0.0.1:4200/home
 ```
 
-## Temporary Login Accounts
+## Login
+
+The Angular login page now calls the Spring Boot backend login API:
 
 ```text
-Customer:
-Email: customer@mjav.ca
-Password: Password@123
-
-Admin:
-Email: admin@mjav.ca
-Password: Password@123
-
-Staff:
-Email: staff@mjav.ca
-Password: Password@123
+POST /api/auth/login
 ```
+
+User passwords are stored as BCrypt hashes in MySQL. Local login users should be created through the backend/database setup flow, not hardcoded in the frontend.
 
 ## Documentation
 
@@ -120,9 +114,7 @@ Project documentation is available in the `docs/` folder.
 
 ## Future Improvements
 
-- Spring Boot REST API
-- MySQL database integration
-- Backend authentication and authorization
+- JWT authentication and authorization
 - Customer-specific data access
 - Admin quotation and order workflow
 - AWS deployment

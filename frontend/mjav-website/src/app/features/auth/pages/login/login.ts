@@ -11,6 +11,7 @@ import { AuthService, UserRole } from '../../../../core/services/auth';
 })
 export class Login {
   loginError = '';
+  isSubmitting = false;
 
   loginForm;
 
@@ -34,16 +35,19 @@ export class Login {
     const email = this.loginForm.value.email ?? '';
     const password = this.loginForm.value.password ?? '';
 
-    const isLoggedIn = this.authService.login(email, password);
+    this.loginError = '';
+    this.isSubmitting = true;
 
-    if (!isLoggedIn) {
-      this.loginError = 'Invalid email or password.';
-      return;
-    }
-
-    const role = this.authService.getUserRole();
-
-    this.router.navigateByUrl(this.getRedirectUrl(role));
+    this.authService.login({ email, password }).subscribe({
+      next: (response) => {
+        this.isSubmitting = false;
+        this.router.navigateByUrl(this.getRedirectUrl(response.role));
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.loginError = 'Invalid email or password.';
+      }
+    });
   }
 
   private getRedirectUrl(role: UserRole | null): string {

@@ -31,19 +31,15 @@ Current public pages:
 
 ## Authentication
 
-The current login flow uses temporary frontend authentication for development.
+The login page calls the Spring Boot backend authentication API.
 
-Current test users:
+Current flow:
 
-- `customer@mjav.ca`
-- `admin@mjav.ca`
-- `staff@mjav.ca`
-
-The password for temporary frontend testing is:
-
-- `Password@123`
-
-This will be replaced later with backend authentication using Spring Boot Security.
+- User enters email and password.
+- Angular sends the request to `POST /api/auth/login`.
+- Spring Boot validates the password with BCrypt.
+- Angular stores the returned user details in local storage.
+- Route guards use the stored role to protect customer and admin areas.
 
 ## Customer Portal
 
@@ -88,7 +84,7 @@ Route guards are used to protect customer and admin pages.
 
 ## Future Frontend Improvements
 
-- Connect authentication to Spring Boot APIs.
+- Add JWT token storage and API authorization headers.
 - Replace static page data with backend API responses.
 - Add loading and error states.
 - Add stronger form validation.

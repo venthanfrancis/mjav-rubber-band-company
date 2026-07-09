@@ -1,32 +1,37 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 
 export type UserRole = 'CUSTOMER' | 'ADMIN' | 'STAFF';
 
-export interface LoggedInUser {
+export interface LoginRequest {
+    email: string;
+    password: string;
+}
+
+export interface LoginResponse {
+    userId: number;
+    fullName: string;
     email: string;
     role: UserRole;
-    name: string;
+    message: string;
 }
 
 @Injectable({
     providedIn: 'root'
 })
 export class AuthService {
+    private readonly apiUrl = '/api/auth';
     private readonly storageKey = 'mjav_logged_in_user';
 
-    login(email: string, password: string): boolean {
-        if (password !== 'Password@123') {
-            return false;
-        }
+    constructor(private http: HttpClient) { }
 
-        const user = this.getFakeUser(email);
-
-        if (!user) {
-            return false;
-        }
-
-        localStorage.setItem(this.storageKey, JSON.stringify(user));
-        return true;
+    login(request: LoginRequest): Observable<LoginResponse> {
+        return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(
+            tap((response) => {
+                localStorage.setItem(this.storageKey, JSON.stringify(response));
+            })
+        );
     }
 
     logout(): void {
@@ -37,14 +42,14 @@ export class AuthService {
         return this.getCurrentUser() !== null;
     }
 
-    getCurrentUser(): LoggedInUser | null {
+    getCurrentUser(): LoginResponse | null {
         const userJson = localStorage.getItem(this.storageKey);
 
         if (!userJson) {
             return null;
         }
 
-        return JSON.parse(userJson) as LoggedInUser;
+        return JSON.parse(userJson) as LoginResponse;
     }
 
     getUserRole(): UserRole | null {
@@ -54,27 +59,5 @@ export class AuthService {
     hasRole(allowedRoles: string[]): boolean {
         const role = this.getUserRole();
         return role !== null && allowedRoles.includes(role);
-    }
-
-    private getFakeUser(email: string): LoggedInUser | null {
-        const users: LoggedInUser[] = [
-            {
-                email: 'customer@mjav.ca',
-                role: 'CUSTOMER',
-                name: 'MJAV Customer'
-            },
-            {
-                email: 'admin@mjav.ca',
-                role: 'ADMIN',
-                name: 'MJAV Admin'
-            },
-            {
-                email: 'staff@mjav.ca',
-                role: 'STAFF',
-                name: 'MJAV Staff'
-            }
-        ];
-
-        return users.find((user) => user.email === email) ?? null;
     }
 }
