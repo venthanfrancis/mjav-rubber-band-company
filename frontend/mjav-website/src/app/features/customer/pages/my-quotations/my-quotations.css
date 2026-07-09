@@ -44,6 +44,22 @@
     box-shadow: 0 14px 35px rgba(8, 33, 63, 0.06);
 }
 
+.state-card {
+    gap: 10px;
+}
+
+.state-card h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.state-card p {
+    margin: 0;
+    color: #516177;
+}
+
 .quote-header {
     display: flex;
     align-items: flex-start;
@@ -84,7 +100,7 @@
 
 .quote-details {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
     padding: 20px;
     border-radius: 8px;
@@ -95,6 +111,16 @@
     color: #08213f;
     font-size: 1rem;
     line-height: 1.5;
+}
+
+.quote-note {
+    padding-top: 18px;
+    border-top: 1px solid #e8eeee;
+}
+
+.quote-note span {
+    color: #516177;
+    line-height: 1.7;
 }
 
 .quote-actions {

@@ -2,46 +2,62 @@
     <div class="page-heading">
         <p>My Quotations</p>
         <h2>Review wholesale quotations</h2>
-        <span>View pricing, quantity details, validity dates, and quotation status from MJAV.</span>
+        <span>View pricing, quantity details, quotation status, and next steps from MJAV.</span>
     </div>
 
     <section class="quote-list">
-        @for (quote of quotations; track quote.quoteNo) {
+        @if (isLoading) {
+        <article class="quote-card state-card">
+            <h3>Loading quotations...</h3>
+            <p>Please wait while we get your quotation history.</p>
+        </article>
+        } @else if (errorMessage) {
+        <article class="quote-card state-card">
+            <h3>Unable to load quotations</h3>
+            <p>{{ errorMessage }}</p>
+        </article>
+        } @else if (quotations.length === 0) {
+        <article class="quote-card state-card">
+            <h3>No quotations available yet</h3>
+            <p>Once MJAV sends a quotation, it will appear here.</p>
+        </article>
+        } @else {
+        @for (quote of quotations; track quote.id) {
         <article class="quote-card">
             <div class="quote-header">
                 <div>
                     <p class="label">Quotation Number</p>
-                    <h3>{{ quote.quoteNo }}</h3>
+                    <h3>{{ quote.quotationNumber }}</h3>
                 </div>
 
-                <span [class]="quote.statusClass">{{ quote.status }}</span>
+                <span [class]="getStatusClass(quote.status)">{{ quote.status }}</span>
             </div>
 
             <div class="quote-details">
                 <div>
                     <p class="label">Related Enquiry</p>
-                    <strong>{{ quote.enquiryNo }}</strong>
+                    <strong>{{ formatEnquiryNumber(quote.enquiryId) }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Product</p>
-                    <strong>{{ quote.product }}</strong>
-                </div>
-
-                <div>
-                    <p class="label">Quantity</p>
-                    <strong>{{ quote.quantity }}</strong>
+                    <p class="label">Products Quoted</p>
+                    <strong>{{ quote.productsQuoted }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Quoted Amount</p>
-                    <strong>{{ quote.amount }}</strong>
+                    <strong>{{ formatAmount(quote.totalAmount, quote.currency) }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Valid Until</p>
-                    <strong>{{ quote.validUntil }}</strong>
+                    <p class="label">Created Date</p>
+                    <strong>{{ formatDate(quote.createdAt) }}</strong>
                 </div>
+            </div>
+
+            <div class="quote-note">
+                <p class="label">Notes</p>
+                <span>{{ quote.notes || 'No notes added.' }}</span>
             </div>
 
             <div class="quote-actions">
@@ -49,6 +65,7 @@
                 <button type="button" class="primary-button">Confirm Order</button>
             </div>
         </article>
+        }
         }
     </section>
 </section>

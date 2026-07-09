@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { CustomerQuotation, CustomerService } from '../../../../core/services/customer';
 
 @Component({
   selector: 'app-my-quotations',
@@ -6,37 +7,53 @@ import { Component } from '@angular/core';
   templateUrl: './my-quotations.html',
   styleUrl: './my-quotations.css',
 })
-export class MyQuotations {
-  quotations = [
-    {
-      quoteNo: 'MJAV-QT-1024',
-      enquiryNo: 'MJAV-ENQ-1008',
-      product: 'Natural Rubber Bands',
-      quantity: '2 tons',
-      amount: '$8,400 CAD',
-      validUntil: 'July 20, 2026',
-      status: 'Ready to Confirm',
-      statusClass: 'status-ready'
-    },
-    {
-      quoteNo: 'MJAV-QT-1019',
-      enquiryNo: 'MJAV-ENQ-1006',
-      product: 'Color Rubber Bands',
-      quantity: '1.5 tons',
-      amount: '$6,250 CAD',
-      validUntil: 'July 12, 2026',
-      status: 'Pending Review',
-      statusClass: 'status-pending'
-    },
-    {
-      quoteNo: 'MJAV-QT-1007',
-      enquiryNo: 'MJAV-ENQ-1002',
-      product: 'Heavy Duty Rubber Bands',
-      quantity: '3 tons',
-      amount: '$13,900 CAD',
-      validUntil: 'June 30, 2026',
-      status: 'Converted to Order',
-      statusClass: 'status-converted'
+export class MyQuotations implements OnInit {
+  quotations: CustomerQuotation[] = [];
+  isLoading = true;
+  errorMessage = '';
+
+  constructor(private customerService: CustomerService) {}
+
+  ngOnInit(): void {
+    this.customerService.getMyQuotations().subscribe({
+      next: (quotations) => {
+        this.quotations = quotations;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load quotations right now.';
+        this.isLoading = false;
+      },
+    });
+  }
+
+  formatEnquiryNumber(enquiryId: number): string {
+    return `MJAV-ENQ-${enquiryId.toString().padStart(4, '0')}`;
+  }
+
+  formatAmount(amount: number, currency: string): string {
+    return `${currency} ${amount.toLocaleString('en-CA')}`;
+  }
+
+  formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  getStatusClass(status: string): string {
+    const normalizedStatus = status.toLowerCase();
+
+    if (normalizedStatus.includes('sent') || normalizedStatus.includes('accepted')) {
+      return 'status-ready';
     }
-  ];
+
+    if (normalizedStatus.includes('draft')) {
+      return 'status-pending';
+    }
+
+    return 'status-converted';
+  }
 }

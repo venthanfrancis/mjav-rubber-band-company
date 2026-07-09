@@ -34,6 +34,19 @@ export interface CustomerEnquiry {
   createdAt: string;
 }
 
+export interface CustomerQuotation {
+  id: number;
+  customerId: number;
+  enquiryId: number;
+  quotationNumber: string;
+  productsQuoted: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  notes: string;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -48,5 +61,9 @@ export class CustomerService {
 
   getMyEnquiries(): Observable<CustomerEnquiry[]> {
     return this.http.get<CustomerEnquiry[]>(`${this.apiUrl}/me/enquiries`);
+  }
+
+  getMyQuotations(): Observable<CustomerQuotation[]> {
+    return this.http.get<CustomerQuotation[]>(`${this.apiUrl}/me/quotations`);
   }
 }
