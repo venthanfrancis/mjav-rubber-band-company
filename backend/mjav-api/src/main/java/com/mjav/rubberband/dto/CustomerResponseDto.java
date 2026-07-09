@@ -6,6 +6,8 @@ public class CustomerResponseDto {
 
     private Long id;
     private Long userId;
+    private String contactName;
+    private String email;
     private String companyName;
     private String companyType;
     private String phone;
@@ -24,6 +26,8 @@ public class CustomerResponseDto {
     public CustomerResponseDto(
             Long id,
             Long userId,
+            String contactName,
+            String email,
             String companyName,
             String companyType,
             String phone,
@@ -37,6 +41,8 @@ public class CustomerResponseDto {
             LocalDateTime createdAt) {
         this.id = id;
         this.userId = userId;
+        this.contactName = contactName;
+        this.email = email;
         this.companyName = companyName;
         this.companyType = companyType;
         this.phone = phone;
@@ -56,6 +62,14 @@ public class CustomerResponseDto {
 
     public Long getUserId() {
         return userId;
+    }
+
+    public String getContactName() {
+        return contactName;
+    }
+
+    public String getEmail() {
+        return email;
     }
 
     public String getCompanyName() {

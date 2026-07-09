@@ -42,6 +42,8 @@ public class SecurityConfig {
                                                 .permitAll()
                                                 .requestMatchers("/api/enquiries/**")
                                                 .hasAnyRole("ADMIN", "STAFF")
+                                                .requestMatchers("/api/customers/me")
+                                                .hasRole("CUSTOMER")
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form.disable())
                                 .httpBasic(httpBasic -> httpBasic.disable());

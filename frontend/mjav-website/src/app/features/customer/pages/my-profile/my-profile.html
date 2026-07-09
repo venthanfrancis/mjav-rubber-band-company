@@ -5,27 +5,32 @@
         <span>View your company information, contact details, and wholesale buying preferences.</span>
     </div>
 
+    @if (isLoading) {
+    <p>Loading profile...</p>
+    } @else if (errorMessage) {
+    <p>{{ errorMessage }}</p>
+    } @else if (customer) {
     <div class="profile-grid">
         <article class="profile-card main-profile">
-            <div class="company-avatar">MW</div>
+            <div class="company-avatar">MJ</div>
 
             <div>
                 <p class="profile-label">Company</p>
                 <h3>{{ customer.companyName }}</h3>
-                <span>{{ customer.accountType }}</span>
+                <span>{{ customer.companyType }}</span>
             </div>
 
-            <strong>{{ customer.status }}</strong>
+            <strong>{{ accountStatus }}</strong>
         </article>
 
         <article class="profile-card">
             <p class="profile-label">Customer Code</p>
-            <h4>{{ customer.customerCode }}</h4>
+            <h4>{{ customerCode }}</h4>
         </article>
 
         <article class="profile-card">
             <p class="profile-label">Contact Person</p>
-            <h4>{{ customer.contactPerson }}</h4>
+            <h4>{{ customer.contactName }}</h4>
         </article>
 
         <article class="profile-card">
@@ -46,7 +51,7 @@
                 <h3>Billing and communication address</h3>
             </div>
 
-            <address>{{ customer.address }}</address>
+            <address>{{ fullAddress }}</address>
         </section>
 
         <section class="details-panel">
@@ -65,4 +70,5 @@
             </div>
         </section>
     </div>
+    }
 </section>

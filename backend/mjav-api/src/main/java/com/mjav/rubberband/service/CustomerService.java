@@ -2,15 +2,40 @@ package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.entity.Customer;
+import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.repository.CustomerRepository;
+import com.mjav.rubberband.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CustomerService {
 
+    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
+
+    public CustomerService(
+            CustomerRepository customerRepository,
+            UserRepository userRepository) {
+        this.customerRepository = customerRepository;
+        this.userRepository = userRepository;
+    }
+
+    public CustomerResponseDto getCurrentCustomerProfile(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Customer customer = customerRepository.findByUser(user)
+                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+
+        return convertToResponseDto(customer);
+    }
+
     public CustomerResponseDto convertToResponseDto(Customer customer) {
         return new CustomerResponseDto(
                 customer.getId(),
                 customer.getUser().getId(),
+                customer.getUser().getFullName(),
+                customer.getUser().getEmail(),
                 customer.getCompanyName(),
                 customer.getCompanyType(),
                 customer.getPhone(),

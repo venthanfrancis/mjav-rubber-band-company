@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { CustomerProfile, CustomerService } from '../../../../core/services/customer';
 
 @Component({
   selector: 'app-my-profile',
@@ -6,17 +7,10 @@ import { Component } from '@angular/core';
   templateUrl: './my-profile.html',
   styleUrl: './my-profile.css',
 })
-export class MyProfile {
-  customer = {
-    companyName: 'Maple Wholesale Supplies Inc.',
-    customerCode: 'MJAV-CUS-1001',
-    accountType: 'Wholesale Customer',
-    status: 'Active',
-    contactPerson: 'Arun Kumar',
-    email: 'customer@mjav.ca',
-    phone: '+1 416 555 0198',
-    address: '120 Industrial Road, Brampton, Ontario, Canada',
-  };
+export class MyProfile implements OnInit {
+  customer?: CustomerProfile;
+  isLoading = true;
+  errorMessage = '';
 
   businessDetails = [
     { label: 'Buying Type', value: 'Tons-based wholesale orders' },
@@ -24,4 +18,44 @@ export class MyProfile {
     { label: 'Order Frequency', value: 'Monthly / Repeat supply' },
     { label: 'Packaging Need', value: 'Bulk cartons for distribution' },
   ];
+
+  constructor(private customerService: CustomerService) {}
+
+  ngOnInit(): void {
+    this.customerService.getMyProfile().subscribe({
+      next: (profile) => {
+        this.customer = profile;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load customer profile.';
+        this.isLoading = false;
+      },
+    });
+  }
+
+  get customerCode(): string {
+    return this.customer ? `MJAV-CUS-${this.customer.id}` : '';
+  }
+
+  get accountStatus(): string {
+    return this.customer?.active ? 'Active' : 'Inactive';
+  }
+
+  get fullAddress(): string {
+    if (!this.customer) {
+      return '';
+    }
+
+    return [
+      this.customer.addressLine1,
+      this.customer.addressLine2,
+      this.customer.city,
+      this.customer.province,
+      this.customer.postalCode,
+      this.customer.country,
+    ]
+      .filter(Boolean)
+      .join(', ');
+  }
 }
