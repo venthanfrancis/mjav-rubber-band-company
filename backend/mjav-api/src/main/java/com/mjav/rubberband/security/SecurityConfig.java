@@ -21,6 +21,7 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(
                                                                 "/api/health",
+                                                                "/api/auth/login",
                                                                 "/api/users/sample-admin",
                                                                 "/api/customers/sample",
                                                                 "/api/products",
