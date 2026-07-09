@@ -15,6 +15,7 @@ export interface LoginResponse {
     email: string;
     role: UserRole;
     message: string;
+    token: string;
 }
 
 @Injectable({
@@ -54,6 +55,10 @@ export class AuthService {
 
     getUserRole(): UserRole | null {
         return this.getCurrentUser()?.role ?? null;
+    }
+
+    getToken(): string | null {
+        return this.getCurrentUser()?.token ?? null;
     }
 
     hasRole(allowedRoles: string[]): boolean {

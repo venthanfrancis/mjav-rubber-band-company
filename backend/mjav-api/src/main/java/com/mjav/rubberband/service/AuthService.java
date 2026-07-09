@@ -4,6 +4,7 @@ import com.mjav.rubberband.dto.LoginRequestDto;
 import com.mjav.rubberband.dto.LoginResponseDto;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.repository.UserRepository;
+import com.mjav.rubberband.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,12 +13,15 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public AuthService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public LoginResponseDto login(LoginRequestDto requestDto) {
@@ -36,11 +40,14 @@ public class AuthService {
             throw new RuntimeException("User account is inactive");
         }
 
+        String token = jwtService.generateToken(user);
+
         return new LoginResponseDto(
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
                 user.getRole(),
-                "Login successful");
+                "Login successful",
+                token);
     }
 }

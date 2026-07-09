@@ -9,18 +9,21 @@ public class LoginResponseDto {
     private String email;
     private UserRole role;
     private String message;
+    private String token;
 
     public LoginResponseDto(
             Long userId,
             String fullName,
             String email,
             UserRole role,
-            String message) {
+            String message,
+            String token) {
         this.userId = userId;
         this.fullName = fullName;
         this.email = email;
         this.role = role;
         this.message = message;
+        this.token = token;
     }
 
     public Long getUserId() {
@@ -41,5 +44,9 @@ public class LoginResponseDto {
 
     public String getMessage() {
         return message;
+    }
+
+    public String getToken() {
+        return token;
     }
 }
