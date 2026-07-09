@@ -45,7 +45,8 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/customers/me",
                                                                 "/api/customers/me/enquiries",
-                                                                "/api/customers/me/quotations")
+                                                                "/api/customers/me/quotations",
+                                                                "/api/customers/me/orders")
                                                 .hasRole("CUSTOMER")
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form.disable())

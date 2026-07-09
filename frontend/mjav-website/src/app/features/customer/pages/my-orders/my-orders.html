@@ -2,57 +2,69 @@
     <div class="page-heading">
         <p>My Orders</p>
         <h2>Track confirmed wholesale orders</h2>
-        <span>View order progress, delivery timelines, and invoice status for your MJAV purchases.</span>
+        <span>View order progress, delivery notes, and order value for your MJAV purchases.</span>
     </div>
 
     <section class="orders-list">
-        @for (order of orders; track order.orderNo) {
+        @if (isLoading) {
+        <article class="order-card state-card">
+            <h3>Loading orders...</h3>
+            <p>Please wait while we get your order history.</p>
+        </article>
+        } @else if (errorMessage) {
+        <article class="order-card state-card">
+            <h3>Unable to load orders</h3>
+            <p>{{ errorMessage }}</p>
+        </article>
+        } @else if (orders.length === 0) {
+        <article class="order-card state-card">
+            <h3>No orders available yet</h3>
+            <p>Confirmed wholesale orders will appear here.</p>
+        </article>
+        } @else {
+        @for (order of orders; track order.id) {
         <article class="order-card">
             <div class="order-header">
                 <div>
                     <p class="label">Order Number</p>
-                    <h3>{{ order.orderNo }}</h3>
+                    <h3>{{ order.orderNumber }}</h3>
                 </div>
 
-                <span [class]="order.orderStatusClass">{{ order.orderStatus }}</span>
+                <span [class]="getStatusClass(order.status)">{{ order.status }}</span>
             </div>
 
             <div class="order-details">
                 <div>
                     <p class="label">Quotation</p>
-                    <strong>{{ order.quoteNo }}</strong>
+                    <strong>{{ formatQuotationNumber(order.quotationId) }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Product</p>
-                    <strong>{{ order.product }}</strong>
+                    <p class="label">Products Ordered</p>
+                    <strong>{{ order.productsOrdered }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Quantity</p>
-                    <strong>{{ order.quantity }}</strong>
+                    <p class="label">Order Amount</p>
+                    <strong>{{ formatAmount(order.totalAmount, order.currency) }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Order Date</p>
-                    <strong>{{ order.orderDate }}</strong>
+                    <strong>{{ formatDate(order.createdAt) }}</strong>
                 </div>
+            </div>
 
-                <div>
-                    <p class="label">Expected Delivery</p>
-                    <strong>{{ order.expectedDelivery }}</strong>
-                </div>
-
-                <div>
-                    <p class="label">Invoice Status</p>
-                    <strong>{{ order.invoiceStatus }}</strong>
-                </div>
+            <div class="delivery-notes">
+                <p class="label">Delivery Notes</p>
+                <span>{{ order.deliveryNotes || 'No delivery notes added.' }}</span>
             </div>
 
             <div class="order-actions">
                 <button type="button">View Order Details</button>
             </div>
         </article>
+        }
         }
     </section>
 </section>

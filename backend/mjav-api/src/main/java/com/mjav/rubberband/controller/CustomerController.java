@@ -2,11 +2,13 @@ package com.mjav.rubberband.controller;
 
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
+import com.mjav.rubberband.dto.OrderResponseDto;
 import com.mjav.rubberband.dto.QuotationResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.service.CustomerService;
+import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.EnquiryService;
 import com.mjav.rubberband.service.QuotationService;
 import org.springframework.security.core.Authentication;
@@ -21,14 +23,17 @@ public class CustomerController {
     private final CustomerService customerService;
     private final EnquiryService enquiryService;
     private final QuotationService quotationService;
+    private final CustomerOrderService customerOrderService;
 
     public CustomerController(
             CustomerService customerService,
             EnquiryService enquiryService,
-            QuotationService quotationService) {
+            QuotationService quotationService,
+            CustomerOrderService customerOrderService) {
         this.customerService = customerService;
         this.enquiryService = enquiryService;
         this.quotationService = quotationService;
+        this.customerOrderService = customerOrderService;
     }
 
     @GetMapping("/api/customers/sample")
@@ -60,5 +65,10 @@ public class CustomerController {
     @GetMapping("/api/customers/me/quotations")
     public List<QuotationResponseDto> getCurrentCustomerQuotations(Authentication authentication) {
         return quotationService.getCurrentCustomerQuotations(authentication.getName());
+    }
+
+    @GetMapping("/api/customers/me/orders")
+    public List<OrderResponseDto> getCurrentCustomerOrders(Authentication authentication) {
+        return customerOrderService.getCurrentCustomerOrders(authentication.getName());
     }
 }
