@@ -42,7 +42,9 @@ public class SecurityConfig {
                                                 .permitAll()
                                                 .requestMatchers("/api/enquiries/**")
                                                 .hasAnyRole("ADMIN", "STAFF")
-                                                .requestMatchers("/api/customers/me")
+                                                .requestMatchers(
+                                                                "/api/customers/me",
+                                                                "/api/customers/me/enquiries")
                                                 .hasRole("CUSTOMER")
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form.disable())

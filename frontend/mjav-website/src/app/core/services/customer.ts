@@ -20,6 +20,20 @@ export interface CustomerProfile {
   createdAt: string;
 }
 
+export interface CustomerEnquiry {
+  id: number;
+  customerId: number;
+  fullName: string;
+  companyName: string;
+  emailAddress: string;
+  phoneNumber: string;
+  companyType: string;
+  productsRequired: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -30,5 +44,9 @@ export class CustomerService {
 
   getMyProfile(): Observable<CustomerProfile> {
     return this.http.get<CustomerProfile>(`${this.apiUrl}/me`);
+  }
+
+  getMyEnquiries(): Observable<CustomerEnquiry[]> {
+    return this.http.get<CustomerEnquiry[]>(`${this.apiUrl}/me/enquiries`);
   }
 }

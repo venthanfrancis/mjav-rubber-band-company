@@ -15,43 +15,61 @@
     </div>
 
     <section class="enquiry-list">
-        @for (enquiry of enquiries; track enquiry.enquiryNo) {
+        @if (isLoading) {
+        <article class="enquiry-card state-card">
+            <h3>Loading enquiries...</h3>
+            <p>Please wait while we get your enquiry history.</p>
+        </article>
+        } @else if (errorMessage) {
+        <article class="enquiry-card state-card">
+            <h3>Unable to load enquiries</h3>
+            <p>{{ errorMessage }}</p>
+        </article>
+        } @else if (enquiries.length === 0) {
+        <article class="enquiry-card state-card">
+            <h3>No enquiries submitted yet</h3>
+            <p>Send your first wholesale enquiry and it will appear here.</p>
+            <a routerLink="/enquiry">Send New Enquiry</a>
+        </article>
+        } @else {
+        @for (enquiry of enquiries; track enquiry.id) {
         <article class="enquiry-card">
             <div class="enquiry-main">
                 <div>
                     <p class="label">Enquiry Number</p>
-                    <h3>{{ enquiry.enquiryNo }}</h3>
+                    <h3>{{ formatEnquiryNumber(enquiry.id) }}</h3>
                 </div>
 
-                <span [class]="enquiry.statusClass">{{ enquiry.status }}</span>
+                <span [class]="getStatusClass(enquiry.status)">{{ enquiry.status }}</span>
             </div>
 
             <div class="enquiry-details">
                 <div>
-                    <p class="label">Product</p>
-                    <strong>{{ enquiry.product }}</strong>
+                    <p class="label">Products Required</p>
+                    <strong>{{ enquiry.productsRequired }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Quantity</p>
-                    <strong>{{ enquiry.quantity }}</strong>
+                    <p class="label">Company Type</p>
+                    <strong>{{ enquiry.companyType }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Submitted Date</p>
-                    <strong>{{ enquiry.submittedDate }}</strong>
+                    <strong>{{ formatDate(enquiry.createdAt) }}</strong>
                 </div>
             </div>
 
             <div class="admin-response">
-                <p class="label">Admin Response</p>
-                <span>{{ enquiry.response }}</span>
+                <p class="label">Message</p>
+                <span>{{ enquiry.message || 'No additional message added.' }}</span>
             </div>
 
             <div class="card-actions">
                 <button type="button">View Details</button>
             </div>
         </article>
+        }
         }
     </section>
 </section>

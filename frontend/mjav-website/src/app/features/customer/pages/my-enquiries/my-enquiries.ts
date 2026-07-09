@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CustomerEnquiry, CustomerService } from '../../../../core/services/customer';
 
 @Component({
   selector: 'app-my-enquiries',
@@ -7,34 +8,49 @@ import { RouterLink } from '@angular/router';
   templateUrl: './my-enquiries.html',
   styleUrl: './my-enquiries.css',
 })
-export class MyEnquiries {
-  enquiries = [
-    {
-      enquiryNo: 'MJAV-ENQ-1008',
-      product: 'Natural Rubber Bands',
-      quantity: '2 tons',
-      submittedDate: 'June 18, 2026',
-      status: 'Under Review',
-      statusClass: 'status-review',
-      response: 'Admin is checking available sizes and bulk pricing.'
-    },
-    {
-      enquiryNo: 'MJAV-ENQ-1006',
-      product: 'Color Rubber Bands',
-      quantity: '1.5 tons',
-      submittedDate: 'June 10, 2026',
-      status: 'Quotation Sent',
-      statusClass: 'status-sent',
-      response: 'Quotation is available in your quotations page.'
-    },
-    {
-      enquiryNo: 'MJAV-ENQ-1002',
-      product: 'Heavy Duty Rubber Bands',
-      quantity: '3 tons',
-      submittedDate: 'May 28, 2026',
-      status: 'Closed',
-      statusClass: 'status-closed',
-      response: 'Order was confirmed and moved to processing.'
+export class MyEnquiries implements OnInit {
+  enquiries: CustomerEnquiry[] = [];
+  isLoading = true;
+  errorMessage = '';
+
+  constructor(private customerService: CustomerService) {}
+
+  ngOnInit(): void {
+    this.customerService.getMyEnquiries().subscribe({
+      next: (enquiries) => {
+        this.enquiries = enquiries;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load enquiries right now.';
+        this.isLoading = false;
+      },
+    });
+  }
+
+  formatEnquiryNumber(id: number): string {
+    return `MJAV-ENQ-${id.toString().padStart(4, '0')}`;
+  }
+
+  formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  getStatusClass(status: string): string {
+    const normalizedStatus = status.toLowerCase();
+
+    if (normalizedStatus.includes('sent') || normalizedStatus.includes('quoted')) {
+      return 'status-sent';
     }
-  ];
+
+    if (normalizedStatus.includes('closed') || normalizedStatus.includes('completed')) {
+      return 'status-closed';
+    }
+
+    return 'status-review';
+  }
 }

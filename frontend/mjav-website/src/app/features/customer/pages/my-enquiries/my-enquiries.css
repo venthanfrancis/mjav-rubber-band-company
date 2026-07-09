@@ -76,6 +76,33 @@
     box-shadow: 0 14px 35px rgba(8, 33, 63, 0.06);
 }
 
+.state-card {
+    gap: 10px;
+}
+
+.state-card h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.state-card p {
+    margin: 0;
+    color: #516177;
+}
+
+.state-card a {
+    width: fit-content;
+    margin-top: 8px;
+    padding: 12px 18px;
+    border-radius: 6px;
+    background: #e51b2a;
+    color: #ffffff;
+    font-weight: 800;
+    text-decoration: none;
+}
+
 .enquiry-main {
     display: flex;
     align-items: flex-start;

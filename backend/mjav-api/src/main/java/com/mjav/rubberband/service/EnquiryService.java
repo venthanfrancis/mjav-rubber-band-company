@@ -61,6 +61,19 @@ public class EnquiryService {
                 .toList();
     }
 
+    public List<EnquiryResponseDto> getCurrentCustomerEnquiries(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Customer customer = customerRepository.findByUser(user)
+                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+
+        return enquiryRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId())
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
+    }
+
     public EnquiryResponseDto getEnquiryById(Long id) {
         Enquiry enquiry = enquiryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Enquiry not found"));
