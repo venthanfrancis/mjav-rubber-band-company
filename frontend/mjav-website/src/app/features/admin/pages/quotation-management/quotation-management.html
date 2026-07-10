@@ -2,7 +2,7 @@
     <div class="page-heading">
         <p>Quotation Management</p>
         <h2>Create and manage customer quotations</h2>
-        <span>Prepare wholesale pricing, track validity dates, and send quotations to customers.</span>
+        <span>Prepare wholesale pricing, track quotation status, and send quotations to customers.</span>
     </div>
 
     <div class="toolbar">
@@ -14,43 +14,62 @@
         <button type="button">Create Quotation</button>
     </div>
 
+    @if (isLoading) {
+    <p class="state-message">Loading quotations...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
     <section class="quotation-list">
-        @for (quote of quotations; track quote.quoteNo) {
+        @for (quote of quotations; track quote.id) {
         <article class="quote-card">
             <div class="quote-main">
                 <div>
                     <p class="label">Quotation Number</p>
-                    <h3>{{ quote.quoteNo }}</h3>
+                    <h3>{{ quote.quotationNumber }}</h3>
                 </div>
 
-                <span [class]="quote.statusClass">{{ quote.status }}</span>
+                <span [class]="getStatusClass(quote.status)">
+                    {{ formatStatus(quote.status) }}
+                </span>
             </div>
 
             <div class="company-block">
-                <h4>{{ quote.company }}</h4>
-                <p>Related enquiry: {{ quote.enquiryNo }}</p>
+                <h4>Customer ID: {{ quote.customerId }}</h4>
+                <p>Related enquiry: {{ formatEnquiryNumber(quote.enquiryId) }}</p>
             </div>
 
             <div class="quote-details">
                 <div>
-                    <p class="label">Product</p>
-                    <strong>{{ quote.product }}</strong>
-                </div>
-
-                <div>
-                    <p class="label">Quantity</p>
-                    <strong>{{ quote.quantity }}</strong>
+                    <p class="label">Products Quoted</p>
+                    <strong>{{ quote.productsQuoted }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Amount</p>
-                    <strong>{{ quote.amount }}</strong>
+                    <strong>{{ formatAmount(quote.totalAmount, quote.currency) }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Valid Until</p>
-                    <strong>{{ quote.validUntil }}</strong>
+                    <p class="label">Created Date</p>
+                    <strong>{{ formatDate(quote.createdAt) }}</strong>
                 </div>
+
+                <label class="status-control">
+                    <span>Status</span>
+                    <select [value]="quote.status" (change)="updateStatus(quote, $any($event.target).value)">
+                        @for (status of statusOptions; track status) {
+                        <option [value]="status">{{ formatStatus(status) }}</option>
+                        }
+                    </select>
+                </label>
+            </div>
+
+            <div class="quote-notes">
+                <p class="label">Notes</p>
+                <strong>{{ quote.notes || 'No notes added.' }}</strong>
             </div>
 
             <div class="card-actions">

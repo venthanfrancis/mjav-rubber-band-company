@@ -1,0 +1,41 @@
+package com.mjav.rubberband.controller;
+
+import com.mjav.rubberband.dto.QuotationResponseDto;
+import com.mjav.rubberband.entity.QuotationStatus;
+import com.mjav.rubberband.service.QuotationService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/admin/quotations")
+public class AdminQuotationController {
+
+    private final QuotationService quotationService;
+
+    public AdminQuotationController(QuotationService quotationService) {
+        this.quotationService = quotationService;
+    }
+
+    @GetMapping
+    public List<QuotationResponseDto> getAllQuotations() {
+        return quotationService.getAllQuotationsForAdmin();
+    }
+
+    @GetMapping("/{quotationId}")
+    public QuotationResponseDto getQuotationById(@PathVariable Long quotationId) {
+        return quotationService.getQuotationByIdForAdmin(quotationId);
+    }
+
+    @PatchMapping("/{quotationId}/status")
+    public QuotationResponseDto updateQuotationStatus(
+            @PathVariable Long quotationId,
+            @RequestParam QuotationStatus status) {
+        return quotationService.updateQuotationStatusForAdmin(quotationId, status);
+    }
+}

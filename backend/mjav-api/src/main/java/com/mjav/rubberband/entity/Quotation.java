@@ -93,6 +93,10 @@ public class Quotation {
         return status;
     }
 
+    public void setStatus(QuotationStatus status) {
+        this.status = status;
+    }
+
     public String getNotes() {
         return notes;
     }

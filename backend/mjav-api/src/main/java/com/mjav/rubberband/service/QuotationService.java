@@ -3,6 +3,7 @@ package com.mjav.rubberband.service;
 import com.mjav.rubberband.dto.QuotationResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Quotation;
+import com.mjav.rubberband.entity.QuotationStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.QuotationRepository;
@@ -38,6 +39,33 @@ public class QuotationService {
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
+    }
+
+    public List<QuotationResponseDto> getAllQuotationsForAdmin() {
+        return quotationRepository.findAll()
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
+    }
+
+    public QuotationResponseDto getQuotationByIdForAdmin(Long quotationId) {
+        Quotation quotation = quotationRepository.findById(quotationId)
+                .orElseThrow(() -> new RuntimeException("Quotation not found"));
+
+        return mapToResponseDto(quotation);
+    }
+
+    public QuotationResponseDto updateQuotationStatusForAdmin(
+            Long quotationId,
+            QuotationStatus status) {
+        Quotation quotation = quotationRepository.findById(quotationId)
+                .orElseThrow(() -> new RuntimeException("Quotation not found"));
+
+        quotation.setStatus(status);
+
+        Quotation savedQuotation = quotationRepository.save(quotation);
+
+        return mapToResponseDto(savedQuotation);
     }
 
     private QuotationResponseDto mapToResponseDto(Quotation quotation) {
