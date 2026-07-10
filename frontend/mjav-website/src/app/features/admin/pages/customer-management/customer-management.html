@@ -2,57 +2,120 @@
     <div class="page-heading">
         <p>Customer Management</p>
         <h2>Manage wholesale customer accounts</h2>
-        <span>View customer profiles, account status, enquiries, orders, and customer history.</span>
+        <span>View customer companies, contact details, account status, and basic account history.</span>
     </div>
 
     <div class="toolbar">
         <div>
             <strong>{{ customers.length }}</strong>
-            <span>Total customer accounts</span>
+            <span>Total customers</span>
         </div>
 
-        <button type="button">Create Customer</button>
+        <button type="button">Add Customer</button>
     </div>
 
+    @if (isLoading) {
+    <p class="state-message">Loading customers...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
     <section class="customer-list">
-        @for (customer of customers; track customer.code) {
+        @for (customer of customers; track customer.customerId) {
         <article class="customer-card">
             <div class="customer-main">
                 <div>
-                    <p class="label">Customer Code</p>
-                    <h3>{{ customer.code }}</h3>
+                    <p class="label">Company</p>
+                    <h3>{{ customer.companyName }}</h3>
                 </div>
 
-                <span [class]="customer.statusClass">{{ customer.status }}</span>
-            </div>
-
-            <div class="company-block">
-                <h4>{{ customer.company }}</h4>
-                <p>{{ customer.contact }} · {{ customer.email }}</p>
+                <span [class]="getStatusClass(customer.active)">
+                    {{ getStatusLabel(customer.active) }}
+                </span>
             </div>
 
             <div class="customer-details">
                 <div>
-                    <p class="label">Customer Type</p>
-                    <strong>{{ customer.type }}</strong>
+                    <p class="label">Contact Person</p>
+                    <strong>{{ customer.contactPerson }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Enquiries</p>
-                    <strong>{{ customer.enquiries }}</strong>
+                    <p class="label">Email</p>
+                    <strong>{{ customer.email }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Orders</p>
-                    <strong>{{ customer.orders }}</strong>
+                    <p class="label">Phone</p>
+                    <strong>{{ customer.phone || 'Not added' }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Company Type</p>
+                    <strong>{{ customer.companyType }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Created Date</p>
+                    <strong>{{ formatDate(customer.createdAt) }}</strong>
                 </div>
             </div>
 
             <div class="card-actions">
-                <button type="button" class="secondary-button">View Profile</button>
-                <button type="button" class="primary-button">View History</button>
+                <button type="button" class="secondary-button" (click)="viewCustomer(customer)">View</button>
+                <button type="button" class="secondary-button">History</button>
+                <button type="button" class="primary-button">Manage Account</button>
             </div>
         </article>
         }
     </section>
+
+    @if (selectedCustomer) {
+    <section class="customer-detail-panel">
+        <div class="customer-detail-card">
+            <div class="customer-detail-header">
+                <div>
+                    <p class="label">Customer Details</p>
+                    <h3>{{ selectedCustomer.companyName }}</h3>
+                </div>
+
+                <button type="button" class="secondary-button" (click)="closeCustomerDetails()">Close</button>
+            </div>
+
+            <div class="customer-details">
+                <div>
+                    <p class="label">Customer ID</p>
+                    <strong>{{ selectedCustomer.customerId }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">User ID</p>
+                    <strong>{{ selectedCustomer.userId }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Contact Person</p>
+                    <strong>{{ selectedCustomer.contactPerson }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Email</p>
+                    <strong>{{ selectedCustomer.email }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Phone</p>
+                    <strong>{{ selectedCustomer.phone || 'Not added' }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Status</p>
+                    <strong>{{ getStatusLabel(selectedCustomer.active) }}</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+    }
 </section>

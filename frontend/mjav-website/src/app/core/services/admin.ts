@@ -56,6 +56,18 @@ export interface AdminInvoice {
   createdAt: string;
 }
 
+export interface AdminCustomer {
+  customerId: number;
+  userId: number;
+  companyName: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  companyType: string;
+  active: boolean;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -63,6 +75,14 @@ export class AdminService {
   private apiUrl = '/api/admin';
 
   constructor(private http: HttpClient) {}
+
+  getAllCustomers(): Observable<AdminCustomer[]> {
+    return this.http.get<AdminCustomer[]>(`${this.apiUrl}/customers`);
+  }
+
+  getCustomerById(customerId: number): Observable<AdminCustomer> {
+    return this.http.get<AdminCustomer>(`${this.apiUrl}/customers/${customerId}`);
+  }
 
   getAllEnquiries(): Observable<AdminEnquiry[]> {
     return this.http.get<AdminEnquiry[]>(`${this.apiUrl}/enquiries`);

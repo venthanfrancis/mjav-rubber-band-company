@@ -1,11 +1,14 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.AdminCustomerResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.UserRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class CustomerService {
@@ -30,6 +33,20 @@ public class CustomerService {
         return convertToResponseDto(customer);
     }
 
+    public List<AdminCustomerResponseDto> getAllCustomersForAdmin() {
+        return customerRepository.findAll()
+                .stream()
+                .map(this::mapToAdminCustomerResponseDto)
+                .toList();
+    }
+
+    public AdminCustomerResponseDto getCustomerByIdForAdmin(Long customerId) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        return mapToAdminCustomerResponseDto(customer);
+    }
+
     public CustomerResponseDto convertToResponseDto(Customer customer) {
         return new CustomerResponseDto(
                 customer.getId(),
@@ -45,6 +62,21 @@ public class CustomerService {
                 customer.getProvince(),
                 customer.getPostalCode(),
                 customer.getCountry(),
+                customer.isActive(),
+                customer.getCreatedAt());
+    }
+
+    private AdminCustomerResponseDto mapToAdminCustomerResponseDto(Customer customer) {
+        User user = customer.getUser();
+
+        return new AdminCustomerResponseDto(
+                customer.getId(),
+                user.getId(),
+                customer.getCompanyName(),
+                user.getFullName(),
+                user.getEmail(),
+                customer.getPhone(),
+                customer.getCompanyType(),
                 customer.isActive(),
                 customer.getCreatedAt());
     }
