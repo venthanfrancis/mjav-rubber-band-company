@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { EnquiryResponse, EnquiryService, EnquiryStatus } from '../../../../core/services/enquiry';
+import { AdminEnquiry, AdminService } from '../../../../core/services/admin';
+import { EnquiryService, EnquiryStatus } from '../../../../core/services/enquiry';
 
 @Component({
   selector: 'app-enquiry-management',
@@ -8,21 +9,22 @@ import { EnquiryResponse, EnquiryService, EnquiryStatus } from '../../../../core
   styleUrl: './enquiry-management.css',
 })
 export class EnquiryManagement implements OnInit {
-  enquiries: EnquiryResponse[] = [];
+  enquiries: AdminEnquiry[] = [];
   isLoading = true;
   errorMessage = '';
   successMessage = '';
   actionErrorMessage = '';
-  selectedEnquiry: EnquiryResponse | null = null;
+  selectedEnquiry: AdminEnquiry | null = null;
   statusOptions: EnquiryStatus[] = ['NEW', 'IN_REVIEW', 'QUOTED', 'CONVERTED_TO_ORDER', 'CLOSED'];
 
   constructor(
+    private adminService: AdminService,
     private enquiryService: EnquiryService,
     private changeDetectorRef: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
-    this.enquiryService.getEnquiries().subscribe({
+    this.adminService.getAllEnquiries().subscribe({
       next: (enquiries) => {
         this.enquiries = enquiries;
         this.isLoading = false;
@@ -64,12 +66,12 @@ export class EnquiryManagement implements OnInit {
     });
   }
 
-  reviewEnquiry(enquiry: EnquiryResponse): void {
+  reviewEnquiry(enquiry: AdminEnquiry): void {
     this.selectedEnquiry = enquiry;
   }
 
-  updateStatus(enquiry: EnquiryResponse, status: EnquiryStatus): void {
-    this.enquiryService.updateEnquiryStatus(enquiry.id, { status }).subscribe({
+  updateStatus(enquiry: AdminEnquiry, status: EnquiryStatus): void {
+    this.adminService.updateEnquiryStatus(enquiry.id, status).subscribe({
       next: (updatedEnquiry) => {
         enquiry.status = updatedEnquiry.status;
 
@@ -85,7 +87,7 @@ export class EnquiryManagement implements OnInit {
     });
   }
 
-  convertToCustomer(enquiry: EnquiryResponse): void {
+  convertToCustomer(enquiry: AdminEnquiry): void {
     this.successMessage = '';
     this.actionErrorMessage = '';
 

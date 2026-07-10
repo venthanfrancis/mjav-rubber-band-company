@@ -61,6 +61,10 @@ public class EnquiryService {
                 .toList();
     }
 
+    public List<EnquiryResponseDto> getAllEnquiriesForAdmin() {
+        return getAllEnquiries();
+    }
+
     public List<EnquiryResponseDto> getCurrentCustomerEnquiries(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -79,6 +83,10 @@ public class EnquiryService {
                 .orElseThrow(() -> new RuntimeException("Enquiry not found"));
 
         return mapToResponseDto(enquiry);
+    }
+
+    public EnquiryResponseDto getEnquiryByIdForAdmin(Long enquiryId) {
+        return getEnquiryById(enquiryId);
     }
 
     private EnquiryResponseDto mapToResponseDto(Enquiry enquiry) {
@@ -105,6 +113,10 @@ public class EnquiryService {
         Enquiry savedEnquiry = enquiryRepository.save(enquiry);
 
         return mapToResponseDto(savedEnquiry);
+    }
+
+    public EnquiryResponseDto updateEnquiryStatusForAdmin(Long enquiryId, EnquiryStatus status) {
+        return updateEnquiryStatus(enquiryId, status);
     }
 
     public CustomerResponseDto convertEnquiryToCustomer(Long enquiryId) {
