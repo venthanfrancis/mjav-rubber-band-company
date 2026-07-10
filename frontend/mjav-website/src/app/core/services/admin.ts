@@ -68,6 +68,18 @@ export interface AdminCustomer {
   createdAt: string;
 }
 
+export interface AdminProduct {
+  id: number;
+  productName: string;
+  slug: string;
+  description: string;
+  availableColors: string;
+  availableSizes: string;
+  bestFor: string;
+  imageUrl: string;
+  active: boolean;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -82,6 +94,14 @@ export class AdminService {
 
   getCustomerById(customerId: number): Observable<AdminCustomer> {
     return this.http.get<AdminCustomer>(`${this.apiUrl}/customers/${customerId}`);
+  }
+
+  getAllProducts(): Observable<AdminProduct[]> {
+    return this.http.get<AdminProduct[]>(`${this.apiUrl}/products`);
+  }
+
+  getProductById(productId: number): Observable<AdminProduct> {
+    return this.http.get<AdminProduct>(`${this.apiUrl}/products/${productId}`);
   }
 
   getAllEnquiries(): Observable<AdminEnquiry[]> {

@@ -23,6 +23,20 @@ public class ProductService {
                 .toList();
     }
 
+    public List<ProductResponseDto> getAllProductsForAdmin() {
+        return productRepository.findAll()
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
+    }
+
+    public ProductResponseDto getProductByIdForAdmin(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        return mapToResponseDto(product);
+    }
+
     public ProductResponseDto getProductBySlug(String slug) {
         Product product = productRepository.findBySlug(slug)
                 .orElseThrow(() -> new RuntimeException("Product not found"));

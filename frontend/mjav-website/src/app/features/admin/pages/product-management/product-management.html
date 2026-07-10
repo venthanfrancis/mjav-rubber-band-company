@@ -15,37 +15,52 @@
         <button type="button">Add Product</button>
     </div>
 
+    @if (isLoading) {
+    <p class="state-message">Loading products...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
     <section class="product-list">
-        @for (product of products; track product.code) {
+        @for (product of products; track product.id) {
         <article class="product-card">
             <div class="product-main">
                 <div>
                     <p class="label">Product Code</p>
-                    <h3>{{ product.code }}</h3>
+                    <h3>{{ formatProductCode(product.id) }}</h3>
                 </div>
 
-                <span [class]="product.statusClass">{{ product.status }}</span>
+                <span [class]="getStatusClass(product.active)">
+                    {{ getStatusLabel(product.active) }}
+                </span>
             </div>
 
             <div class="product-title">
-                <h4>{{ product.name }}</h4>
-                <p>{{ product.category }}</p>
+                <h4>{{ product.productName }}</h4>
+                <p>{{ product.description }}</p>
             </div>
 
             <div class="product-details">
                 <div>
                     <p class="label">Available Colors</p>
-                    <strong>{{ product.colors }}</strong>
+                    <strong>{{ product.availableColors || 'Not added' }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Available Sizes</p>
-                    <strong>{{ product.sizes }}</strong>
+                    <strong>{{ product.availableSizes || 'Not added' }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Minimum Order</p>
-                    <strong>{{ product.minimumOrder }}</strong>
+                    <p class="label">Best For</p>
+                    <strong>{{ product.bestFor || 'Wholesale supply' }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Slug</p>
+                    <strong>{{ product.slug }}</strong>
                 </div>
             </div>
 
