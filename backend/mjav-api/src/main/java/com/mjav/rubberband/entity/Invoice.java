@@ -95,6 +95,10 @@ public class Invoice {
         return status;
     }
 
+    public void setStatus(InvoiceStatus status) {
+        this.status = status;
+    }
+
     public LocalDate getInvoiceDate() {
         return invoiceDate;
     }

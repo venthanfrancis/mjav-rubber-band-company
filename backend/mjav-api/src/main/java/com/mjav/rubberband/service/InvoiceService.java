@@ -3,6 +3,7 @@ package com.mjav.rubberband.service;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Invoice;
+import com.mjav.rubberband.entity.InvoiceStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.InvoiceRepository;
@@ -38,6 +39,31 @@ public class InvoiceService {
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
+    }
+
+    public List<InvoiceResponseDto> getAllInvoicesForAdmin() {
+        return invoiceRepository.findAll()
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
+    }
+
+    public InvoiceResponseDto getInvoiceByIdForAdmin(Long invoiceId) {
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+
+        return mapToResponseDto(invoice);
+    }
+
+    public InvoiceResponseDto updateInvoiceStatusForAdmin(Long invoiceId, InvoiceStatus status) {
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+
+        invoice.setStatus(status);
+
+        Invoice savedInvoice = invoiceRepository.save(invoice);
+
+        return mapToResponseDto(savedInvoice);
     }
 
     private InvoiceResponseDto mapToResponseDto(Invoice invoice) {

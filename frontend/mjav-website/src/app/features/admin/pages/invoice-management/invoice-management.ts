@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { AdminInvoice, AdminService } from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-invoice-management',
@@ -6,37 +7,78 @@ import { Component } from '@angular/core';
   templateUrl: './invoice-management.html',
   styleUrl: './invoice-management.css',
 })
-export class InvoiceManagement {
-  invoices = [
-    {
-      invoiceNo: 'MJAV-INV-0901',
-      orderNo: 'MJAV-ORD-1180',
-      company: 'Maple Wholesale Supplies Inc.',
-      invoiceDate: 'July 02, 2026',
-      dueDate: 'July 16, 2026',
-      amount: '$8,400 CAD',
-      paymentStatus: 'Pending',
-      statusClass: 'status-pending'
-    },
-    {
-      invoiceNo: 'MJAV-INV-0875',
-      orderNo: 'MJAV-ORD-1162',
-      company: 'NorthLine Industrial Supply',
-      invoiceDate: 'June 06, 2026',
-      dueDate: 'June 20, 2026',
-      amount: '$13,900 CAD',
-      paymentStatus: 'Generated',
-      statusClass: 'status-generated'
-    },
-    {
-      invoiceNo: 'MJAV-INV-0838',
-      orderNo: 'MJAV-ORD-1128',
-      company: 'Ontario Packaging Distributors',
-      invoiceDate: 'May 15, 2026',
-      dueDate: 'May 29, 2026',
-      amount: '$4,150 CAD',
-      paymentStatus: 'Paid',
-      statusClass: 'status-paid'
+export class InvoiceManagement implements OnInit {
+  invoices: AdminInvoice[] = [];
+  isLoading = true;
+  errorMessage = '';
+  statusOptions = ['DRAFT', 'ISSUED', 'PAID', 'OVERDUE', 'CANCELLED'];
+
+  constructor(
+    private adminService: AdminService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) { }
+
+  ngOnInit(): void {
+    this.adminService.getAllInvoices().subscribe({
+      next: (invoices) => {
+        this.invoices = invoices;
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load invoices.';
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  updateStatus(invoice: AdminInvoice, status: string): void {
+    this.adminService.updateInvoiceStatus(invoice.id, status).subscribe({
+      next: (updatedInvoice) => {
+        invoice.status = updatedInvoice.status;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to update invoice status.';
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  formatOrderNumber(orderId: number): string {
+    return `MJAV-ORD-${orderId.toString().padStart(4, '0')}`;
+  }
+
+  formatAmount(amount: number, currency: string): string {
+    return `${currency} ${amount.toLocaleString('en-CA')}`;
+  }
+
+  formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  formatStatus(status: string): string {
+    return status.replaceAll('_', ' ');
+  }
+
+  getStatusClass(status: string): string {
+    if (status === 'DRAFT' || status === 'ISSUED') {
+      return 'status-issued';
     }
-  ];
+
+    if (status === 'PAID') {
+      return 'status-paid';
+    }
+
+    if (status === 'OVERDUE') {
+      return 'status-overdue';
+    }
+
+    return 'status-cancelled';
+  }
 }

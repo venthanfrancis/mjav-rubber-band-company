@@ -42,6 +42,20 @@ export interface AdminOrder {
   createdAt: string;
 }
 
+export interface AdminInvoice {
+  id: number;
+  customerId: number;
+  orderId: number;
+  invoiceNumber: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  invoiceDate: string;
+  dueDate: string;
+  notes: string;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -91,6 +105,21 @@ export class AdminService {
   updateOrderStatus(orderId: number, status: string): Observable<AdminOrder> {
     return this.http.patch<AdminOrder>(
       `${this.apiUrl}/orders/${orderId}/status?status=${status}`,
+      {}
+    );
+  }
+
+  getAllInvoices(): Observable<AdminInvoice[]> {
+    return this.http.get<AdminInvoice[]>(`${this.apiUrl}/invoices`);
+  }
+
+  getInvoiceById(invoiceId: number): Observable<AdminInvoice> {
+    return this.http.get<AdminInvoice>(`${this.apiUrl}/invoices/${invoiceId}`);
+  }
+
+  updateInvoiceStatus(invoiceId: number, status: string): Observable<AdminInvoice> {
+    return this.http.patch<AdminInvoice>(
+      `${this.apiUrl}/invoices/${invoiceId}/status?status=${status}`,
       {}
     );
   }

@@ -201,3 +201,62 @@
         width: 100%;
     }
 }
+
+.state-message {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #516177;
+    font-weight: 800;
+}
+
+.state-message.error {
+    border-color: #ffd1d5;
+    background: #fff4f5;
+    color: #e51b2a;
+}
+
+.status-issued {
+    background: #e8f1ff;
+    color: #1d4f91;
+}
+
+.status-paid {
+    background: #e7f4ee;
+    color: #176b4d;
+}
+
+.status-overdue {
+    background: #fff4d8;
+    color: #8a5a00;
+}
+
+.status-cancelled {
+    background: #fff0f1;
+    color: #b11623;
+}
+
+.status-control {
+    display: grid;
+    gap: 8px;
+}
+
+.status-control span {
+    margin: 0 0 8px;
+    color: #e51b2a;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.status-control select {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #dbe5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #08213f;
+    font-weight: 800;
+}
