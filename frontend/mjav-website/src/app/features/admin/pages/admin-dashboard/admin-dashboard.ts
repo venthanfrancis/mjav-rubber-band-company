@@ -1,6 +1,23 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminReportSummary, AdminService } from '../../../../core/services/admin';
+import { forkJoin } from 'rxjs';
+import {
+  AdminEnquiry,
+  AdminInvoice,
+  AdminOrder,
+  AdminQuotation,
+  AdminReportSummary,
+  AdminService,
+} from '../../../../core/services/admin';
+
+type AdminActivity = {
+  title: string;
+  details: string;
+  time: string;
+  status: string;
+  statusClass: string;
+  createdAt: string;
+};
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -12,37 +29,7 @@ export class AdminDashboard implements OnInit {
   isLoading = true;
   errorMessage = '';
   summaryCards: { label: string; value: string; note: string }[] = [];
-
-  recentActivities = [
-    {
-      title: 'New enquiry received',
-      details: 'Maple Wholesale Supplies requested 2 tons of natural rubber bands.',
-      time: 'Today, 10:30 AM',
-      status: 'New',
-      statusClass: 'status-new'
-    },
-    {
-      title: 'Quotation sent',
-      details: 'MJAV-QT-1024 was sent to customer@mjav.ca.',
-      time: 'Yesterday, 3:45 PM',
-      status: 'Sent',
-      statusClass: 'status-sent'
-    },
-    {
-      title: 'Order status updated',
-      details: 'MJAV-ORD-1180 changed from pending to processing.',
-      time: 'Yesterday, 11:15 AM',
-      status: 'Processing',
-      statusClass: 'status-processing'
-    },
-    {
-      title: 'Invoice generated',
-      details: 'MJAV-INV-0901 generated for confirmed wholesale order.',
-      time: 'June 26, 2026',
-      status: 'Invoice',
-      statusClass: 'status-invoice'
-    }
-  ];
+  recentActivities: AdminActivity[] = [];
 
   constructor(
     private adminService: AdminService,
@@ -50,9 +37,21 @@ export class AdminDashboard implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.adminService.getReportSummary().subscribe({
-      next: (summary) => {
-        this.summaryCards = this.buildSummaryCards(summary);
+    forkJoin({
+      summary: this.adminService.getReportSummary(),
+      enquiries: this.adminService.getAllEnquiries(),
+      quotations: this.adminService.getAllQuotations(),
+      orders: this.adminService.getAllOrders(),
+      invoices: this.adminService.getAllInvoices(),
+    }).subscribe({
+      next: (data) => {
+        this.summaryCards = this.buildSummaryCards(data.summary);
+        this.recentActivities = this.buildRecentActivities(
+          data.enquiries,
+          data.quotations,
+          data.orders,
+          data.invoices
+        );
         this.isLoading = false;
         this.changeDetectorRef.detectChanges();
       },
@@ -92,5 +91,84 @@ export class AdminDashboard implements OnInit {
         note: `${summary.outstandingInvoices} issued invoices awaiting payment`,
       },
     ];
+  }
+
+  private buildRecentActivities(
+    enquiries: AdminEnquiry[],
+    quotations: AdminQuotation[],
+    orders: AdminOrder[],
+    invoices: AdminInvoice[]
+  ): AdminActivity[] {
+    return [
+      ...enquiries.map((enquiry) => ({
+        title: 'New enquiry received',
+        details: `${enquiry.companyName} requested ${enquiry.productsRequired}`,
+        time: this.formatDate(enquiry.createdAt),
+        status: enquiry.status,
+        statusClass: this.getStatusClass(enquiry.status),
+        createdAt: enquiry.createdAt,
+      })),
+      ...quotations.map((quotation) => ({
+        title: `Quotation ${quotation.quotationNumber}`,
+        details: quotation.productsQuoted,
+        time: this.formatDate(quotation.createdAt),
+        status: quotation.status,
+        statusClass: this.getStatusClass(quotation.status),
+        createdAt: quotation.createdAt,
+      })),
+      ...orders.map((order) => ({
+        title: `Order ${order.orderNumber}`,
+        details: order.productsOrdered,
+        time: this.formatDate(order.createdAt),
+        status: order.status,
+        statusClass: this.getStatusClass(order.status),
+        createdAt: order.createdAt,
+      })),
+      ...invoices.map((invoice) => ({
+        title: `Invoice ${invoice.invoiceNumber}`,
+        details: `${invoice.currency} ${invoice.totalAmount}`,
+        time: this.formatDate(invoice.createdAt),
+        status: invoice.status,
+        statusClass: this.getStatusClass(invoice.status),
+        createdAt: invoice.createdAt,
+      })),
+    ]
+      .sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime())
+      .slice(0, 5);
+  }
+
+  private formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  private getStatusClass(status: string): string {
+    const normalizedStatus = status.toLowerCase();
+
+    if (normalizedStatus.includes('new') || normalizedStatus.includes('draft')) {
+      return 'status-new';
+    }
+
+    if (
+      normalizedStatus.includes('sent') ||
+      normalizedStatus.includes('accepted') ||
+      normalizedStatus.includes('paid') ||
+      normalizedStatus.includes('delivered')
+    ) {
+      return 'status-sent';
+    }
+
+    if (
+      normalizedStatus.includes('processing') ||
+      normalizedStatus.includes('shipped') ||
+      normalizedStatus.includes('issued')
+    ) {
+      return 'status-processing';
+    }
+
+    return 'status-invoice';
   }
 }
