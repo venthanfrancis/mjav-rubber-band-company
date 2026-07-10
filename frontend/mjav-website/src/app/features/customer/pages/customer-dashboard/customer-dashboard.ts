@@ -1,7 +1,22 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { CustomerService } from '../../../../core/services/customer';
+import {
+  CustomerEnquiry,
+  CustomerInvoice,
+  CustomerOrder,
+  CustomerQuotation,
+  CustomerService,
+  CustomerSupportMessage,
+} from '../../../../core/services/customer';
+
+type DashboardActivity = {
+  title: string;
+  details: string;
+  status: string;
+  statusClass: string;
+  createdAt: string;
+};
 
 @Component({
   selector: 'app-customer-dashboard',
@@ -13,12 +28,7 @@ export class CustomerDashboard implements OnInit {
   isLoading = true;
   errorMessage = '';
   summaryCards: { label: string; value: string; note: string }[] = [];
-
-  recentActivities = [
-    { title: 'Quotation MJAV-QT-1024 received', details: 'Bulk natural rubber bands, wholesale quantity', status: 'Review', statusClass: 'status-review' },
-    { title: 'Order MJAV-ORD-1180 updated', details: 'Production status changed to processing', status: 'Processing', statusClass: 'status-progress' },
-    { title: 'Invoice MJAV-INV-0901 generated', details: 'Invoice available for confirmed order', status: 'Pending', statusClass: 'status-pending' },
-  ];
+  recentActivities: DashboardActivity[] = [];
 
   constructor(
     private customerService: CustomerService,
@@ -62,6 +72,14 @@ export class CustomerDashboard implements OnInit {
           },
         ];
 
+        this.recentActivities = this.buildRecentActivities(
+          data.enquiries,
+          data.quotations,
+          data.orders,
+          data.invoices,
+          data.messages
+        );
+
         this.isLoading = false;
         this.changeDetectorRef.detectChanges();
       },
@@ -71,5 +89,71 @@ export class CustomerDashboard implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
     });
+  }
+
+  private buildRecentActivities(
+    enquiries: CustomerEnquiry[],
+    quotations: CustomerQuotation[],
+    orders: CustomerOrder[],
+    invoices: CustomerInvoice[],
+    messages: CustomerSupportMessage[]
+  ): DashboardActivity[] {
+    return [
+      ...enquiries.map((enquiry) => ({
+        title: 'Enquiry submitted',
+        details: enquiry.productsRequired,
+        status: enquiry.status,
+        statusClass: this.getStatusClass(enquiry.status),
+        createdAt: enquiry.createdAt,
+      })),
+      ...quotations.map((quotation) => ({
+        title: `Quotation ${quotation.quotationNumber}`,
+        details: quotation.productsQuoted,
+        status: quotation.status,
+        statusClass: this.getStatusClass(quotation.status),
+        createdAt: quotation.createdAt,
+      })),
+      ...orders.map((order) => ({
+        title: `Order ${order.orderNumber}`,
+        details: order.productsOrdered,
+        status: order.status,
+        statusClass: this.getStatusClass(order.status),
+        createdAt: order.createdAt,
+      })),
+      ...invoices.map((invoice) => ({
+        title: `Invoice ${invoice.invoiceNumber}`,
+        details: `${invoice.currency} ${invoice.totalAmount}`,
+        status: invoice.status,
+        statusClass: this.getStatusClass(invoice.status),
+        createdAt: invoice.createdAt,
+      })),
+      ...messages.map((message) => ({
+        title: message.subject,
+        details: message.message,
+        status: message.status,
+        statusClass: this.getStatusClass(message.status),
+        createdAt: message.createdAt,
+      })),
+    ]
+      .sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime())
+      .slice(0, 5);
+  }
+
+  private getStatusClass(status: string): string {
+    const normalizedStatus = status.toLowerCase();
+
+    if (normalizedStatus.includes('new') || normalizedStatus.includes('draft')) {
+      return 'status-review';
+    }
+
+    if (
+      normalizedStatus.includes('processing') ||
+      normalizedStatus.includes('sent') ||
+      normalizedStatus.includes('issued')
+    ) {
+      return 'status-progress';
+    }
+
+    return 'status-pending';
   }
 }
