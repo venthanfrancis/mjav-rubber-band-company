@@ -30,6 +30,22 @@
     line-height: 1.7;
 }
 
+.state-message {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #516177;
+    font-weight: 800;
+}
+
+.state-message.error {
+    border-color: #ffd1d5;
+    background: #fff4f5;
+    color: #e51b2a;
+}
+
 .summary-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AdminReportSummary, AdminService } from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -7,14 +8,10 @@ import { RouterLink } from '@angular/router';
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })
-export class AdminDashboard {
-  summaryCards = [
-    { label: 'Customers', value: '28', note: '6 active wholesale accounts' },
-    { label: 'New Enquiries', value: '12', note: '4 waiting for review' },
-    { label: 'Pending Quotes', value: '7', note: 'Need pricing confirmation' },
-    { label: 'Active Orders', value: '15', note: '5 currently processing' },
-    { label: 'Unpaid Invoices', value: '3', note: '$24,600 CAD outstanding' },
-  ];
+export class AdminDashboard implements OnInit {
+  isLoading = true;
+  errorMessage = '';
+  summaryCards: { label: string; value: string; note: string }[] = [];
 
   recentActivities = [
     {
@@ -46,4 +43,54 @@ export class AdminDashboard {
       statusClass: 'status-invoice'
     }
   ];
+
+  constructor(
+    private adminService: AdminService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.adminService.getReportSummary().subscribe({
+      next: (summary) => {
+        this.summaryCards = this.buildSummaryCards(summary);
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load dashboard summary.';
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  private buildSummaryCards(summary: AdminReportSummary): { label: string; value: string; note: string }[] {
+    return [
+      {
+        label: 'Customers',
+        value: summary.totalCustomers.toString(),
+        note: 'Wholesale customer accounts',
+      },
+      {
+        label: 'New Enquiries',
+        value: summary.pendingEnquiries.toString(),
+        note: `${summary.totalEnquiries} total enquiries received`,
+      },
+      {
+        label: 'Quotations',
+        value: summary.totalQuotations.toString(),
+        note: `${summary.approvedQuotations} accepted quotations`,
+      },
+      {
+        label: 'Orders',
+        value: summary.totalOrders.toString(),
+        note: `${summary.completedOrders} delivered orders`,
+      },
+      {
+        label: 'Invoices',
+        value: summary.totalInvoices.toString(),
+        note: `${summary.outstandingInvoices} issued invoices awaiting payment`,
+      },
+    ];
+  }
 }
