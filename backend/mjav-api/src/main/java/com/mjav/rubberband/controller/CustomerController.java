@@ -2,6 +2,7 @@ package com.mjav.rubberband.controller;
 
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
+import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.dto.OrderResponseDto;
 import com.mjav.rubberband.dto.QuotationResponseDto;
 import com.mjav.rubberband.entity.Customer;
@@ -10,6 +11,7 @@ import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.service.CustomerService;
 import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.EnquiryService;
+import com.mjav.rubberband.service.InvoiceService;
 import com.mjav.rubberband.service.QuotationService;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,16 +26,19 @@ public class CustomerController {
     private final EnquiryService enquiryService;
     private final QuotationService quotationService;
     private final CustomerOrderService customerOrderService;
+    private final InvoiceService invoiceService;
 
     public CustomerController(
             CustomerService customerService,
             EnquiryService enquiryService,
             QuotationService quotationService,
-            CustomerOrderService customerOrderService) {
+            CustomerOrderService customerOrderService,
+            InvoiceService invoiceService) {
         this.customerService = customerService;
         this.enquiryService = enquiryService;
         this.quotationService = quotationService;
         this.customerOrderService = customerOrderService;
+        this.invoiceService = invoiceService;
     }
 
     @GetMapping("/api/customers/sample")
@@ -70,5 +75,10 @@ public class CustomerController {
     @GetMapping("/api/customers/me/orders")
     public List<OrderResponseDto> getCurrentCustomerOrders(Authentication authentication) {
         return customerOrderService.getCurrentCustomerOrders(authentication.getName());
+    }
+
+    @GetMapping("/api/customers/me/invoices")
+    public List<InvoiceResponseDto> getCurrentCustomerInvoices(Authentication authentication) {
+        return invoiceService.getCurrentCustomerInvoices(authentication.getName());
     }
 }

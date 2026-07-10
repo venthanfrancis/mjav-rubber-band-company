@@ -60,6 +60,20 @@ export interface CustomerOrder {
   createdAt: string;
 }
 
+export interface CustomerInvoice {
+  id: number;
+  customerId: number;
+  orderId: number;
+  invoiceNumber: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  invoiceDate: string;
+  dueDate: string;
+  notes: string;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -82,5 +96,9 @@ export class CustomerService {
 
   getMyOrders(): Observable<CustomerOrder[]> {
     return this.http.get<CustomerOrder[]>(`${this.apiUrl}/me/orders`);
+  }
+
+  getMyInvoices(): Observable<CustomerInvoice[]> {
+    return this.http.get<CustomerInvoice[]>(`${this.apiUrl}/me/invoices`);
   }
 }

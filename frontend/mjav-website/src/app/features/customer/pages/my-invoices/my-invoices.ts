@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { CustomerInvoice, CustomerService } from '../../../../core/services/customer';
 
 @Component({
   selector: 'app-my-invoices',
@@ -6,34 +7,53 @@ import { Component } from '@angular/core';
   templateUrl: './my-invoices.html',
   styleUrl: './my-invoices.css',
 })
-export class MyInvoices {
-  invoices = [
-    {
-      invoiceNo: 'MJAV-INV-0901',
-      orderNo: 'MJAV-ORD-1180',
-      invoiceDate: 'June 26, 2026',
-      dueDate: 'July 10, 2026',
-      amount: '$8,400 CAD',
-      paymentStatus: 'Pending',
-      statusClass: 'status-pending'
-    },
-    {
-      invoiceNo: 'MJAV-INV-0875',
-      orderNo: 'MJAV-ORD-1162',
-      invoiceDate: 'June 06, 2026',
-      dueDate: 'June 20, 2026',
-      amount: '$13,900 CAD',
-      paymentStatus: 'Generated',
-      statusClass: 'status-generated'
-    },
-    {
-      invoiceNo: 'MJAV-INV-0838',
-      orderNo: 'MJAV-ORD-1128',
-      invoiceDate: 'May 15, 2026',
-      dueDate: 'May 29, 2026',
-      amount: '$4,150 CAD',
-      paymentStatus: 'Paid',
-      statusClass: 'status-paid'
+export class MyInvoices implements OnInit {
+  invoices: CustomerInvoice[] = [];
+  isLoading = true;
+  errorMessage = '';
+
+  constructor(private customerService: CustomerService) {}
+
+  ngOnInit(): void {
+    this.customerService.getMyInvoices().subscribe({
+      next: (invoices) => {
+        this.invoices = invoices;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load invoices right now.';
+        this.isLoading = false;
+      },
+    });
+  }
+
+  formatOrderNumber(orderId: number): string {
+    return `MJAV-ORD-${orderId.toString().padStart(4, '0')}`;
+  }
+
+  formatAmount(amount: number, currency: string): string {
+    return `${currency} ${amount.toLocaleString('en-CA')}`;
+  }
+
+  formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  getStatusClass(status: string): string {
+    const normalizedStatus = status.toLowerCase();
+
+    if (normalizedStatus.includes('paid')) {
+      return 'status-paid';
     }
-  ];
+
+    if (normalizedStatus.includes('issued') || normalizedStatus.includes('draft')) {
+      return 'status-generated';
+    }
+
+    return 'status-pending';
+  }
 }
