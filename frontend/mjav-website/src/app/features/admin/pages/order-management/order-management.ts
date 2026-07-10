@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { AdminOrder, AdminService } from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-order-management',
@@ -6,43 +7,82 @@ import { Component } from '@angular/core';
   templateUrl: './order-management.html',
   styleUrl: './order-management.css',
 })
-export class OrderManagement {
-  orders = [
-    {
-      orderNo: 'MJAV-ORD-1180',
-      quoteNo: 'MJAV-QT-1024',
-      company: 'Maple Wholesale Supplies Inc.',
-      product: 'Natural Rubber Bands',
-      quantity: '2 tons',
-      orderDate: 'July 02, 2026',
-      expectedDelivery: 'July 18, 2026',
-      orderStatus: 'Processing',
-      orderStatusClass: 'status-processing',
-      invoiceStatus: 'Pending'
-    },
-    {
-      orderNo: 'MJAV-ORD-1162',
-      quoteNo: 'MJAV-QT-1007',
-      company: 'NorthLine Industrial Supply',
-      product: 'Heavy Duty Rubber Bands',
-      quantity: '3 tons',
-      orderDate: 'June 05, 2026',
-      expectedDelivery: 'June 28, 2026',
-      orderStatus: 'Shipped',
-      orderStatusClass: 'status-shipped',
-      invoiceStatus: 'Generated'
-    },
-    {
-      orderNo: 'MJAV-ORD-1128',
-      quoteNo: 'MJAV-QT-0985',
-      company: 'Ontario Packaging Distributors',
-      product: 'Color Rubber Bands',
-      quantity: '1 ton',
-      orderDate: 'May 14, 2026',
-      expectedDelivery: 'June 01, 2026',
-      orderStatus: 'Delivered',
-      orderStatusClass: 'status-delivered',
-      invoiceStatus: 'Paid'
+export class OrderManagement implements OnInit {
+  orders: AdminOrder[] = [];
+  isLoading = true;
+  errorMessage = '';
+  statusOptions = ['CONFIRMED', 'PROCESSING', 'PACKED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
+
+  constructor(
+    private adminService: AdminService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.adminService.getAllOrders().subscribe({
+      next: (orders) => {
+        this.orders = orders;
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load orders.';
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  updateStatus(order: AdminOrder, status: string): void {
+    this.adminService.updateOrderStatus(order.id, status).subscribe({
+      next: (updatedOrder) => {
+        order.status = updatedOrder.status;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to update order status.';
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  formatQuotationNumber(quotationId: number): string {
+    return `MJAV-QT-${quotationId.toString().padStart(4, '0')}`;
+  }
+
+  formatAmount(amount: number, currency: string): string {
+    return `${currency} ${amount.toLocaleString('en-CA')}`;
+  }
+
+  formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  formatStatus(status: string): string {
+    return status.replaceAll('_', ' ');
+  }
+
+  getStatusClass(status: string): string {
+    if (status === 'CONFIRMED') {
+      return 'status-confirmed';
     }
-  ];
+
+    if (status === 'PROCESSING' || status === 'PACKED') {
+      return 'status-processing';
+    }
+
+    if (status === 'SHIPPED') {
+      return 'status-shipped';
+    }
+
+    if (status === 'DELIVERED') {
+      return 'status-delivered';
+    }
+
+    return 'status-cancelled';
+  }
 }

@@ -93,6 +93,10 @@ public class CustomerOrder {
         return status;
     }
 
+    public void setStatus(OrderStatus status) {
+        this.status = status;
+    }
+
     public String getDeliveryNotes() {
         return deliveryNotes;
     }

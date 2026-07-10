@@ -62,6 +62,22 @@
     cursor: pointer;
 }
 
+.state-message {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #516177;
+    font-weight: 800;
+}
+
+.state-message.error {
+    border-color: #ffd1d5;
+    background: #fff4f5;
+    color: #e51b2a;
+}
+
 .order-list {
     display: grid;
     gap: 18px;
@@ -100,6 +116,11 @@
     text-align: center;
 }
 
+.status-confirmed {
+    background: #eaf7f2;
+    color: #176b4d;
+}
+
 .status-processing {
     background: #fff4d8;
     color: #8a5a00;
@@ -113,6 +134,11 @@
 .status-delivered {
     background: #e7f4ee;
     color: #176b4d;
+}
+
+.status-cancelled {
+    background: #fff0f1;
+    color: #b11623;
 }
 
 .company-block {
@@ -144,6 +170,29 @@
 .order-details strong {
     color: #08213f;
     line-height: 1.5;
+}
+
+.status-control {
+    display: grid;
+    gap: 8px;
+}
+
+.status-control span {
+    margin: 0 0 8px;
+    color: #e51b2a;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.status-control select {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #dbe5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #08213f;
+    font-weight: 800;
 }
 
 .card-actions {

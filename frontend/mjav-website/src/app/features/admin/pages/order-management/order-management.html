@@ -14,53 +14,66 @@
         <button type="button">Export Orders</button>
     </div>
 
+    @if (isLoading) {
+    <p class="state-message">Loading orders...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
     <section class="order-list">
-        @for (order of orders; track order.orderNo) {
+        @for (order of orders; track order.id) {
         <article class="order-card">
             <div class="order-main">
                 <div>
                     <p class="label">Order Number</p>
-                    <h3>{{ order.orderNo }}</h3>
+                    <h3>{{ order.orderNumber }}</h3>
                 </div>
 
-                <span [class]="order.orderStatusClass">{{ order.orderStatus }}</span>
+                <span [class]="getStatusClass(order.status)">
+                    {{ formatStatus(order.status) }}
+                </span>
             </div>
 
             <div class="company-block">
-                <h4>{{ order.company }}</h4>
-                <p>Related quotation: {{ order.quoteNo }}</p>
+                <h4>Customer ID: {{ order.customerId }}</h4>
+                <p>Related quotation: {{ formatQuotationNumber(order.quotationId) }}</p>
             </div>
 
             <div class="order-details">
                 <div>
-                    <p class="label">Product</p>
-                    <strong>{{ order.product }}</strong>
+                    <p class="label">Products Ordered</p>
+                    <strong>{{ order.productsOrdered }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Quantity</p>
-                    <strong>{{ order.quantity }}</strong>
+                    <p class="label">Amount</p>
+                    <strong>{{ formatAmount(order.totalAmount, order.currency) }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Order Date</p>
-                    <strong>{{ order.orderDate }}</strong>
+                    <strong>{{ formatDate(order.createdAt) }}</strong>
                 </div>
 
                 <div>
-                    <p class="label">Expected Delivery</p>
-                    <strong>{{ order.expectedDelivery }}</strong>
+                    <p class="label">Delivery Notes</p>
+                    <strong>{{ order.deliveryNotes || 'No delivery notes added.' }}</strong>
                 </div>
 
-                <div>
-                    <p class="label">Invoice Status</p>
-                    <strong>{{ order.invoiceStatus }}</strong>
-                </div>
+                <label class="status-control">
+                    <span>Status</span>
+                    <select [value]="order.status" (change)="updateStatus(order, $any($event.target).value)">
+                        @for (status of statusOptions; track status) {
+                        <option [value]="status">{{ formatStatus(status) }}</option>
+                        }
+                    </select>
+                </label>
             </div>
 
             <div class="card-actions">
                 <button type="button" class="secondary-button">View</button>
-                <button type="button" class="secondary-button">Update Status</button>
                 <button type="button" class="primary-button">Create Invoice</button>
             </div>
         </article>

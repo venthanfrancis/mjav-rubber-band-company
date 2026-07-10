@@ -29,6 +29,19 @@ export interface AdminQuotation {
   createdAt: string;
 }
 
+export interface AdminOrder {
+  id: number;
+  customerId: number;
+  quotationId: number;
+  orderNumber: string;
+  productsOrdered: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  deliveryNotes: string;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -63,6 +76,21 @@ export class AdminService {
   updateQuotationStatus(quotationId: number, status: string): Observable<AdminQuotation> {
     return this.http.patch<AdminQuotation>(
       `${this.apiUrl}/quotations/${quotationId}/status?status=${status}`,
+      {}
+    );
+  }
+
+  getAllOrders(): Observable<AdminOrder[]> {
+    return this.http.get<AdminOrder[]>(`${this.apiUrl}/orders`);
+  }
+
+  getOrderById(orderId: number): Observable<AdminOrder> {
+    return this.http.get<AdminOrder>(`${this.apiUrl}/orders/${orderId}`);
+  }
+
+  updateOrderStatus(orderId: number, status: string): Observable<AdminOrder> {
+    return this.http.patch<AdminOrder>(
+      `${this.apiUrl}/orders/${orderId}/status?status=${status}`,
       {}
     );
   }
