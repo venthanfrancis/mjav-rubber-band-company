@@ -14,13 +14,21 @@
         <button type="button">Create User</button>
     </div>
 
+    @if (isLoading) {
+    <p class="state-message">Loading users...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
     <section class="user-list">
-        @for (user of users; track user.email) {
+        @for (user of users; track user.userId) {
         <article class="user-card">
             <div class="user-main">
                 <div>
                     <p class="label">User</p>
-                    <h3>{{ user.name }}</h3>
+                    <h3>{{ user.fullName }}</h3>
                     <span>{{ user.email }}</span>
                 </div>
 
@@ -30,17 +38,19 @@
             <div class="user-details">
                 <div>
                     <p class="label">Linked Account</p>
-                    <strong>{{ user.linkedAccount }}</strong>
+                    <strong>{{ getLinkedAccount(user.role) }}</strong>
                 </div>
 
                 <div>
                     <p class="label">Status</p>
-                    <span [class]="user.statusClass">{{ user.status }}</span>
+                    <span [class]="getStatusClass(user.active)">
+                        {{ getStatusLabel(user.active) }}
+                    </span>
                 </div>
 
                 <div>
-                    <p class="label">Last Login</p>
-                    <strong>{{ user.lastLogin }}</strong>
+                    <p class="label">Created Date</p>
+                    <strong>{{ formatDate(user.createdAt) }}</strong>
                 </div>
             </div>
 

@@ -80,6 +80,15 @@ export interface AdminProduct {
   active: boolean;
 }
 
+export interface AdminUser {
+  userId: number;
+  fullName: string;
+  email: string;
+  role: string;
+  active: boolean;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -102,6 +111,14 @@ export class AdminService {
 
   getProductById(productId: number): Observable<AdminProduct> {
     return this.http.get<AdminProduct>(`${this.apiUrl}/products/${productId}`);
+  }
+
+  getAllUsers(): Observable<AdminUser[]> {
+    return this.http.get<AdminUser[]>(`${this.apiUrl}/users`);
+  }
+
+  getUserById(userId: number): Observable<AdminUser> {
+    return this.http.get<AdminUser>(`${this.apiUrl}/users/${userId}`);
   }
 
   getAllEnquiries(): Observable<AdminEnquiry[]> {

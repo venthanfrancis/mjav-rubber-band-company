@@ -62,6 +62,22 @@
     cursor: pointer;
 }
 
+.state-message {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #516177;
+    font-weight: 800;
+}
+
+.state-message.error {
+    border-color: #ffd1d5;
+    background: #fff4f5;
+    color: #e51b2a;
+}
+
 .user-list {
     display: grid;
     gap: 18px;
@@ -134,9 +150,9 @@
     color: #176b4d;
 }
 
-.status-pending {
-    background: #fff4d8;
-    color: #8a5a00;
+.status-inactive {
+    background: #fff0f1;
+    color: #b11623;
 }
 
 .card-actions {

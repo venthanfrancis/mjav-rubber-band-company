@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { AdminService, AdminUser } from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-user-management',
@@ -6,43 +7,56 @@ import { Component } from '@angular/core';
   templateUrl: './user-management.html',
   styleUrl: './user-management.css',
 })
-export class UserManagement {
-  users = [
-    {
-      name: 'MJAV Admin',
-      email: 'admin@mjav.ca',
-      role: 'ADMIN',
-      linkedAccount: 'Internal admin account',
-      status: 'Active',
-      statusClass: 'status-active',
-      lastLogin: 'July 02, 2026'
-    },
-    {
-      name: 'MJAV Staff',
-      email: 'staff@mjav.ca',
-      role: 'STAFF',
-      linkedAccount: 'Operations team',
-      status: 'Active',
-      statusClass: 'status-active',
-      lastLogin: 'July 01, 2026'
-    },
-    {
-      name: 'Arun Kumar',
-      email: 'customer@mjav.ca',
-      role: 'CUSTOMER',
-      linkedAccount: 'Maple Wholesale Supplies Inc.',
-      status: 'Active',
-      statusClass: 'status-active',
-      lastLogin: 'June 30, 2026'
-    },
-    {
-      name: 'Sarah Williams',
-      email: 'orders@ontariopackaging.ca',
-      role: 'CUSTOMER',
-      linkedAccount: 'Ontario Packaging Distributors',
-      status: 'Pending Setup',
-      statusClass: 'status-pending',
-      lastLogin: 'Not logged in'
+export class UserManagement implements OnInit {
+  users: AdminUser[] = [];
+  isLoading = true;
+  errorMessage = '';
+
+  constructor(
+    private adminService: AdminService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.adminService.getAllUsers().subscribe({
+      next: (users) => {
+        this.users = users;
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load users.';
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('en-CA', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  getStatusLabel(active: boolean): string {
+    return active ? 'Active' : 'Inactive';
+  }
+
+  getStatusClass(active: boolean): string {
+    return active ? 'status-active' : 'status-inactive';
+  }
+
+  getLinkedAccount(role: string): string {
+    if (role === 'ADMIN') {
+      return 'Internal admin account';
     }
-  ];
+
+    if (role === 'STAFF') {
+      return 'Operations team';
+    }
+
+    return 'Customer portal account';
+  }
 }
