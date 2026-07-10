@@ -8,24 +8,36 @@
 
     <div class="support-grid">
         <section class="message-list">
-            @for (message of messages; track message.subject) {
+            @if (isLoading) {
+            <article class="message-card state-card">
+                <h3>Loading messages...</h3>
+                <p>Please wait while we get your support history.</p>
+            </article>
+            } @else if (messages.length === 0) {
+            <article class="message-card state-card">
+                <h3>No messages yet</h3>
+                <p>Send your first support request using the form.</p>
+            </article>
+            } @else {
+            @for (message of messages; track message.id) {
             <article class="message-card">
                 <div class="message-header">
                     <div>
-                        <p class="label">{{ message.category }}</p>
+                        <p class="label">Support Request</p>
                         <h3>{{ message.subject }}</h3>
                     </div>
 
-                    <span [class]="message.statusClass">{{ message.status }}</span>
+                    <span [class]="getStatusClass(message.status)">{{ message.status }}</span>
                 </div>
 
                 <div class="message-meta">
-                    <strong>{{ message.sender }}</strong>
-                    <span>{{ message.date }}</span>
+                    <strong>Customer</strong>
+                    <span>{{ formatDate(message.createdAt) }}</span>
                 </div>
 
                 <p class="message-text">{{ message.message }}</p>
             </article>
+            }
             }
         </section>
 
@@ -35,29 +47,36 @@
                 <h3>Send support request</h3>
             </div>
 
-            <form class="support-form">
-                <label>
-                    Category
-                    <select>
-                        <option>Quotation</option>
-                        <option>Order</option>
-                        <option>Invoice</option>
-                        <option>Delivery</option>
-                        <option>Product Requirement</option>
-                    </select>
-                </label>
+            @if (errorMessage) {
+            <p class="form-message error-message">{{ errorMessage }}</p>
+            }
 
+            @if (successMessage) {
+            <p class="form-message success-message">{{ successMessage }}</p>
+            }
+
+            <form class="support-form" (ngSubmit)="sendMessage()">
                 <label>
                     Subject
-                    <input type="text" placeholder="Enter message subject" />
+                    <input
+                        type="text"
+                        name="subject"
+                        placeholder="Enter message subject"
+                        [(ngModel)]="newMessage.subject"
+                    />
                 </label>
 
                 <label>
                     Message
-                    <textarea rows="6" placeholder="Write your message"></textarea>
+                    <textarea
+                        rows="6"
+                        name="message"
+                        placeholder="Write your message"
+                        [(ngModel)]="newMessage.message"
+                    ></textarea>
                 </label>
 
-                <button type="button">Send Message</button>
+                <button type="submit">Send Message</button>
             </form>
         </aside>
     </div>

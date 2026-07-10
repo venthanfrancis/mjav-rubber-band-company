@@ -47,7 +47,8 @@ public class SecurityConfig {
                                                                 "/api/customers/me/enquiries",
                                                                 "/api/customers/me/quotations",
                                                                 "/api/customers/me/orders",
-                                                                "/api/customers/me/invoices")
+                                                                "/api/customers/me/invoices",
+                                                                "/api/customers/me/messages")
                                                 .hasRole("CUSTOMER")
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form.disable())

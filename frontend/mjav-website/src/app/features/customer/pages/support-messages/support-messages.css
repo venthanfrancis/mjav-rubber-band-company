@@ -56,6 +56,22 @@
     padding: 26px;
 }
 
+.state-card {
+    gap: 10px;
+}
+
+.state-card h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.state-card p {
+    margin: 0;
+    color: #516177;
+}
+
 .message-header {
     display: flex;
     align-items: flex-start;
@@ -126,6 +142,23 @@
 
 .form-heading h3 {
     font-size: 1.35rem;
+}
+
+.form-message {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-weight: 800;
+}
+
+.error-message {
+    background: #fff1f2;
+    color: #c91522;
+}
+
+.success-message {
+    background: #e7f4ee;
+    color: #176b4d;
 }
 
 .support-form {

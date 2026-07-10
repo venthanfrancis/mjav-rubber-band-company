@@ -5,6 +5,8 @@ import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.dto.OrderResponseDto;
 import com.mjav.rubberband.dto.QuotationResponseDto;
+import com.mjav.rubberband.dto.SupportMessageRequestDto;
+import com.mjav.rubberband.dto.SupportMessageResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
@@ -13,8 +15,12 @@ import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.EnquiryService;
 import com.mjav.rubberband.service.InvoiceService;
 import com.mjav.rubberband.service.QuotationService;
+import com.mjav.rubberband.service.SupportMessageService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -27,18 +33,21 @@ public class CustomerController {
     private final QuotationService quotationService;
     private final CustomerOrderService customerOrderService;
     private final InvoiceService invoiceService;
+    private final SupportMessageService supportMessageService;
 
     public CustomerController(
             CustomerService customerService,
             EnquiryService enquiryService,
             QuotationService quotationService,
             CustomerOrderService customerOrderService,
-            InvoiceService invoiceService) {
+            InvoiceService invoiceService,
+            SupportMessageService supportMessageService) {
         this.customerService = customerService;
         this.enquiryService = enquiryService;
         this.quotationService = quotationService;
         this.customerOrderService = customerOrderService;
         this.invoiceService = invoiceService;
+        this.supportMessageService = supportMessageService;
     }
 
     @GetMapping("/api/customers/sample")
@@ -80,5 +89,19 @@ public class CustomerController {
     @GetMapping("/api/customers/me/invoices")
     public List<InvoiceResponseDto> getCurrentCustomerInvoices(Authentication authentication) {
         return invoiceService.getCurrentCustomerInvoices(authentication.getName());
+    }
+
+    @GetMapping("/api/customers/me/messages")
+    public List<SupportMessageResponseDto> getCurrentCustomerMessages(Authentication authentication) {
+        return supportMessageService.getCurrentCustomerMessages(authentication.getName());
+    }
+
+    @PostMapping("/api/customers/me/messages")
+    public SupportMessageResponseDto createCurrentCustomerMessage(
+            Authentication authentication,
+            @Valid @RequestBody SupportMessageRequestDto requestDto) {
+        return supportMessageService.createCurrentCustomerMessage(
+                authentication.getName(),
+                requestDto);
     }
 }

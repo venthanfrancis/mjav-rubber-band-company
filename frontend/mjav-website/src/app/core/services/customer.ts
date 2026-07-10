@@ -74,6 +74,20 @@ export interface CustomerInvoice {
   createdAt: string;
 }
 
+export interface CustomerSupportMessage {
+  id: number;
+  customerId: number;
+  subject: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface CreateSupportMessageRequest {
+  subject: string;
+  message: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -100,5 +114,13 @@ export class CustomerService {
 
   getMyInvoices(): Observable<CustomerInvoice[]> {
     return this.http.get<CustomerInvoice[]>(`${this.apiUrl}/me/invoices`);
+  }
+
+  getMyMessages(): Observable<CustomerSupportMessage[]> {
+    return this.http.get<CustomerSupportMessage[]>(`${this.apiUrl}/me/messages`);
+  }
+
+  createMessage(request: CreateSupportMessageRequest): Observable<CustomerSupportMessage> {
+    return this.http.post<CustomerSupportMessage>(`${this.apiUrl}/me/messages`, request);
   }
 }
