@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { AdminReportSummary, AdminService } from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-reports',
@@ -6,13 +7,11 @@ import { Component } from '@angular/core';
   templateUrl: './reports.html',
   styleUrl: './reports.css',
 })
-export class Reports {
-  reportCards = [
-    { label: 'Monthly Enquiries', value: '42', note: '+12% from last month' },
-    { label: 'Monthly Quotations', value: '28', note: '7 pending approval' },
-    { label: 'Monthly Orders', value: '19', note: '5 orders processing' },
-    { label: 'Invoice Value', value: '$86.4K', note: 'Current month billing' },
-  ];
+export class Reports implements OnInit {
+  summary: AdminReportSummary | null = null;
+  isLoading = true;
+  errorMessage = '';
+  reportCards: { label: string; value: string; note: string }[] = [];
 
   topProducts = [
     { name: 'Natural Rubber Bands', requests: 18, percentage: '42%' },
@@ -38,4 +37,50 @@ export class Reports {
       date: 'June 30, 2026'
     }
   ];
+
+  constructor(
+    private adminService: AdminService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.adminService.getReportSummary().subscribe({
+      next: (summary) => {
+        this.summary = summary;
+        this.reportCards = this.buildReportCards(summary);
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load report summary.';
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  private buildReportCards(summary: AdminReportSummary): { label: string; value: string; note: string }[] {
+    return [
+      {
+        label: 'Total Enquiries',
+        value: summary.totalEnquiries.toString(),
+        note: `${summary.pendingEnquiries} new enquiries waiting for review`,
+      },
+      {
+        label: 'Total Quotations',
+        value: summary.totalQuotations.toString(),
+        note: `${summary.approvedQuotations} accepted quotations`,
+      },
+      {
+        label: 'Total Orders',
+        value: summary.totalOrders.toString(),
+        note: `${summary.completedOrders} delivered orders`,
+      },
+      {
+        label: 'Total Invoices',
+        value: summary.totalInvoices.toString(),
+        note: `${summary.outstandingInvoices} issued invoices awaiting payment`,
+      },
+    ];
+  }
 }

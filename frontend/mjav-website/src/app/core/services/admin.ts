@@ -89,6 +89,18 @@ export interface AdminUser {
   createdAt: string;
 }
 
+export interface AdminReportSummary {
+  totalCustomers: number;
+  totalEnquiries: number;
+  totalQuotations: number;
+  totalOrders: number;
+  totalInvoices: number;
+  pendingEnquiries: number;
+  approvedQuotations: number;
+  completedOrders: number;
+  outstandingInvoices: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -119,6 +131,10 @@ export class AdminService {
 
   getUserById(userId: number): Observable<AdminUser> {
     return this.http.get<AdminUser>(`${this.apiUrl}/users/${userId}`);
+  }
+
+  getReportSummary(): Observable<AdminReportSummary> {
+    return this.http.get<AdminReportSummary>(`${this.apiUrl}/reports/summary`);
   }
 
   getAllEnquiries(): Observable<AdminEnquiry[]> {

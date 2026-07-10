@@ -5,6 +5,14 @@
         <span>Review enquiry volume, quotation activity, order progress, invoice value, and product demand.</span>
     </div>
 
+    @if (isLoading) {
+    <p class="state-message">Loading report summary...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
     <div class="report-grid">
         @for (card of reportCards; track card.label) {
         <article class="report-card">

@@ -10,6 +10,8 @@ public interface EnquiryRepository extends JpaRepository<Enquiry, Long> {
 
     List<Enquiry> findByStatus(EnquiryStatus status);
 
+    long countByStatus(EnquiryStatus status);
+
     List<Enquiry> findByCustomerId(Long customerId);
 
     List<Enquiry> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
