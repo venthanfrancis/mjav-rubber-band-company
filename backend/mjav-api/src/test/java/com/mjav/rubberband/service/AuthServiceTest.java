@@ -1,0 +1,97 @@
+package com.mjav.rubberband.service;
+
+import com.mjav.rubberband.dto.LoginRequestDto;
+import com.mjav.rubberband.dto.LoginResponseDto;
+import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.repository.UserRepository;
+import com.mjav.rubberband.security.JwtService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class AuthServiceTest {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private JwtService jwtService;
+
+    private AuthService authService;
+
+    @BeforeEach
+    void setUp() {
+        authService = new AuthService(userRepository, passwordEncoder, jwtService);
+    }
+
+    @Test
+    void loginReturnsTokenWhenPasswordIsCorrect() {
+        LoginRequestDto requestDto = createLoginRequest("admin@mjav.ca", "Admin@12345");
+
+        User user = new User(
+                "Admin User",
+                "admin@mjav.ca",
+                "$2a$10$encodedPasswordValue",
+                UserRole.ADMIN);
+
+        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Admin@12345", "$2a$10$encodedPasswordValue")).thenReturn(true);
+        when(jwtService.generateToken(user)).thenReturn("sample-jwt-token");
+
+        LoginResponseDto response = authService.login(requestDto);
+
+        assertEquals("Admin User", response.getFullName());
+        assertEquals("admin@mjav.ca", response.getEmail());
+        assertEquals(UserRole.ADMIN, response.getRole());
+        assertEquals("Login successful", response.getMessage());
+        assertEquals("sample-jwt-token", response.getToken());
+
+        verify(passwordEncoder).matches("Admin@12345", "$2a$10$encodedPasswordValue");
+        verify(jwtService).generateToken(user);
+    }
+
+    @Test
+    void loginThrowsExceptionWhenPasswordIsWrong() {
+        LoginRequestDto requestDto = createLoginRequest("admin@mjav.ca", "wrong-password");
+
+        User user = new User(
+                "Admin User",
+                "admin@mjav.ca",
+                "$2a$10$encodedPasswordValue",
+                UserRole.ADMIN);
+
+        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrong-password", "$2a$10$encodedPasswordValue")).thenReturn(false);
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> authService.login(requestDto));
+
+        assertEquals("Invalid email or password", exception.getMessage());
+
+        verify(passwordEncoder).matches("wrong-password", "$2a$10$encodedPasswordValue");
+    }
+
+    private LoginRequestDto createLoginRequest(String email, String password) {
+        LoginRequestDto requestDto = new LoginRequestDto();
+        ReflectionTestUtils.setField(requestDto, "email", email);
+        ReflectionTestUtils.setField(requestDto, "password", password);
+        return requestDto;
+    }
+}
