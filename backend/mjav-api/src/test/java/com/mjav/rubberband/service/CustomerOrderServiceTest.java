@@ -1,17 +1,22 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.CreateOrderRequestDto;
 import com.mjav.rubberband.dto.OrderResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.OrderStatus;
+import com.mjav.rubberband.entity.Quotation;
+import com.mjav.rubberband.entity.QuotationStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
+import com.mjav.rubberband.repository.QuotationRepository;
 import com.mjav.rubberband.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -22,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -37,6 +43,9 @@ class CustomerOrderServiceTest {
     @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
+    private QuotationRepository quotationRepository;
+
     private CustomerOrderService customerOrderService;
 
     @BeforeEach
@@ -44,7 +53,8 @@ class CustomerOrderServiceTest {
         customerOrderService = new CustomerOrderService(
                 customerOrderRepository,
                 userRepository,
-                customerRepository);
+                customerRepository,
+                quotationRepository);
     }
 
     @Test
@@ -101,5 +111,64 @@ class CustomerOrderServiceTest {
         assertEquals(createdAt, response.getCreatedAt());
 
         verify(customerOrderRepository).findByCustomerIdOrderByCreatedAtDesc(25L);
+    }
+
+    @Test
+    void createOrderForAdminSavesOrderFromQuotation() {
+        Customer customer = new Customer(
+                new User("Raj Kumar", "raj@maplepackaging.ca", "encoded-password", UserRole.CUSTOMER),
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        Quotation quotation = new Quotation(
+                25L,
+                10L,
+                "QT-2026-002",
+                "Natural Rubber Band - 5 tons",
+                new BigDecimal("2100.00"),
+                "CAD",
+                QuotationStatus.ACCEPTED,
+                "Customer approved quotation.");
+
+        CreateOrderRequestDto requestDto = new CreateOrderRequestDto();
+
+        ReflectionTestUtils.setField(requestDto, "customerId", 25L);
+        ReflectionTestUtils.setField(requestDto, "quotationId", 101L);
+        ReflectionTestUtils.setField(requestDto, "orderNumber", "ORD-2026-002");
+        ReflectionTestUtils.setField(requestDto, "productsOrdered", "Natural Rubber Band - 5 tons");
+        ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2100.00"));
+        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "status", OrderStatus.CONFIRMED);
+        ReflectionTestUtils.setField(requestDto, "deliveryNotes", "Deliver to Toronto warehouse.");
+
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(quotationRepository.findById(101L)).thenReturn(Optional.of(quotation));
+        when(customerOrderRepository.save(any(CustomerOrder.class)))
+                .thenAnswer(invocation -> {
+                    CustomerOrder savedOrder = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedOrder, "id", 201L);
+                    return savedOrder;
+                });
+
+        OrderResponseDto response = customerOrderService.createOrderForAdmin(requestDto);
+
+        ArgumentCaptor<CustomerOrder> orderCaptor = ArgumentCaptor.forClass(CustomerOrder.class);
+        verify(customerOrderRepository).save(orderCaptor.capture());
+
+        CustomerOrder savedOrder = orderCaptor.getValue();
+
+        assertEquals(25L, savedOrder.getCustomerId());
+        assertEquals(101L, savedOrder.getQuotationId());
+        assertEquals("ORD-2026-002", savedOrder.getOrderNumber());
+        assertEquals("Natural Rubber Band - 5 tons", savedOrder.getProductsOrdered());
+        assertEquals(new BigDecimal("2100.00"), savedOrder.getTotalAmount());
+        assertEquals("CAD", savedOrder.getCurrency());
+        assertEquals(OrderStatus.CONFIRMED, savedOrder.getStatus());
+        assertEquals("Deliver to Toronto warehouse.", savedOrder.getDeliveryNotes());
+
+        assertEquals(201L, response.getId());
+        assertEquals(25L, response.getCustomerId());
+        assertEquals(101L, response.getQuotationId());
+        assertEquals("ORD-2026-002", response.getOrderNumber());
     }
 }

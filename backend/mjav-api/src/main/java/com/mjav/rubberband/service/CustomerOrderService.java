@@ -1,12 +1,15 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.CreateOrderRequestDto;
 import com.mjav.rubberband.dto.OrderResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.OrderStatus;
+import com.mjav.rubberband.entity.Quotation;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
+import com.mjav.rubberband.repository.QuotationRepository;
 import com.mjav.rubberband.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,14 +21,17 @@ public class CustomerOrderService {
     private final CustomerOrderRepository customerOrderRepository;
     private final UserRepository userRepository;
     private final CustomerRepository customerRepository;
+    private final QuotationRepository quotationRepository;
 
     public CustomerOrderService(
             CustomerOrderRepository customerOrderRepository,
             UserRepository userRepository,
-            CustomerRepository customerRepository) {
+            CustomerRepository customerRepository,
+            QuotationRepository quotationRepository) {
         this.customerOrderRepository = customerOrderRepository;
         this.userRepository = userRepository;
         this.customerRepository = customerRepository;
+        this.quotationRepository = quotationRepository;
     }
 
     public List<OrderResponseDto> getCurrentCustomerOrders(String email) {
@@ -46,6 +52,32 @@ public class CustomerOrderService {
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
+    }
+
+    public OrderResponseDto createOrderForAdmin(CreateOrderRequestDto requestDto) {
+        customerRepository.findById(requestDto.getCustomerId())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        Quotation quotation = quotationRepository.findById(requestDto.getQuotationId())
+                .orElseThrow(() -> new RuntimeException("Quotation not found"));
+
+        if (!quotation.getCustomerId().equals(requestDto.getCustomerId())) {
+            throw new RuntimeException("Quotation does not belong to customer");
+        }
+
+        CustomerOrder order = new CustomerOrder(
+                requestDto.getCustomerId(),
+                requestDto.getQuotationId(),
+                requestDto.getOrderNumber(),
+                requestDto.getProductsOrdered(),
+                requestDto.getTotalAmount(),
+                requestDto.getCurrency(),
+                requestDto.getStatus(),
+                requestDto.getDeliveryNotes());
+
+        CustomerOrder savedOrder = customerOrderRepository.save(order);
+
+        return mapToResponseDto(savedOrder);
     }
 
     public OrderResponseDto getOrderByIdForAdmin(Long orderId) {
