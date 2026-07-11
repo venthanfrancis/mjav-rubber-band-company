@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Size;
 public class SupportMessageRequestDto {
 
     @NotBlank(message = "Subject is required")
-    @Size(max = 255, message = "Subject must be 255 characters or less")
+    @Size(max = 160, message = "Subject must be 160 characters or less")
     private String subject;
 
     @NotBlank(message = "Message is required")
-    @Size(max = 3000, message = "Message must be 3000 characters or less")
+    @Size(max = 2000, message = "Message must be 2000 characters or less")
     private String message;
 
     public String getSubject() {
