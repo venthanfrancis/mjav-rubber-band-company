@@ -1,9 +1,13 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
+import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
+import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Enquiry;
 import com.mjav.rubberband.entity.EnquiryStatus;
+import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.EnquiryRepository;
 import com.mjav.rubberband.repository.UserRepository;
@@ -16,8 +20,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -82,6 +91,111 @@ class EnquiryServiceTest {
         assertEquals("Natural Rubber Band, Red Rubber Band - 3 tons", response.getProductsRequired());
         assertEquals("Need monthly wholesale supply.", response.getMessage());
         assertEquals(EnquiryStatus.NEW, response.getStatus());
+    }
+
+    @Test
+    void convertEnquiryToCustomerCreatesUserCustomerAndLinksEnquiry() {
+        Enquiry enquiry = new Enquiry(
+                "Raj Kumar",
+                "Maple Packaging Ltd",
+                "raj@maplepackaging.ca",
+                "416-555-0199",
+                "Wholesaler",
+                "Natural Rubber Band - 3 tons",
+                "Need monthly wholesale supply.");
+
+        CustomerResponseDto customerResponseDto = new CustomerResponseDto(
+                25L,
+                15L,
+                "Raj Kumar",
+                "raj@maplepackaging.ca",
+                "Maple Packaging Ltd",
+                "Wholesaler",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                null);
+
+        when(enquiryRepository.findById(10L)).thenReturn(Optional.of(enquiry));
+        when(userRepository.existsByEmail("raj@maplepackaging.ca")).thenReturn(false);
+        when(passwordEncoder.encode(anyString())).thenReturn("encoded-temporary-password");
+
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> {
+                    User savedUser = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedUser, "id", 15L);
+                    return savedUser;
+                });
+
+        when(customerRepository.save(any(Customer.class)))
+                .thenAnswer(invocation -> {
+                    Customer savedCustomer = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedCustomer, "id", 25L);
+                    return savedCustomer;
+                });
+
+        when(customerService.convertToResponseDto(any(Customer.class)))
+                .thenReturn(customerResponseDto);
+
+        CustomerResponseDto response = enquiryService.convertEnquiryToCustomer(10L);
+
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(userCaptor.capture());
+
+        User savedUser = userCaptor.getValue();
+
+        assertEquals("Raj Kumar", savedUser.getFullName());
+        assertEquals("raj@maplepackaging.ca", savedUser.getEmail());
+        assertEquals("encoded-temporary-password", savedUser.getPassword());
+        assertEquals(UserRole.CUSTOMER, savedUser.getRole());
+
+        ArgumentCaptor<Customer> customerCaptor = ArgumentCaptor.forClass(Customer.class);
+        verify(customerRepository).save(customerCaptor.capture());
+
+        Customer savedCustomer = customerCaptor.getValue();
+
+        assertEquals(savedUser, savedCustomer.getUser());
+        assertEquals("Maple Packaging Ltd", savedCustomer.getCompanyName());
+        assertEquals("Wholesaler", savedCustomer.getCompanyType());
+        assertEquals(25L, enquiry.getCustomerId());
+
+        verify(enquiryRepository).save(enquiry);
+
+        assertEquals(25L, response.getId());
+        assertEquals(15L, response.getUserId());
+        assertEquals("Raj Kumar", response.getContactName());
+        assertEquals("raj@maplepackaging.ca", response.getEmail());
+        assertEquals("Maple Packaging Ltd", response.getCompanyName());
+    }
+
+    @Test
+    void convertEnquiryToCustomerThrowsExceptionWhenUserEmailAlreadyExists() {
+        Enquiry enquiry = new Enquiry(
+                "Raj Kumar",
+                "Maple Packaging Ltd",
+                "raj@maplepackaging.ca",
+                "416-555-0199",
+                "Wholesaler",
+                "Natural Rubber Band - 3 tons",
+                "Need monthly wholesale supply.");
+
+        when(enquiryRepository.findById(10L)).thenReturn(Optional.of(enquiry));
+        when(userRepository.existsByEmail("raj@maplepackaging.ca")).thenReturn(true);
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> enquiryService.convertEnquiryToCustomer(10L));
+
+        assertEquals("A user already exists with this email address", exception.getMessage());
+
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(userRepository, never()).save(any(User.class));
+        verify(customerRepository, never()).save(any(Customer.class));
     }
 
     private CreateEnquiryRequestDto createRequestDto() {
