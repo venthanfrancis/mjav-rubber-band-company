@@ -1,10 +1,13 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.CreateInvoiceRequestDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.Customer;
+import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.Invoice;
 import com.mjav.rubberband.entity.InvoiceStatus;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.InvoiceRepository;
 import com.mjav.rubberband.repository.UserRepository;
@@ -18,14 +21,17 @@ public class InvoiceService {
     private final InvoiceRepository invoiceRepository;
     private final UserRepository userRepository;
     private final CustomerRepository customerRepository;
+    private final CustomerOrderRepository customerOrderRepository;
 
     public InvoiceService(
             InvoiceRepository invoiceRepository,
             UserRepository userRepository,
-            CustomerRepository customerRepository) {
+            CustomerRepository customerRepository,
+            CustomerOrderRepository customerOrderRepository) {
         this.invoiceRepository = invoiceRepository;
         this.userRepository = userRepository;
         this.customerRepository = customerRepository;
+        this.customerOrderRepository = customerOrderRepository;
     }
 
     public List<InvoiceResponseDto> getCurrentCustomerInvoices(String email) {
@@ -46,6 +52,33 @@ public class InvoiceService {
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
+    }
+
+    public InvoiceResponseDto createInvoiceForAdmin(CreateInvoiceRequestDto requestDto) {
+        customerRepository.findById(requestDto.getCustomerId())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        CustomerOrder order = customerOrderRepository.findById(requestDto.getOrderId())
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        if (!order.getCustomerId().equals(requestDto.getCustomerId())) {
+            throw new RuntimeException("Order does not belong to customer");
+        }
+
+        Invoice invoice = new Invoice(
+                requestDto.getCustomerId(),
+                requestDto.getOrderId(),
+                requestDto.getInvoiceNumber(),
+                requestDto.getTotalAmount(),
+                requestDto.getCurrency(),
+                requestDto.getStatus(),
+                requestDto.getInvoiceDate(),
+                requestDto.getDueDate(),
+                requestDto.getNotes());
+
+        Invoice savedInvoice = invoiceRepository.save(invoice);
+
+        return mapToResponseDto(savedInvoice);
     }
 
     public InvoiceResponseDto getInvoiceByIdForAdmin(Long invoiceId) {

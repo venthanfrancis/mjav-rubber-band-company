@@ -1,17 +1,22 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.CreateInvoiceRequestDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.Customer;
+import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.Invoice;
 import com.mjav.rubberband.entity.InvoiceStatus;
+import com.mjav.rubberband.entity.OrderStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.InvoiceRepository;
 import com.mjav.rubberband.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -23,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,6 +44,9 @@ class InvoiceServiceTest {
     @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
+    private CustomerOrderRepository customerOrderRepository;
+
     private InvoiceService invoiceService;
 
     @BeforeEach
@@ -45,7 +54,8 @@ class InvoiceServiceTest {
         invoiceService = new InvoiceService(
                 invoiceRepository,
                 userRepository,
-                customerRepository);
+                customerRepository,
+                customerOrderRepository);
     }
 
     @Test
@@ -106,5 +116,69 @@ class InvoiceServiceTest {
         assertEquals(createdAt, response.getCreatedAt());
 
         verify(invoiceRepository).findByCustomerIdOrderByCreatedAtDesc(25L);
+    }
+
+    @Test
+    void createInvoiceForAdminSavesInvoiceFromOrder() {
+        Customer customer = new Customer(
+                new User("Raj Kumar", "raj@maplepackaging.ca", "encoded-password", UserRole.CUSTOMER),
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        CustomerOrder order = new CustomerOrder(
+                25L,
+                101L,
+                "ORD-2026-002",
+                "Natural Rubber Band - 5 tons",
+                new BigDecimal("2100.00"),
+                "CAD",
+                OrderStatus.CONFIRMED,
+                "Deliver to Toronto warehouse.");
+
+        LocalDate invoiceDate = LocalDate.of(2026, 7, 11);
+        LocalDate dueDate = LocalDate.of(2026, 8, 10);
+
+        CreateInvoiceRequestDto requestDto = new CreateInvoiceRequestDto();
+
+        ReflectionTestUtils.setField(requestDto, "customerId", 25L);
+        ReflectionTestUtils.setField(requestDto, "orderId", 201L);
+        ReflectionTestUtils.setField(requestDto, "invoiceNumber", "INV-2026-002");
+        ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2100.00"));
+        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "status", InvoiceStatus.ISSUED);
+        ReflectionTestUtils.setField(requestDto, "invoiceDate", invoiceDate);
+        ReflectionTestUtils.setField(requestDto, "dueDate", dueDate);
+        ReflectionTestUtils.setField(requestDto, "notes", "Payment due in 30 days.");
+
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(customerOrderRepository.findById(201L)).thenReturn(Optional.of(order));
+        when(invoiceRepository.save(any(Invoice.class)))
+                .thenAnswer(invocation -> {
+                    Invoice savedInvoice = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedInvoice, "id", 301L);
+                    return savedInvoice;
+                });
+
+        InvoiceResponseDto response = invoiceService.createInvoiceForAdmin(requestDto);
+
+        ArgumentCaptor<Invoice> invoiceCaptor = ArgumentCaptor.forClass(Invoice.class);
+        verify(invoiceRepository).save(invoiceCaptor.capture());
+
+        Invoice savedInvoice = invoiceCaptor.getValue();
+
+        assertEquals(25L, savedInvoice.getCustomerId());
+        assertEquals(201L, savedInvoice.getOrderId());
+        assertEquals("INV-2026-002", savedInvoice.getInvoiceNumber());
+        assertEquals(new BigDecimal("2100.00"), savedInvoice.getTotalAmount());
+        assertEquals("CAD", savedInvoice.getCurrency());
+        assertEquals(InvoiceStatus.ISSUED, savedInvoice.getStatus());
+        assertEquals(invoiceDate, savedInvoice.getInvoiceDate());
+        assertEquals(dueDate, savedInvoice.getDueDate());
+        assertEquals("Payment due in 30 days.", savedInvoice.getNotes());
+
+        assertEquals(301L, response.getId());
+        assertEquals(25L, response.getCustomerId());
+        assertEquals(201L, response.getOrderId());
+        assertEquals("INV-2026-002", response.getInvoiceNumber());
     }
 }
