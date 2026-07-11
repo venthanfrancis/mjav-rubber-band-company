@@ -96,6 +96,82 @@
     </section>
     }
 
+    @if (quotationFormEnquiry) {
+    <section class="quotation-panel">
+        <div class="review-header">
+            <div>
+                <p class="label">Create Quotation</p>
+                <h3>{{ quotationFormEnquiry.companyName }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeQuotationForm()">
+                Cancel
+            </button>
+        </div>
+
+        <div class="quotation-grid">
+            <label>
+                <span>Quotation Number</span>
+                <input
+                    type="text"
+                    [value]="quotationForm.quotationNumber"
+                    (input)="quotationForm.quotationNumber = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Total Amount</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="quotationForm.totalAmount"
+                    (input)="quotationForm.totalAmount = +$any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Currency</span>
+                <select
+                    [value]="quotationForm.currency"
+                    (change)="quotationForm.currency = $any($event.target).value"
+                >
+                    <option value="CAD">CAD</option>
+                    <option value="USD">USD</option>
+                </select>
+            </label>
+
+            <label class="full-width">
+                <span>Products Quoted</span>
+                <textarea
+                    rows="4"
+                    [value]="quotationForm.productsQuoted"
+                    (input)="quotationForm.productsQuoted = $any($event.target).value"
+                ></textarea>
+            </label>
+
+            <label class="full-width">
+                <span>Notes</span>
+                <textarea
+                    rows="3"
+                    [value]="quotationForm.notes"
+                    (input)="quotationForm.notes = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isCreatingQuotation"
+                (click)="createQuotation()"
+            >
+                {{ isCreatingQuotation ? 'Creating...' : 'Send Quotation' }}
+            </button>
+        </div>
+    </section>
+    }
+
     <section class="enquiry-list">
         @for (enquiry of enquiries; track enquiry.id) {
         <article class="enquiry-card">
@@ -144,12 +220,23 @@
                 <button
                     type="button"
                     class="secondary-button"
-                    [disabled]="enquiry.customerId !== null"
+                    [disabled]="enquiry.customerId !== null || convertingEnquiryId === enquiry.id"
                     (click)="convertToCustomer(enquiry)"
                 >
-                    {{ enquiry.customerId ? 'Customer Created' : 'Create Customer' }}
+                    @if (convertingEnquiryId === enquiry.id) {
+                    Converting...
+                    } @else {
+                    {{ enquiry.customerId ? 'Customer Linked' : 'Convert to Customer' }}
+                    }
                 </button>
-                <button type="button" class="primary-button">Create Quote</button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="!enquiry.customerId"
+                    (click)="openQuotationForm(enquiry)"
+                >
+                    Create Quote
+                </button>
             </div>
         </article>
         }

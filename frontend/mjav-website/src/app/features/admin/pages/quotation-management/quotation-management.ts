@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AdminQuotation, AdminService } from '../../../../core/services/admin';
 
 @Component({
@@ -13,17 +13,22 @@ export class QuotationManagement implements OnInit {
   errorMessage = '';
   statusOptions = ['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED', 'EXPIRED'];
 
-  constructor(private adminService: AdminService) {}
+  constructor(
+    private adminService: AdminService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.adminService.getAllQuotations().subscribe({
       next: (quotations) => {
         this.quotations = quotations;
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to load quotations.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
@@ -32,9 +37,11 @@ export class QuotationManagement implements OnInit {
     this.adminService.updateQuotationStatus(quotation.id, status).subscribe({
       next: (updatedQuotation) => {
         quotation.status = updatedQuotation.status;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to update quotation status.';
+        this.changeDetectorRef.detectChanges();
       },
     });
   }

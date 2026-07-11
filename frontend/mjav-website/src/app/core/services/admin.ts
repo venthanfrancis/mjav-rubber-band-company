@@ -56,6 +56,24 @@ export interface AdminInvoice {
   createdAt: string;
 }
 
+export interface AdminCustomerProfile {
+  id: number;
+  userId: number;
+  contactName: string;
+  email: string;
+  companyName: string;
+  companyType: string;
+  phone: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  province: string | null;
+  postalCode: string | null;
+  country: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
 export interface AdminCustomer {
   customerId: number;
   userId: number;
@@ -101,11 +119,46 @@ export interface AdminReportSummary {
   outstandingInvoices: number;
 }
 
+export interface CreateAdminQuotationRequest {
+  customerId: number;
+  enquiryId?: number;
+  quotationNumber: string;
+  productsQuoted: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  notes?: string;
+}
+
+export interface CreateAdminOrderRequest {
+  customerId: number;
+  quotationId: number;
+  orderNumber: string;
+  productsOrdered: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  deliveryNotes?: string;
+}
+
+export interface CreateAdminInvoiceRequest {
+  customerId: number;
+  orderId: number;
+  invoiceNumber: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  invoiceDate: string;
+  dueDate: string;
+  notes?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class AdminService {
   private apiUrl = '/api/admin';
+  private enquiryApiUrl = '/api/enquiries';
 
   constructor(private http: HttpClient) {}
 
@@ -152,8 +205,19 @@ export class AdminService {
     );
   }
 
+  convertEnquiryToCustomer(enquiryId: number): Observable<AdminCustomerProfile> {
+    return this.http.post<AdminCustomerProfile>(
+      `${this.enquiryApiUrl}/${enquiryId}/convert-to-customer`,
+      {}
+    );
+  }
+
   getAllQuotations(): Observable<AdminQuotation[]> {
     return this.http.get<AdminQuotation[]>(`${this.apiUrl}/quotations`);
+  }
+
+  createQuotation(request: CreateAdminQuotationRequest): Observable<AdminQuotation> {
+    return this.http.post<AdminQuotation>(`${this.apiUrl}/quotations`, request);
   }
 
   getQuotationById(quotationId: number): Observable<AdminQuotation> {
@@ -171,6 +235,10 @@ export class AdminService {
     return this.http.get<AdminOrder[]>(`${this.apiUrl}/orders`);
   }
 
+  createOrder(request: CreateAdminOrderRequest): Observable<AdminOrder> {
+    return this.http.post<AdminOrder>(`${this.apiUrl}/orders`, request);
+  }
+
   getOrderById(orderId: number): Observable<AdminOrder> {
     return this.http.get<AdminOrder>(`${this.apiUrl}/orders/${orderId}`);
   }
@@ -184,6 +252,10 @@ export class AdminService {
 
   getAllInvoices(): Observable<AdminInvoice[]> {
     return this.http.get<AdminInvoice[]>(`${this.apiUrl}/invoices`);
+  }
+
+  createInvoice(request: CreateAdminInvoiceRequest): Observable<AdminInvoice> {
+    return this.http.post<AdminInvoice>(`${this.apiUrl}/invoices`, request);
   }
 
   getInvoiceById(invoiceId: number): Observable<AdminInvoice> {

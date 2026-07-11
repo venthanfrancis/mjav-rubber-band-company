@@ -1,6 +1,10 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { AdminEnquiry, AdminService } from '../../../../core/services/admin';
-import { EnquiryService, EnquiryStatus } from '../../../../core/services/enquiry';
+import {
+  AdminEnquiry,
+  AdminService,
+  CreateAdminQuotationRequest,
+} from '../../../../core/services/admin';
+import { EnquiryStatus } from '../../../../core/services/enquiry';
 
 @Component({
   selector: 'app-enquiry-management',
@@ -14,12 +18,21 @@ export class EnquiryManagement implements OnInit {
   errorMessage = '';
   successMessage = '';
   actionErrorMessage = '';
+  convertingEnquiryId: number | null = null;
   selectedEnquiry: AdminEnquiry | null = null;
+  quotationFormEnquiry: AdminEnquiry | null = null;
+  isCreatingQuotation = false;
+  quotationForm = {
+    quotationNumber: '',
+    productsQuoted: '',
+    totalAmount: 0,
+    currency: 'CAD',
+    notes: '',
+  };
   statusOptions: EnquiryStatus[] = ['NEW', 'IN_REVIEW', 'QUOTED', 'CONVERTED_TO_ORDER', 'CLOSED'];
 
   constructor(
     private adminService: AdminService,
-    private enquiryService: EnquiryService,
     private changeDetectorRef: ChangeDetectorRef
   ) { }
 
@@ -88,10 +101,16 @@ export class EnquiryManagement implements OnInit {
   }
 
   convertToCustomer(enquiry: AdminEnquiry): void {
+    if (enquiry.customerId) {
+      this.actionErrorMessage = 'This enquiry is already linked to a customer.';
+      return;
+    }
+
     this.successMessage = '';
     this.actionErrorMessage = '';
+    this.convertingEnquiryId = enquiry.id;
 
-    this.enquiryService.convertEnquiryToCustomer(enquiry.id).subscribe({
+    this.adminService.convertEnquiryToCustomer(enquiry.id).subscribe({
       next: (customer) => {
         enquiry.customerId = customer.id;
 
@@ -103,10 +122,85 @@ export class EnquiryManagement implements OnInit {
         }
 
         this.successMessage = `Customer account created for ${customer.companyName}.`;
+        this.convertingEnquiryId = null;
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
         this.actionErrorMessage = error.error?.message || 'Unable to create customer from enquiry.';
+        this.convertingEnquiryId = null;
+        this.changeDetectorRef.detectChanges();
+      }
+    });
+  }
+
+  openQuotationForm(enquiry: AdminEnquiry): void {
+    if (!enquiry.customerId) {
+      this.actionErrorMessage = 'Convert this enquiry to a customer before creating a quotation.';
+      return;
+    }
+
+    const datePart = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+
+    this.quotationFormEnquiry = enquiry;
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+    this.quotationForm = {
+      quotationNumber: `QT-${datePart}-${enquiry.id}`,
+      productsQuoted: enquiry.productsRequired,
+      totalAmount: 0,
+      currency: 'CAD',
+      notes: '',
+    };
+  }
+
+  closeQuotationForm(): void {
+    this.quotationFormEnquiry = null;
+    this.isCreatingQuotation = false;
+  }
+
+  createQuotation(): void {
+    if (!this.quotationFormEnquiry?.customerId) {
+      this.actionErrorMessage = 'Customer is required before creating a quotation.';
+      return;
+    }
+
+    if (
+      !this.quotationForm.quotationNumber ||
+      !this.quotationForm.productsQuoted ||
+      this.quotationForm.totalAmount <= 0
+    ) {
+      this.actionErrorMessage = 'Quotation number, products quoted, and total amount are required.';
+      return;
+    }
+
+    const request: CreateAdminQuotationRequest = {
+      customerId: this.quotationFormEnquiry.customerId,
+      enquiryId: this.quotationFormEnquiry.id,
+      quotationNumber: this.quotationForm.quotationNumber,
+      productsQuoted: this.quotationForm.productsQuoted,
+      totalAmount: this.quotationForm.totalAmount,
+      currency: this.quotationForm.currency,
+      status: 'SENT',
+      notes: this.quotationForm.notes,
+    };
+
+    this.isCreatingQuotation = true;
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+
+    this.adminService.createQuotation(request).subscribe({
+      next: (quotation) => {
+        if (this.quotationFormEnquiry) {
+          this.quotationFormEnquiry.status = 'QUOTED';
+        }
+
+        this.successMessage = `Quotation ${quotation.quotationNumber} created successfully.`;
+        this.closeQuotationForm();
+        this.changeDetectorRef.detectChanges();
+      },
+      error: (error) => {
+        this.actionErrorMessage = error.error?.message || 'Unable to create quotation.';
+        this.isCreatingQuotation = false;
         this.changeDetectorRef.detectChanges();
       }
     });
