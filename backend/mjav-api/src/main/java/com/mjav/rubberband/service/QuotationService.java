@@ -1,5 +1,6 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.CreateQuotationRequestDto;
 import com.mjav.rubberband.dto.QuotationResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Quotation;
@@ -46,6 +47,25 @@ public class QuotationService {
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
+    }
+
+    public QuotationResponseDto createQuotationForAdmin(CreateQuotationRequestDto requestDto) {
+        customerRepository.findById(requestDto.getCustomerId())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        Quotation quotation = new Quotation(
+                requestDto.getCustomerId(),
+                requestDto.getEnquiryId(),
+                requestDto.getQuotationNumber(),
+                requestDto.getProductsQuoted(),
+                requestDto.getTotalAmount(),
+                requestDto.getCurrency(),
+                requestDto.getStatus(),
+                requestDto.getNotes());
+
+        Quotation savedQuotation = quotationRepository.save(quotation);
+
+        return mapToResponseDto(savedQuotation);
     }
 
     public QuotationResponseDto getQuotationByIdForAdmin(Long quotationId) {
