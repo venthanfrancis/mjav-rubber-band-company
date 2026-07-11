@@ -22,6 +22,99 @@
     <p class="state-message error">{{ errorMessage }}</p>
     }
 
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (invoiceFormOrder) {
+    <section class="invoice-panel">
+        <div class="invoice-header">
+            <div>
+                <p class="label">Create Invoice</p>
+                <h3>{{ invoiceFormOrder.orderNumber }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeInvoiceForm()">
+                Cancel
+            </button>
+        </div>
+
+        <div class="invoice-grid">
+            <label>
+                <span>Invoice Number</span>
+                <input
+                    type="text"
+                    [value]="invoiceForm.invoiceNumber"
+                    (input)="invoiceForm.invoiceNumber = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Total Amount</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="invoiceForm.totalAmount"
+                    (input)="invoiceForm.totalAmount = +$any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Currency</span>
+                <select
+                    [value]="invoiceForm.currency"
+                    (change)="invoiceForm.currency = $any($event.target).value"
+                >
+                    <option value="CAD">CAD</option>
+                    <option value="USD">USD</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Invoice Date</span>
+                <input
+                    type="date"
+                    [value]="invoiceForm.invoiceDate"
+                    (input)="invoiceForm.invoiceDate = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Due Date</span>
+                <input
+                    type="date"
+                    [value]="invoiceForm.dueDate"
+                    (input)="invoiceForm.dueDate = $any($event.target).value"
+                />
+            </label>
+
+            <label class="full-width">
+                <span>Notes</span>
+                <textarea
+                    rows="3"
+                    [value]="invoiceForm.notes"
+                    (input)="invoiceForm.notes = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isCreatingInvoice"
+                (click)="createInvoice()"
+            >
+                {{ isCreatingInvoice ? 'Creating...' : 'Create Invoice' }}
+            </button>
+        </div>
+    </section>
+    }
+
     <section class="order-list">
         @for (order of orders; track order.id) {
         <article class="order-card">
@@ -74,7 +167,14 @@
 
             <div class="card-actions">
                 <button type="button" class="secondary-button">View</button>
-                <button type="button" class="primary-button">Create Invoice</button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="order.status === 'CANCELLED'"
+                    (click)="openInvoiceForm(order)"
+                >
+                    Create Invoice
+                </button>
             </div>
         </article>
         }
