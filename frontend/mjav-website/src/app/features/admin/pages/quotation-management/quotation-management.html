@@ -22,6 +22,90 @@
     <p class="state-message error">{{ errorMessage }}</p>
     }
 
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (orderFormQuotation) {
+    <section class="order-panel">
+        <div class="order-header">
+            <div>
+                <p class="label">Create Order</p>
+                <h3>{{ orderFormQuotation.quotationNumber }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeOrderForm()">
+                Cancel
+            </button>
+        </div>
+
+        <div class="order-grid">
+            <label>
+                <span>Order Number</span>
+                <input
+                    type="text"
+                    [value]="orderForm.orderNumber"
+                    (input)="orderForm.orderNumber = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Total Amount</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="orderForm.totalAmount"
+                    (input)="orderForm.totalAmount = +$any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Currency</span>
+                <select
+                    [value]="orderForm.currency"
+                    (change)="orderForm.currency = $any($event.target).value"
+                >
+                    <option value="CAD">CAD</option>
+                    <option value="USD">USD</option>
+                </select>
+            </label>
+
+            <label class="full-width">
+                <span>Products Ordered</span>
+                <textarea
+                    rows="4"
+                    [value]="orderForm.productsOrdered"
+                    (input)="orderForm.productsOrdered = $any($event.target).value"
+                ></textarea>
+            </label>
+
+            <label class="full-width">
+                <span>Delivery Notes</span>
+                <textarea
+                    rows="3"
+                    [value]="orderForm.deliveryNotes"
+                    (input)="orderForm.deliveryNotes = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isCreatingOrder"
+                (click)="createOrder()"
+            >
+                {{ isCreatingOrder ? 'Creating...' : 'Create Order' }}
+            </button>
+        </div>
+    </section>
+    }
+
     <section class="quotation-list">
         @for (quote of quotations; track quote.id) {
         <article class="quote-card">
@@ -75,7 +159,14 @@
             <div class="card-actions">
                 <button type="button" class="secondary-button">View</button>
                 <button type="button" class="secondary-button">Edit</button>
-                <button type="button" class="primary-button">Send to Customer</button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="quote.status === 'REJECTED' || quote.status === 'EXPIRED'"
+                    (click)="openOrderForm(quote)"
+                >
+                    Create Order
+                </button>
             </div>
         </article>
         }
