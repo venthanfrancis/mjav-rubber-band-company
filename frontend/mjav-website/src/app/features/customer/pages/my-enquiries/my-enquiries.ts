@@ -40,6 +40,10 @@ export class MyEnquiries implements OnInit {
     });
   }
 
+  hasProductItems(enquiry: CustomerEnquiry): boolean {
+    return enquiry.productItems?.length > 0;
+  }
+
   getStatusClass(status: string): string {
     const normalizedStatus = status.toLowerCase();
 

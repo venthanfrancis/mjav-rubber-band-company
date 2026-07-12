@@ -47,6 +47,9 @@
                 <div>
                     <p class="label">Products Required</p>
                     <strong>{{ enquiry.productsRequired }}</strong>
+                    @if (hasProductItems(enquiry)) {
+                    <span class="product-count">{{ enquiry.productItems.length }} item(s) submitted</span>
+                    }
                 </div>
 
                 <div>
@@ -59,6 +62,26 @@
                     <strong>{{ formatDate(enquiry.createdAt) }}</strong>
                 </div>
             </div>
+
+            @if (hasProductItems(enquiry)) {
+            <div class="product-items">
+                <div class="product-items-heading">
+                    <span>Product</span>
+                    <span>Color</span>
+                    <span>Size</span>
+                    <span>Quantity</span>
+                </div>
+
+                @for (item of enquiry.productItems; track item.id) {
+                <div class="product-item-row">
+                    <strong>{{ item.productName }}</strong>
+                    <span>{{ item.color }}</span>
+                    <span>{{ item.size }}</span>
+                    <span>{{ item.quantity }}</span>
+                </div>
+                }
+            </div>
+            }
 
             <div class="admin-response">
                 <p class="label">Message</p>

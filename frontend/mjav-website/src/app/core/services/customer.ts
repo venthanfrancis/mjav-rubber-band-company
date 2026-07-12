@@ -29,9 +29,18 @@ export interface CustomerEnquiry {
   phoneNumber: string;
   companyType: string;
   productsRequired: string;
+  productItems: CustomerEnquiryProductItem[];
   message: string;
   status: string;
   createdAt: string;
+}
+
+export interface CustomerEnquiryProductItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
 }
 
 export interface CustomerQuotation {
