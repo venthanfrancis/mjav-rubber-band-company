@@ -4,16 +4,25 @@ import { Observable } from 'rxjs';
 
 export interface AdminEnquiry {
   id: number;
-  customerId: number;
+  customerId: number | null;
   fullName: string;
   companyName: string;
   emailAddress: string;
   phoneNumber: string;
   companyType: string;
   productsRequired: string;
+  productItems: AdminEnquiryProductItem[];
   message: string;
   status: string;
   createdAt: string;
+}
+
+export interface AdminEnquiryProductItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
 }
 
 export interface AdminQuotation {

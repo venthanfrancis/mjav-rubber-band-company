@@ -79,6 +79,10 @@ export class EnquiryManagement implements OnInit {
     });
   }
 
+  hasProductItems(enquiry: AdminEnquiry): boolean {
+    return enquiry.productItems?.length > 0;
+  }
+
   reviewEnquiry(enquiry: AdminEnquiry): void {
     this.selectedEnquiry = enquiry;
   }

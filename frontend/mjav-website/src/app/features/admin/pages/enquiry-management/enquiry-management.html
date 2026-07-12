@@ -84,9 +84,37 @@
             </div>
         </div>
 
-        <div class="review-message">
-            <p class="label">Products Required</p>
-            <strong>{{ selectedEnquiry.productsRequired }}</strong>
+        <div class="review-products">
+            <div class="section-title-row">
+                <div>
+                    <p class="label">Products Required</p>
+                    <strong>{{ selectedEnquiry.productsRequired }}</strong>
+                </div>
+
+                @if (hasProductItems(selectedEnquiry)) {
+                <span>{{ selectedEnquiry.productItems.length }} item(s)</span>
+                }
+            </div>
+
+            @if (hasProductItems(selectedEnquiry)) {
+            <div class="product-item-table">
+                <div class="product-item-heading">
+                    <span>Product</span>
+                    <span>Color</span>
+                    <span>Size</span>
+                    <span>Quantity</span>
+                </div>
+
+                @for (item of selectedEnquiry.productItems; track item.id) {
+                <div class="product-item-row">
+                    <strong>{{ item.productName }}</strong>
+                    <span>{{ item.color }}</span>
+                    <span>{{ item.size }}</span>
+                    <span>{{ item.quantity }}</span>
+                </div>
+                }
+            </div>
+            }
         </div>
 
         <div class="review-message">
@@ -195,6 +223,9 @@
                 <div>
                     <p class="label">Products Required</p>
                     <strong>{{ enquiry.productsRequired }}</strong>
+                    @if (hasProductItems(enquiry)) {
+                    <span class="product-count">{{ enquiry.productItems.length }} structured item(s)</span>
+                    }
                 </div>
 
                 <div>
