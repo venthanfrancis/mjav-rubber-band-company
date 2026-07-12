@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(name = "quotations")
@@ -35,6 +38,9 @@ public class Quotation {
 
     @Column(length = 2000)
     private String notes;
+
+    @OneToMany(mappedBy = "quotation", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<QuotationLineItem> lineItems = new ArrayList<>();
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -99,6 +105,15 @@ public class Quotation {
 
     public String getNotes() {
         return notes;
+    }
+
+    public List<QuotationLineItem> getLineItems() {
+        return Collections.unmodifiableList(lineItems);
+    }
+
+    public void addLineItem(QuotationLineItem lineItem) {
+        lineItem.setQuotation(this);
+        lineItems.add(lineItem);
     }
 
     public LocalDateTime getCreatedAt() {

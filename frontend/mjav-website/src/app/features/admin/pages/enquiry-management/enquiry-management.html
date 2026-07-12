@@ -177,6 +177,45 @@
                 ></textarea>
             </label>
 
+            @if (quotationForm.lineItems.length > 0) {
+            <div class="quotation-line-items full-width">
+                <div class="line-items-title">
+                    <span>Quotation Line Items</span>
+                    <small>Enter pricing for each requested product.</small>
+                </div>
+
+                <div class="quotation-line-heading">
+                    <span>Product</span>
+                    <span>Color</span>
+                    <span>Size</span>
+                    <span>Quantity</span>
+                    <span>Unit Price</span>
+                    <span>Line Total</span>
+                </div>
+
+                @for (item of quotationForm.lineItems; track $index) {
+                <div class="quotation-line-row">
+                    <strong>{{ item.productName }}</strong>
+                    <span>{{ item.color }}</span>
+                    <span>{{ item.size }}</span>
+                    <span>{{ item.quantity }}</span>
+                    <input
+                        type="number"
+                        min="0"
+                        [value]="item.unitPrice"
+                        (input)="updateLineItemAmount($index, 'unitPrice', +$any($event.target).value)"
+                    />
+                    <input
+                        type="number"
+                        min="0"
+                        [value]="item.lineTotal"
+                        (input)="updateLineItemAmount($index, 'lineTotal', +$any($event.target).value)"
+                    />
+                </div>
+                }
+            </div>
+            }
+
             <label class="full-width">
                 <span>Notes</span>
                 <textarea

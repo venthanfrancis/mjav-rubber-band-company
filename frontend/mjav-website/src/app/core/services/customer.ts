@@ -49,11 +49,22 @@ export interface CustomerQuotation {
   enquiryId: number;
   quotationNumber: string;
   productsQuoted: string;
+  lineItems: CustomerQuotationLineItem[];
   totalAmount: number;
   currency: string;
   status: string;
   notes: string;
   createdAt: string;
+}
+
+export interface CustomerQuotationLineItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface CustomerOrder {

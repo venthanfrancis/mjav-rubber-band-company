@@ -129,6 +129,9 @@
                 <div>
                     <p class="label">Products Quoted</p>
                     <strong>{{ quote.productsQuoted }}</strong>
+                    @if (hasLineItems(quote)) {
+                    <span class="line-count">{{ quote.lineItems.length }} line item(s)</span>
+                    }
                 </div>
 
                 <div>
@@ -150,6 +153,26 @@
                     </select>
                 </label>
             </div>
+
+            @if (hasLineItems(quote)) {
+            <div class="quote-line-items">
+                <div class="quote-line-heading">
+                    <span>Product</span>
+                    <span>Quantity</span>
+                    <span>Unit Price</span>
+                    <span>Line Total</span>
+                </div>
+
+                @for (item of quote.lineItems; track item.id) {
+                <div class="quote-line-row">
+                    <strong>{{ item.productName }}</strong>
+                    <span>{{ item.quantity }}</span>
+                    <span>{{ formatAmount(item.unitPrice, quote.currency) }}</span>
+                    <span>{{ formatAmount(item.lineTotal, quote.currency) }}</span>
+                </div>
+                }
+            </div>
+            }
 
             <div class="quote-notes">
                 <p class="label">Notes</p>

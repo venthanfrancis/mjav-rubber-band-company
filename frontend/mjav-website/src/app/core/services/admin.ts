@@ -31,11 +31,22 @@ export interface AdminQuotation {
   enquiryId: number;
   quotationNumber: string;
   productsQuoted: string;
+  lineItems: AdminQuotationLineItem[];
   totalAmount: number;
   currency: string;
   status: string;
   notes: string;
   createdAt: string;
+}
+
+export interface AdminQuotationLineItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface AdminOrder {
@@ -133,10 +144,20 @@ export interface CreateAdminQuotationRequest {
   enquiryId?: number;
   quotationNumber: string;
   productsQuoted: string;
+  lineItems?: CreateAdminQuotationLineItemRequest[];
   totalAmount: number;
   currency: string;
   status: string;
   notes?: string;
+}
+
+export interface CreateAdminQuotationLineItemRequest {
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface CreateAdminOrderRequest {

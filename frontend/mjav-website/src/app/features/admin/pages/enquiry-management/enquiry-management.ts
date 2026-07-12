@@ -1,10 +1,20 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import {
   AdminEnquiry,
+  AdminEnquiryProductItem,
   AdminService,
   CreateAdminQuotationRequest,
 } from '../../../../core/services/admin';
 import { EnquiryStatus } from '../../../../core/services/enquiry';
+
+interface QuotationFormLineItem {
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
+}
 
 @Component({
   selector: 'app-enquiry-management',
@@ -28,6 +38,7 @@ export class EnquiryManagement implements OnInit {
     totalAmount: 0,
     currency: 'CAD',
     notes: '',
+    lineItems: [] as QuotationFormLineItem[],
   };
   statusOptions: EnquiryStatus[] = ['NEW', 'IN_REVIEW', 'QUOTED', 'CONVERTED_TO_ORDER', 'CLOSED'];
 
@@ -154,7 +165,33 @@ export class EnquiryManagement implements OnInit {
       totalAmount: 0,
       currency: 'CAD',
       notes: '',
+      lineItems: this.createQuotationLineItems(enquiry.productItems),
     };
+  }
+
+  updateLineItemAmount(index: number, field: 'unitPrice' | 'lineTotal', value: number): void {
+    this.quotationForm.lineItems[index][field] = value;
+    this.syncTotalAmountFromLineItems();
+  }
+
+  private createQuotationLineItems(productItems: AdminEnquiryProductItem[] = []): QuotationFormLineItem[] {
+    return productItems.map((item) => ({
+      productName: item.productName,
+      color: item.color,
+      size: item.size,
+      quantity: item.quantity,
+      unitPrice: 0,
+      lineTotal: 0,
+    }));
+  }
+
+  private syncTotalAmountFromLineItems(): void {
+    const totalAmount = this.quotationForm.lineItems
+      .reduce((total, item) => total + Number(item.lineTotal || 0), 0);
+
+    if (totalAmount > 0) {
+      this.quotationForm.totalAmount = totalAmount;
+    }
   }
 
   closeQuotationForm(): void {
@@ -182,6 +219,7 @@ export class EnquiryManagement implements OnInit {
       enquiryId: this.quotationFormEnquiry.id,
       quotationNumber: this.quotationForm.quotationNumber,
       productsQuoted: this.quotationForm.productsQuoted,
+      lineItems: this.quotationForm.lineItems,
       totalAmount: this.quotationForm.totalAmount,
       currency: this.quotationForm.currency,
       status: 'SENT',

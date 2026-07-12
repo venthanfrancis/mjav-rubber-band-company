@@ -168,6 +168,10 @@ export class QuotationManagement implements OnInit {
     return status.replaceAll('_', ' ');
   }
 
+  hasLineItems(quotation: AdminQuotation): boolean {
+    return quotation.lineItems?.length > 0;
+  }
+
   getStatusClass(status: string): string {
     if (status === 'DRAFT') {
       return 'status-draft';

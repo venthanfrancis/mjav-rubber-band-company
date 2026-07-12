@@ -4,6 +4,7 @@ import com.mjav.rubberband.entity.QuotationStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class QuotationResponseDto {
 
@@ -16,6 +17,7 @@ public class QuotationResponseDto {
     private String currency;
     private QuotationStatus status;
     private String notes;
+    private List<QuotationLineItemResponseDto> lineItems;
     private LocalDateTime createdAt;
 
     public QuotationResponseDto(
@@ -28,6 +30,7 @@ public class QuotationResponseDto {
             String currency,
             QuotationStatus status,
             String notes,
+            List<QuotationLineItemResponseDto> lineItems,
             LocalDateTime createdAt) {
         this.id = id;
         this.customerId = customerId;
@@ -38,6 +41,7 @@ public class QuotationResponseDto {
         this.currency = currency;
         this.status = status;
         this.notes = notes;
+        this.lineItems = lineItems;
         this.createdAt = createdAt;
     }
 
@@ -75,6 +79,10 @@ public class QuotationResponseDto {
 
     public String getNotes() {
         return notes;
+    }
+
+    public List<QuotationLineItemResponseDto> getLineItems() {
+        return lineItems;
     }
 
     public LocalDateTime getCreatedAt() {

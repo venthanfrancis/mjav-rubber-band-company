@@ -43,6 +43,10 @@ export class MyQuotations implements OnInit {
     });
   }
 
+  hasLineItems(quotation: CustomerQuotation): boolean {
+    return quotation.lineItems?.length > 0;
+  }
+
   getStatusClass(status: string): string {
     const normalizedStatus = status.toLowerCase();
 

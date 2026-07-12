@@ -1,6 +1,7 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateQuotationRequestDto;
+import com.mjav.rubberband.dto.CreateQuotationLineItemDto;
 import com.mjav.rubberband.dto.QuotationResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Quotation;
@@ -140,6 +141,7 @@ class QuotationServiceTest {
         ReflectionTestUtils.setField(requestDto, "currency", "CAD");
         ReflectionTestUtils.setField(requestDto, "status", QuotationStatus.SENT);
         ReflectionTestUtils.setField(requestDto, "notes", "Valid for 15 days.");
+        ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createLineItemDto()));
 
         when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
         when(quotationRepository.save(any(Quotation.class)))
@@ -164,9 +166,28 @@ class QuotationServiceTest {
         assertEquals("CAD", savedQuotation.getCurrency());
         assertEquals(QuotationStatus.SENT, savedQuotation.getStatus());
         assertEquals("Valid for 15 days.", savedQuotation.getNotes());
+        assertEquals(1, savedQuotation.getLineItems().size());
+        assertEquals("Natural Rubber Band", savedQuotation.getLineItems().get(0).getProductName());
+        assertEquals(new BigDecimal("350.00"), savedQuotation.getLineItems().get(0).getUnitPrice());
+        assertEquals(new BigDecimal("2100.00"), savedQuotation.getLineItems().get(0).getLineTotal());
 
         assertEquals(101L, response.getId());
         assertEquals(25L, response.getCustomerId());
         assertEquals("QT-2026-002", response.getQuotationNumber());
+        assertEquals(1, response.getLineItems().size());
+        assertEquals("Natural Rubber Band", response.getLineItems().get(0).getProductName());
+    }
+
+    private CreateQuotationLineItemDto createLineItemDto() {
+        CreateQuotationLineItemDto lineItemDto = new CreateQuotationLineItemDto();
+
+        ReflectionTestUtils.setField(lineItemDto, "productName", "Natural Rubber Band");
+        ReflectionTestUtils.setField(lineItemDto, "color", "Natural");
+        ReflectionTestUtils.setField(lineItemDto, "size", "Large");
+        ReflectionTestUtils.setField(lineItemDto, "quantity", "5 tons");
+        ReflectionTestUtils.setField(lineItemDto, "unitPrice", new BigDecimal("350.00"));
+        ReflectionTestUtils.setField(lineItemDto, "lineTotal", new BigDecimal("2100.00"));
+
+        return lineItemDto;
     }
 }
