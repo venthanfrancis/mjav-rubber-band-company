@@ -44,6 +44,23 @@ public class Product {
         this.description = description;
     }
 
+    public Product(
+            String productName,
+            String slug,
+            String description,
+            String availableColors,
+            String availableSizes,
+            String bestFor,
+            String imageUrl) {
+        this.productName = productName;
+        this.slug = slug;
+        this.description = description;
+        this.availableColors = availableColors;
+        this.availableSizes = availableSizes;
+        this.bestFor = bestFor;
+        this.imageUrl = imageUrl;
+    }
+
     public Long getId() {
         return id;
     }
