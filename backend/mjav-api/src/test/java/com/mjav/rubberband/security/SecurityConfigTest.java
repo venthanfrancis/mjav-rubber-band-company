@@ -2,11 +2,14 @@ package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
 import com.mjav.rubberband.controller.CustomerController;
+import com.mjav.rubberband.controller.EnquiryController;
 import com.mjav.rubberband.controller.HealthController;
 import com.mjav.rubberband.controller.ProductController;
 import com.mjav.rubberband.dto.AdminCustomerResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
+import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.dto.ProductResponseDto;
+import com.mjav.rubberband.entity.EnquiryStatus;
 import com.mjav.rubberband.repository.UserRepository;
 import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.CustomerService;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,6 +32,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest({
         AdminCustomerController.class,
         CustomerController.class,
+        EnquiryController.class,
         HealthController.class,
         ProductController.class
 })
@@ -217,5 +223,68 @@ class SecurityConfigTest {
                 .andExpect(jsonPath("$.id").value(1L))
                 .andExpect(jsonPath("$.productName").value("Natural Rubber Band"))
                 .andExpect(jsonPath("$.slug").value("natural-rubber-band"));
+    }
+
+    @Test
+    void publicUserCanCreateEnquiry() throws Exception {
+        EnquiryResponseDto enquiry = new EnquiryResponseDto(
+                1L,
+                null,
+                "Test Buyer",
+                "ABC Wholesale Ltd",
+                "buyer@abcwholesale.ca",
+                "4165550101",
+                "Wholesaler",
+                "Natural Rubber Band - 2 tons",
+                "Please send wholesale pricing.",
+                EnquiryStatus.NEW,
+                LocalDateTime.of(2026, 1, 15, 10, 30));
+
+        when(enquiryService.createEnquiry(org.mockito.ArgumentMatchers.any())).thenReturn(enquiry);
+
+        String requestBody = """
+                {
+                  "fullName": "Test Buyer",
+                  "companyName": "ABC Wholesale Ltd",
+                  "emailAddress": "buyer@abcwholesale.ca",
+                  "phoneNumber": "4165550101",
+                  "companyType": "Wholesaler",
+                  "productsRequired": "Natural Rubber Band - 2 tons",
+                  "message": "Please send wholesale pricing."
+                }
+                """;
+
+        mockMvc.perform(post("/api/enquiries")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.companyName").value("ABC Wholesale Ltd"))
+                .andExpect(jsonPath("$.status").value("NEW"));
+    }
+
+    @Test
+    @WithMockUser(roles = "CUSTOMER")
+    void customerUserCannotReadAllEnquiries() throws Exception {
+        mockMvc.perform(get("/api/enquiries"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCanReadAllEnquiries() throws Exception {
+        when(enquiryService.getAllEnquiries()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/enquiries"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffUserCanReadAllEnquiries() throws Exception {
+        when(enquiryService.getAllEnquiries()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/enquiries"))
+                .andExpect(status().isOk());
     }
 }
