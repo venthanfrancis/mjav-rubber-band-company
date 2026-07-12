@@ -1,6 +1,7 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateInvoiceRequestDto;
+import com.mjav.rubberband.dto.CreateInvoiceLineItemDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.CustomerOrder;
@@ -167,6 +168,7 @@ class InvoiceServiceTest {
         ReflectionTestUtils.setField(requestDto, "invoiceDate", invoiceDate);
         ReflectionTestUtils.setField(requestDto, "dueDate", dueDate);
         ReflectionTestUtils.setField(requestDto, "notes", "Payment due in 30 days.");
+        ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createLineItemDto()));
 
         when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
         when(customerOrderRepository.findById(201L)).thenReturn(Optional.of(order));
@@ -193,10 +195,29 @@ class InvoiceServiceTest {
         assertEquals(invoiceDate, savedInvoice.getInvoiceDate());
         assertEquals(dueDate, savedInvoice.getDueDate());
         assertEquals("Payment due in 30 days.", savedInvoice.getNotes());
+        assertEquals(1, savedInvoice.getLineItems().size());
+        assertEquals("Natural Rubber Band", savedInvoice.getLineItems().get(0).getProductName());
+        assertEquals(new BigDecimal("350.00"), savedInvoice.getLineItems().get(0).getUnitPrice());
+        assertEquals(new BigDecimal("2100.00"), savedInvoice.getLineItems().get(0).getLineTotal());
 
         assertEquals(301L, response.getId());
         assertEquals(25L, response.getCustomerId());
         assertEquals(201L, response.getOrderId());
         assertEquals("INV-2026-002", response.getInvoiceNumber());
+        assertEquals(1, response.getLineItems().size());
+        assertEquals("Natural Rubber Band", response.getLineItems().get(0).getProductName());
+    }
+
+    private CreateInvoiceLineItemDto createLineItemDto() {
+        CreateInvoiceLineItemDto lineItemDto = new CreateInvoiceLineItemDto();
+
+        ReflectionTestUtils.setField(lineItemDto, "productName", "Natural Rubber Band");
+        ReflectionTestUtils.setField(lineItemDto, "color", "Natural");
+        ReflectionTestUtils.setField(lineItemDto, "size", "Large");
+        ReflectionTestUtils.setField(lineItemDto, "quantity", "5 tons");
+        ReflectionTestUtils.setField(lineItemDto, "unitPrice", new BigDecimal("350.00"));
+        ReflectionTestUtils.setField(lineItemDto, "lineTotal", new BigDecimal("2100.00"));
+
+        return lineItemDto;
     }
 }

@@ -1,10 +1,13 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateInvoiceRequestDto;
+import com.mjav.rubberband.dto.CreateInvoiceLineItemDto;
+import com.mjav.rubberband.dto.InvoiceLineItemResponseDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.Invoice;
+import com.mjav.rubberband.entity.InvoiceLineItem;
 import com.mjav.rubberband.entity.InvoiceStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.exception.BadRequestException;
@@ -78,6 +81,13 @@ public class InvoiceService {
                 requestDto.getDueDate(),
                 requestDto.getNotes());
 
+        if (requestDto.getLineItems() != null) {
+            requestDto.getLineItems()
+                    .stream()
+                    .map(this::mapToLineItem)
+                    .forEach(invoice::addLineItem);
+        }
+
         Invoice savedInvoice = invoiceRepository.save(invoice);
 
         return mapToResponseDto(savedInvoice);
@@ -113,6 +123,31 @@ public class InvoiceService {
                 invoice.getInvoiceDate(),
                 invoice.getDueDate(),
                 invoice.getNotes(),
+                invoice.getLineItems()
+                        .stream()
+                        .map(this::mapToLineItemResponseDto)
+                        .toList(),
                 invoice.getCreatedAt());
+    }
+
+    private InvoiceLineItem mapToLineItem(CreateInvoiceLineItemDto lineItemDto) {
+        return new InvoiceLineItem(
+                lineItemDto.getProductName(),
+                lineItemDto.getColor(),
+                lineItemDto.getSize(),
+                lineItemDto.getQuantity(),
+                lineItemDto.getUnitPrice(),
+                lineItemDto.getLineTotal());
+    }
+
+    private InvoiceLineItemResponseDto mapToLineItemResponseDto(InvoiceLineItem lineItem) {
+        return new InvoiceLineItemResponseDto(
+                lineItem.getId(),
+                lineItem.getProductName(),
+                lineItem.getColor(),
+                lineItem.getSize(),
+                lineItem.getQuantity(),
+                lineItem.getUnitPrice(),
+                lineItem.getLineTotal());
     }
 }

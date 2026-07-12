@@ -1,6 +1,7 @@
 package com.mjav.rubberband.dto;
 
 import com.mjav.rubberband.entity.InvoiceStatus;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -9,6 +10,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public class CreateInvoiceRequestDto {
 
@@ -44,6 +46,10 @@ public class CreateInvoiceRequestDto {
     @Size(max = 2000, message = "Notes must be 2000 characters or less")
     private String notes;
 
+    @Valid
+    @Size(max = 30, message = "Line items must be 30 or less")
+    private List<CreateInvoiceLineItemDto> lineItems;
+
     public Long getCustomerId() {
         return customerId;
     }
@@ -78,5 +84,9 @@ public class CreateInvoiceRequestDto {
 
     public String getNotes() {
         return notes;
+    }
+
+    public List<CreateInvoiceLineItemDto> getLineItems() {
+        return lineItems;
     }
 }

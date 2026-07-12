@@ -43,6 +43,10 @@ export class MyInvoices implements OnInit {
     });
   }
 
+  hasLineItems(invoice: CustomerInvoice): boolean {
+    return invoice.lineItems?.length > 0;
+  }
+
   getStatusClass(status: string): string {
     const normalizedStatus = status.toLowerCase();
 

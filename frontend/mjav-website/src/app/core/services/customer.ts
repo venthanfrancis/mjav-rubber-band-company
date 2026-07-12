@@ -102,7 +102,18 @@ export interface CustomerInvoice {
   invoiceDate: string;
   dueDate: string;
   notes: string;
+  lineItems: CustomerInvoiceLineItem[];
   createdAt: string;
+}
+
+export interface CustomerInvoiceLineItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface CustomerSupportMessage {

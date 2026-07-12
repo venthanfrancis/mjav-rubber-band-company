@@ -114,6 +114,14 @@ export class OrderManagement implements OnInit {
       invoiceDate: this.invoiceForm.invoiceDate,
       dueDate: this.invoiceForm.dueDate,
       notes: this.invoiceForm.notes,
+      lineItems: this.invoiceFormOrder.lineItems?.map((item) => ({
+        productName: item.productName,
+        color: item.color,
+        size: item.size,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal,
+      })),
     };
 
     this.isCreatingInvoice = true;

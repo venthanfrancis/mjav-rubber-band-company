@@ -5,6 +5,7 @@ import com.mjav.rubberband.entity.InvoiceStatus;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class InvoiceResponseDto {
 
@@ -18,6 +19,7 @@ public class InvoiceResponseDto {
     private LocalDate invoiceDate;
     private LocalDate dueDate;
     private String notes;
+    private List<InvoiceLineItemResponseDto> lineItems;
     private LocalDateTime createdAt;
 
     public InvoiceResponseDto(
@@ -31,6 +33,7 @@ public class InvoiceResponseDto {
             LocalDate invoiceDate,
             LocalDate dueDate,
             String notes,
+            List<InvoiceLineItemResponseDto> lineItems,
             LocalDateTime createdAt) {
         this.id = id;
         this.customerId = customerId;
@@ -42,6 +45,7 @@ public class InvoiceResponseDto {
         this.invoiceDate = invoiceDate;
         this.dueDate = dueDate;
         this.notes = notes;
+        this.lineItems = lineItems;
         this.createdAt = createdAt;
     }
 
@@ -83,6 +87,10 @@ public class InvoiceResponseDto {
 
     public String getNotes() {
         return notes;
+    }
+
+    public List<InvoiceLineItemResponseDto> getLineItems() {
+        return lineItems;
     }
 
     public LocalDateTime getCreatedAt() {

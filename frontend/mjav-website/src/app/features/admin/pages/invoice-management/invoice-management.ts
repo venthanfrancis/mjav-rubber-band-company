@@ -66,6 +66,10 @@ export class InvoiceManagement implements OnInit {
     return status.replaceAll('_', ' ');
   }
 
+  hasLineItems(invoice: AdminInvoice): boolean {
+    return invoice.lineItems?.length > 0;
+  }
+
   getStatusClass(status: string): string {
     if (status === 'DRAFT' || status === 'ISSUED') {
       return 'status-issued';

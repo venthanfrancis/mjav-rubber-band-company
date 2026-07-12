@@ -84,7 +84,18 @@ export interface AdminInvoice {
   invoiceDate: string;
   dueDate: string;
   notes: string;
+  lineItems: AdminInvoiceLineItem[];
   createdAt: string;
+}
+
+export interface AdminInvoiceLineItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface AdminCustomerProfile {
@@ -202,6 +213,16 @@ export interface CreateAdminInvoiceRequest {
   invoiceDate: string;
   dueDate: string;
   notes?: string;
+  lineItems?: CreateAdminInvoiceLineItemRequest[];
+}
+
+export interface CreateAdminInvoiceLineItemRequest {
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 @Injectable({

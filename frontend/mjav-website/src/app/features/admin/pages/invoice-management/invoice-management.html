@@ -45,6 +45,9 @@
                 <div>
                     <p class="label">Amount</p>
                     <strong>{{ formatAmount(invoice.totalAmount, invoice.currency) }}</strong>
+                    @if (hasLineItems(invoice)) {
+                    <span class="line-count">{{ invoice.lineItems.length }} line item(s)</span>
+                    }
                 </div>
 
                 <div>
@@ -71,6 +74,26 @@
                     </select>
                 </label>
             </div>
+
+            @if (hasLineItems(invoice)) {
+            <div class="invoice-line-items">
+                <div class="invoice-line-heading">
+                    <span>Product</span>
+                    <span>Quantity</span>
+                    <span>Unit Price</span>
+                    <span>Line Total</span>
+                </div>
+
+                @for (item of invoice.lineItems; track item.id) {
+                <div class="invoice-line-row">
+                    <strong>{{ item.productName }}</strong>
+                    <span>{{ item.quantity }}</span>
+                    <span>{{ formatAmount(item.unitPrice, invoice.currency) }}</span>
+                    <span>{{ formatAmount(item.lineTotal, invoice.currency) }}</span>
+                </div>
+                }
+            </div>
+            }
 
             <div class="card-actions">
                 <button type="button" class="secondary-button">View</button>
