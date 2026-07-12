@@ -2,13 +2,17 @@ package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
 import com.mjav.rubberband.controller.CustomerController;
+import com.mjav.rubberband.controller.HealthController;
+import com.mjav.rubberband.controller.ProductController;
 import com.mjav.rubberband.dto.AdminCustomerResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
+import com.mjav.rubberband.dto.ProductResponseDto;
 import com.mjav.rubberband.repository.UserRepository;
 import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.CustomerService;
 import com.mjav.rubberband.service.EnquiryService;
 import com.mjav.rubberband.service.InvoiceService;
+import com.mjav.rubberband.service.ProductService;
 import com.mjav.rubberband.service.QuotationService;
 import com.mjav.rubberband.service.SupportMessageService;
 import org.junit.jupiter.api.Test;
@@ -24,10 +28,16 @@ import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest({AdminCustomerController.class, CustomerController.class})
+@WebMvcTest({
+        AdminCustomerController.class,
+        CustomerController.class,
+        HealthController.class,
+        ProductController.class
+})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class SecurityConfigTest {
 
@@ -51,6 +61,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private SupportMessageService supportMessageService;
+
+    @MockitoBean
+    private ProductService productService;
 
     @MockitoBean
     private JwtService jwtService;
@@ -153,5 +166,56 @@ class SecurityConfigTest {
     void staffUserCannotAccessCustomerProfileEndpoint() throws Exception {
         mockMvc.perform(get("/api/customers/me"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void publicUserCanAccessHealthEndpoint() throws Exception {
+        mockMvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("MJAV API is running"));
+    }
+
+    @Test
+    void publicUserCanAccessProductListEndpoint() throws Exception {
+        ProductResponseDto product = new ProductResponseDto(
+                1L,
+                "Natural Rubber Band",
+                "natural-rubber-band",
+                "Bulk natural rubber bands for wholesale buyers.",
+                "Natural",
+                "Medium, Large",
+                "Packaging, Bundling",
+                "/assets/images/rubber-band-product.png",
+                true);
+
+        when(productService.getActiveProducts()).thenReturn(List.of(product));
+
+        mockMvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1L))
+                .andExpect(jsonPath("$[0].productName").value("Natural Rubber Band"))
+                .andExpect(jsonPath("$[0].slug").value("natural-rubber-band"));
+    }
+
+    @Test
+    void publicUserCanAccessProductDetailsEndpoint() throws Exception {
+        ProductResponseDto product = new ProductResponseDto(
+                1L,
+                "Natural Rubber Band",
+                "natural-rubber-band",
+                "Bulk natural rubber bands for wholesale buyers.",
+                "Natural",
+                "Medium, Large",
+                "Packaging, Bundling",
+                "/assets/images/rubber-band-product.png",
+                true);
+
+        when(productService.getProductBySlug("natural-rubber-band")).thenReturn(product);
+
+        mockMvc.perform(get("/api/products/natural-rubber-band"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.productName").value("Natural Rubber Band"))
+                .andExpect(jsonPath("$.slug").value("natural-rubber-band"));
     }
 }
