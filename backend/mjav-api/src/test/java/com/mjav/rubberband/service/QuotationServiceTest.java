@@ -24,7 +24,9 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -63,7 +65,7 @@ class QuotationServiceTest {
                 "Maple Packaging Ltd",
                 "Wholesaler");
 
-        Quotation quotation = new Quotation(
+        Quotation firstQuotation = new Quotation(
                 25L,
                 10L,
                 "QT-2026-001",
@@ -73,22 +75,36 @@ class QuotationServiceTest {
                 QuotationStatus.SENT,
                 "Valid for 15 days.");
 
+        Quotation secondQuotation = new Quotation(
+                25L,
+                11L,
+                "QT-2026-002",
+                "Red Rubber Band - 1 ton",
+                new BigDecimal("950.00"),
+                "CAD",
+                QuotationStatus.SENT,
+                "Second customer quotation.");
+
         LocalDateTime createdAt = LocalDateTime.of(2026, 7, 11, 11, 15);
 
         ReflectionTestUtils.setField(user, "id", 15L);
         ReflectionTestUtils.setField(customer, "id", 25L);
-        ReflectionTestUtils.setField(quotation, "id", 100L);
-        ReflectionTestUtils.setField(quotation, "createdAt", createdAt);
+        ReflectionTestUtils.setField(firstQuotation, "id", 100L);
+        ReflectionTestUtils.setField(firstQuotation, "createdAt", createdAt);
+        ReflectionTestUtils.setField(secondQuotation, "id", 101L);
+        ReflectionTestUtils.setField(secondQuotation, "createdAt", createdAt.minusDays(1));
 
         when(userRepository.findByEmail("raj@maplepackaging.ca")).thenReturn(Optional.of(user));
         when(customerRepository.findByUser(user)).thenReturn(Optional.of(customer));
         when(quotationRepository.findByCustomerIdOrderByCreatedAtDesc(25L))
-                .thenReturn(List.of(quotation));
+                .thenReturn(List.of(firstQuotation, secondQuotation));
 
         List<QuotationResponseDto> quotations =
                 quotationService.getCurrentCustomerQuotations("raj@maplepackaging.ca");
 
-        assertEquals(1, quotations.size());
+        assertEquals(2, quotations.size());
+        assertTrue(quotations.stream()
+                .allMatch(quotation -> quotation.getCustomerId().equals(25L)));
 
         QuotationResponseDto response = quotations.get(0);
 
@@ -104,6 +120,7 @@ class QuotationServiceTest {
         assertEquals(createdAt, response.getCreatedAt());
 
         verify(quotationRepository).findByCustomerIdOrderByCreatedAtDesc(25L);
+        verify(quotationRepository, never()).findAll();
     }
 
     @Test

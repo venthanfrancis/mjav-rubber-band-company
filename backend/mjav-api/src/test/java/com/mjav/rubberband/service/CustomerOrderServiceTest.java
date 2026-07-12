@@ -27,7 +27,9 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -70,7 +72,7 @@ class CustomerOrderServiceTest {
                 "Maple Packaging Ltd",
                 "Wholesaler");
 
-        CustomerOrder order = new CustomerOrder(
+        CustomerOrder firstOrder = new CustomerOrder(
                 25L,
                 100L,
                 "ORD-2026-001",
@@ -80,22 +82,36 @@ class CustomerOrderServiceTest {
                 OrderStatus.CONFIRMED,
                 "Deliver to Toronto warehouse.");
 
+        CustomerOrder secondOrder = new CustomerOrder(
+                25L,
+                101L,
+                "ORD-2026-002",
+                "Red Rubber Band - 1 ton",
+                new BigDecimal("950.00"),
+                "CAD",
+                OrderStatus.PROCESSING,
+                "Second customer order.");
+
         LocalDateTime createdAt = LocalDateTime.of(2026, 7, 11, 12, 20);
 
         ReflectionTestUtils.setField(user, "id", 15L);
         ReflectionTestUtils.setField(customer, "id", 25L);
-        ReflectionTestUtils.setField(order, "id", 200L);
-        ReflectionTestUtils.setField(order, "createdAt", createdAt);
+        ReflectionTestUtils.setField(firstOrder, "id", 200L);
+        ReflectionTestUtils.setField(firstOrder, "createdAt", createdAt);
+        ReflectionTestUtils.setField(secondOrder, "id", 201L);
+        ReflectionTestUtils.setField(secondOrder, "createdAt", createdAt.minusDays(1));
 
         when(userRepository.findByEmail("raj@maplepackaging.ca")).thenReturn(Optional.of(user));
         when(customerRepository.findByUser(user)).thenReturn(Optional.of(customer));
         when(customerOrderRepository.findByCustomerIdOrderByCreatedAtDesc(25L))
-                .thenReturn(List.of(order));
+                .thenReturn(List.of(firstOrder, secondOrder));
 
         List<OrderResponseDto> orders =
                 customerOrderService.getCurrentCustomerOrders("raj@maplepackaging.ca");
 
-        assertEquals(1, orders.size());
+        assertEquals(2, orders.size());
+        assertTrue(orders.stream()
+                .allMatch(order -> order.getCustomerId().equals(25L)));
 
         OrderResponseDto response = orders.get(0);
 
@@ -111,6 +127,7 @@ class CustomerOrderServiceTest {
         assertEquals(createdAt, response.getCreatedAt());
 
         verify(customerOrderRepository).findByCustomerIdOrderByCreatedAtDesc(25L);
+        verify(customerOrderRepository, never()).findAll();
     }
 
     @Test

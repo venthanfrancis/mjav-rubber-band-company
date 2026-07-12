@@ -28,7 +28,9 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -75,7 +77,7 @@ class InvoiceServiceTest {
         LocalDate dueDate = LocalDate.of(2026, 8, 10);
         LocalDateTime createdAt = LocalDateTime.of(2026, 7, 11, 13, 45);
 
-        Invoice invoice = new Invoice(
+        Invoice firstInvoice = new Invoice(
                 25L,
                 200L,
                 "INV-2026-001",
@@ -86,20 +88,35 @@ class InvoiceServiceTest {
                 dueDate,
                 "Payment due in 30 days.");
 
+        Invoice secondInvoice = new Invoice(
+                25L,
+                201L,
+                "INV-2026-002",
+                new BigDecimal("950.00"),
+                "CAD",
+                InvoiceStatus.ISSUED,
+                invoiceDate.plusDays(1),
+                dueDate.plusDays(1),
+                "Second customer invoice.");
+
         ReflectionTestUtils.setField(user, "id", 15L);
         ReflectionTestUtils.setField(customer, "id", 25L);
-        ReflectionTestUtils.setField(invoice, "id", 300L);
-        ReflectionTestUtils.setField(invoice, "createdAt", createdAt);
+        ReflectionTestUtils.setField(firstInvoice, "id", 300L);
+        ReflectionTestUtils.setField(firstInvoice, "createdAt", createdAt);
+        ReflectionTestUtils.setField(secondInvoice, "id", 301L);
+        ReflectionTestUtils.setField(secondInvoice, "createdAt", createdAt.minusDays(1));
 
         when(userRepository.findByEmail("raj@maplepackaging.ca")).thenReturn(Optional.of(user));
         when(customerRepository.findByUser(user)).thenReturn(Optional.of(customer));
         when(invoiceRepository.findByCustomerIdOrderByCreatedAtDesc(25L))
-                .thenReturn(List.of(invoice));
+                .thenReturn(List.of(firstInvoice, secondInvoice));
 
         List<InvoiceResponseDto> invoices =
                 invoiceService.getCurrentCustomerInvoices("raj@maplepackaging.ca");
 
-        assertEquals(1, invoices.size());
+        assertEquals(2, invoices.size());
+        assertTrue(invoices.stream()
+                .allMatch(invoice -> invoice.getCustomerId().equals(25L)));
 
         InvoiceResponseDto response = invoices.get(0);
 
@@ -116,6 +133,7 @@ class InvoiceServiceTest {
         assertEquals(createdAt, response.getCreatedAt());
 
         verify(invoiceRepository).findByCustomerIdOrderByCreatedAtDesc(25L);
+        verify(invoiceRepository, never()).findAll();
     }
 
     @Test
