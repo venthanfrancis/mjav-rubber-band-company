@@ -42,6 +42,9 @@
                 <div>
                     <p class="label">Products Ordered</p>
                     <strong>{{ order.productsOrdered }}</strong>
+                    @if (hasLineItems(order)) {
+                    <span class="line-count">{{ order.lineItems.length }} line item(s)</span>
+                    }
                 </div>
 
                 <div>
@@ -54,6 +57,26 @@
                     <strong>{{ formatDate(order.createdAt) }}</strong>
                 </div>
             </div>
+
+            @if (hasLineItems(order)) {
+            <div class="order-line-items">
+                <div class="order-line-heading">
+                    <span>Product</span>
+                    <span>Quantity</span>
+                    <span>Unit Price</span>
+                    <span>Line Total</span>
+                </div>
+
+                @for (item of order.lineItems; track item.id) {
+                <div class="order-line-row">
+                    <strong>{{ item.productName }}</strong>
+                    <span>{{ item.quantity }}</span>
+                    <span>{{ formatAmount(item.unitPrice, order.currency) }}</span>
+                    <span>{{ formatAmount(item.lineTotal, order.currency) }}</span>
+                </div>
+                }
+            </div>
+            }
 
             <div class="delivery-notes">
                 <p class="label">Delivery Notes</p>

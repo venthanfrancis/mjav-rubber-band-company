@@ -73,11 +73,22 @@ export interface CustomerOrder {
   quotationId: number;
   orderNumber: string;
   productsOrdered: string;
+  lineItems: CustomerOrderLineItem[];
   totalAmount: number;
   currency: string;
   status: string;
   deliveryNotes: string;
   createdAt: string;
+}
+
+export interface CustomerOrderLineItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface CustomerInvoice {

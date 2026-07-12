@@ -154,6 +154,10 @@ export class OrderManagement implements OnInit {
     return status.replaceAll('_', ' ');
   }
 
+  hasLineItems(order: AdminOrder): boolean {
+    return order.lineItems?.length > 0;
+  }
+
   getStatusClass(status: string): string {
     if (status === 'CONFIRMED') {
       return 'status-confirmed';

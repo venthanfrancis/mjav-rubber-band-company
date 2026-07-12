@@ -55,11 +55,22 @@ export interface AdminOrder {
   quotationId: number;
   orderNumber: string;
   productsOrdered: string;
+  lineItems: AdminOrderLineItem[];
   totalAmount: number;
   currency: string;
   status: string;
   deliveryNotes: string;
   createdAt: string;
+}
+
+export interface AdminOrderLineItem {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface AdminInvoice {
@@ -165,10 +176,20 @@ export interface CreateAdminOrderRequest {
   quotationId: number;
   orderNumber: string;
   productsOrdered: string;
+  lineItems?: CreateAdminOrderLineItemRequest[];
   totalAmount: number;
   currency: string;
   status: string;
   deliveryNotes?: string;
+}
+
+export interface CreateAdminOrderLineItemRequest {
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface CreateAdminInvoiceRequest {

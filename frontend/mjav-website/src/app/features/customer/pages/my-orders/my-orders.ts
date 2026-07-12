@@ -43,6 +43,10 @@ export class MyOrders implements OnInit {
     });
   }
 
+  hasLineItems(order: CustomerOrder): boolean {
+    return order.lineItems?.length > 0;
+  }
+
   getStatusClass(status: string): string {
     const normalizedStatus = status.toLowerCase();
 

@@ -4,6 +4,7 @@ import com.mjav.rubberband.entity.OrderStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class OrderResponseDto {
 
@@ -16,6 +17,7 @@ public class OrderResponseDto {
     private String currency;
     private OrderStatus status;
     private String deliveryNotes;
+    private List<OrderLineItemResponseDto> lineItems;
     private LocalDateTime createdAt;
 
     public OrderResponseDto(
@@ -28,6 +30,7 @@ public class OrderResponseDto {
             String currency,
             OrderStatus status,
             String deliveryNotes,
+            List<OrderLineItemResponseDto> lineItems,
             LocalDateTime createdAt) {
         this.id = id;
         this.customerId = customerId;
@@ -38,6 +41,7 @@ public class OrderResponseDto {
         this.currency = currency;
         this.status = status;
         this.deliveryNotes = deliveryNotes;
+        this.lineItems = lineItems;
         this.createdAt = createdAt;
     }
 
@@ -75,6 +79,10 @@ public class OrderResponseDto {
 
     public String getDeliveryNotes() {
         return deliveryNotes;
+    }
+
+    public List<OrderLineItemResponseDto> getLineItems() {
+        return lineItems;
     }
 
     public LocalDateTime getCreatedAt() {
