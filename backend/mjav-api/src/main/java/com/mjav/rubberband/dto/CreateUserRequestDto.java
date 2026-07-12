@@ -9,14 +9,16 @@ import jakarta.validation.constraints.Size;
 public class CreateUserRequestDto {
 
     @NotBlank(message = "Full name is required")
+    @Size(max = 120, message = "Full name must be 120 characters or less")
     private String fullName;
 
     @Email(message = "Email must be valid")
     @NotBlank(message = "Email is required")
+    @Size(max = 160, message = "Email must be 160 characters or less")
     private String email;
 
-    @Size(min = 8, message = "Password must be at least 8 characters")
     @NotBlank(message = "Password is required")
+    @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
     private String password;
 
     @NotNull(message = "Role is required")

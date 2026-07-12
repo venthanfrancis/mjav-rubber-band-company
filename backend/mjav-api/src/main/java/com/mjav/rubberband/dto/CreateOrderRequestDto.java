@@ -4,6 +4,7 @@ import com.mjav.rubberband.entity.OrderStatus;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -11,9 +12,11 @@ import java.math.BigDecimal;
 public class CreateOrderRequestDto {
 
     @NotNull(message = "Customer id is required")
+    @Positive(message = "Customer id must be greater than 0")
     private Long customerId;
 
     @NotNull(message = "Quotation id is required")
+    @Positive(message = "Quotation id must be greater than 0")
     private Long quotationId;
 
     @NotBlank(message = "Order number is required")
