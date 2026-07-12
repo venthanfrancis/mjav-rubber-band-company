@@ -3,6 +3,9 @@ package com.mjav.rubberband.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(name = "enquiries")
@@ -34,6 +37,9 @@ public class Enquiry {
 
     @Column(length = 2000)
     private String message;
+
+    @OneToMany(mappedBy = "enquiry", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<EnquiryProductItem> productItems = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -100,6 +106,15 @@ public class Enquiry {
 
     public String getMessage() {
         return message;
+    }
+
+    public List<EnquiryProductItem> getProductItems() {
+        return Collections.unmodifiableList(productItems);
+    }
+
+    public void addProductItem(EnquiryProductItem productItem) {
+        productItem.setEnquiry(this);
+        productItems.add(productItem);
     }
 
     public EnquiryStatus getStatus() {

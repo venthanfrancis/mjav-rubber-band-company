@@ -85,8 +85,16 @@ export class Enquiry implements OnInit {
 
     const formValue = this.enquiryForm.value;
 
-    const productsRequired = (formValue.productItems ?? [])
-      .map((item: any) => `${item.productName} - ${item.color} - ${item.size} - ${item.quantity}`)
+    const productItems = (formValue.productItems ?? [])
+      .map((item: any) => ({
+        productName: item.productName ?? '',
+        color: item.color ?? '',
+        size: item.size ?? '',
+        quantity: item.quantity ?? ''
+      }));
+
+    const productsRequired = productItems
+      .map((item) => `${item.productName} - ${item.color} - ${item.size} - ${item.quantity}`)
       .join('; ');
 
     const request: CreateEnquiryRequest = {
@@ -96,6 +104,7 @@ export class Enquiry implements OnInit {
       phoneNumber: formValue.phone ?? '',
       companyType: formValue.companyType ?? '',
       productsRequired,
+      productItems,
       message: formValue.message ?? ''
     };
 

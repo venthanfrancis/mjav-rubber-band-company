@@ -81,6 +81,11 @@ class EnquiryServiceTest {
         assertEquals("Wholesaler", savedEnquiry.getCompanyType());
         assertEquals("Natural Rubber Band, Red Rubber Band - 3 tons", savedEnquiry.getProductsRequired());
         assertEquals("Need monthly wholesale supply.", savedEnquiry.getMessage());
+        assertEquals(1, savedEnquiry.getProductItems().size());
+        assertEquals("Natural Rubber Band", savedEnquiry.getProductItems().get(0).getProductName());
+        assertEquals("Natural", savedEnquiry.getProductItems().get(0).getColor());
+        assertEquals("Large", savedEnquiry.getProductItems().get(0).getSize());
+        assertEquals("3 tons", savedEnquiry.getProductItems().get(0).getQuantity());
         assertEquals(EnquiryStatus.NEW, savedEnquiry.getStatus());
 
         assertEquals("Raj Kumar", response.getFullName());
@@ -90,6 +95,8 @@ class EnquiryServiceTest {
         assertEquals("Wholesaler", response.getCompanyType());
         assertEquals("Natural Rubber Band, Red Rubber Band - 3 tons", response.getProductsRequired());
         assertEquals("Need monthly wholesale supply.", response.getMessage());
+        assertEquals(1, response.getProductItems().size());
+        assertEquals("Natural Rubber Band", response.getProductItems().get(0).getProductName());
         assertEquals(EnquiryStatus.NEW, response.getStatus());
     }
 
@@ -211,7 +218,23 @@ class EnquiryServiceTest {
                 "productsRequired",
                 "Natural Rubber Band, Red Rubber Band - 3 tons");
         ReflectionTestUtils.setField(requestDto, "message", "Need monthly wholesale supply.");
+        ReflectionTestUtils.setField(
+                requestDto,
+                "productItems",
+                java.util.List.of(createProductItemDto()));
 
         return requestDto;
+    }
+
+    private com.mjav.rubberband.dto.CreateEnquiryProductItemDto createProductItemDto() {
+        com.mjav.rubberband.dto.CreateEnquiryProductItemDto productItemDto =
+                new com.mjav.rubberband.dto.CreateEnquiryProductItemDto();
+
+        ReflectionTestUtils.setField(productItemDto, "productName", "Natural Rubber Band");
+        ReflectionTestUtils.setField(productItemDto, "color", "Natural");
+        ReflectionTestUtils.setField(productItemDto, "size", "Large");
+        ReflectionTestUtils.setField(productItemDto, "quantity", "3 tons");
+
+        return productItemDto;
     }
 }

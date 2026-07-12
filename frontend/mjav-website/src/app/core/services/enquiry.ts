@@ -9,7 +9,15 @@ export interface CreateEnquiryRequest {
   phoneNumber: string;
   companyType: string;
   productsRequired: string;
+  productItems: EnquiryProductItemRequest[];
   message: string;
+}
+
+export interface EnquiryProductItemRequest {
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
 }
 
 export type EnquiryStatus = 'NEW' | 'IN_REVIEW' | 'QUOTED' | 'CONVERTED_TO_ORDER' | 'CLOSED';
@@ -43,9 +51,18 @@ export interface EnquiryResponse {
   phoneNumber: string;
   companyType: string;
   productsRequired: string;
+  productItems: EnquiryProductItemResponse[];
   message: string;
   status: EnquiryStatus;
   createdAt: string;
+}
+
+export interface EnquiryProductItemResponse {
+  id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
 }
 
 @Injectable({

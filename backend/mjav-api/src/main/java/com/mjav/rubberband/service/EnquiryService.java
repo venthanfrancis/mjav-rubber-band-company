@@ -1,10 +1,13 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
+import com.mjav.rubberband.dto.CreateEnquiryProductItemDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
+import com.mjav.rubberband.dto.EnquiryProductItemResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Enquiry;
+import com.mjav.rubberband.entity.EnquiryProductItem;
 import com.mjav.rubberband.entity.EnquiryStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
@@ -50,6 +53,13 @@ public class EnquiryService {
                 requestDto.getCompanyType(),
                 requestDto.getProductsRequired(),
                 requestDto.getMessage());
+
+        if (requestDto.getProductItems() != null) {
+            requestDto.getProductItems()
+                    .stream()
+                    .map(this::mapToProductItem)
+                    .forEach(enquiry::addProductItem);
+        }
 
         Enquiry savedEnquiry = enquiryRepository.save(enquiry);
 
@@ -102,8 +112,29 @@ public class EnquiryService {
                 enquiry.getCompanyType(),
                 enquiry.getProductsRequired(),
                 enquiry.getMessage(),
+                enquiry.getProductItems()
+                        .stream()
+                        .map(this::mapToProductItemResponseDto)
+                        .toList(),
                 enquiry.getStatus(),
                 enquiry.getCreatedAt());
+    }
+
+    private EnquiryProductItem mapToProductItem(CreateEnquiryProductItemDto productItemDto) {
+        return new EnquiryProductItem(
+                productItemDto.getProductName(),
+                productItemDto.getColor(),
+                productItemDto.getSize(),
+                productItemDto.getQuantity());
+    }
+
+    private EnquiryProductItemResponseDto mapToProductItemResponseDto(EnquiryProductItem productItem) {
+        return new EnquiryProductItemResponseDto(
+                productItem.getId(),
+                productItem.getProductName(),
+                productItem.getColor(),
+                productItem.getSize(),
+                productItem.getQuantity());
     }
 
     public EnquiryResponseDto updateEnquiryStatus(Long id, EnquiryStatus status) {

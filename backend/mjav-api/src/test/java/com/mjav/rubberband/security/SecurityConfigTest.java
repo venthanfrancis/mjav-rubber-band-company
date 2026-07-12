@@ -245,6 +245,7 @@ class SecurityConfigTest {
                 "Wholesaler",
                 "Natural Rubber Band - 2 tons",
                 "Please send wholesale pricing.",
+                List.of(),
                 EnquiryStatus.NEW,
                 LocalDateTime.of(2026, 1, 15, 10, 30));
 
