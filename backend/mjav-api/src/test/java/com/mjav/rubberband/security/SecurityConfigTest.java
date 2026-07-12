@@ -1,9 +1,16 @@
 package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
+import com.mjav.rubberband.controller.CustomerController;
 import com.mjav.rubberband.dto.AdminCustomerResponseDto;
+import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.repository.UserRepository;
+import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.CustomerService;
+import com.mjav.rubberband.service.EnquiryService;
+import com.mjav.rubberband.service.InvoiceService;
+import com.mjav.rubberband.service.QuotationService;
+import com.mjav.rubberband.service.SupportMessageService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -20,7 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(AdminCustomerController.class)
+@WebMvcTest({AdminCustomerController.class, CustomerController.class})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class SecurityConfigTest {
 
@@ -29,6 +36,21 @@ class SecurityConfigTest {
 
     @MockitoBean
     private CustomerService customerService;
+
+    @MockitoBean
+    private EnquiryService enquiryService;
+
+    @MockitoBean
+    private QuotationService quotationService;
+
+    @MockitoBean
+    private CustomerOrderService customerOrderService;
+
+    @MockitoBean
+    private InvoiceService invoiceService;
+
+    @MockitoBean
+    private SupportMessageService supportMessageService;
 
     @MockitoBean
     private JwtService jwtService;
@@ -82,5 +104,54 @@ class SecurityConfigTest {
 
         mockMvc.perform(get("/api/admin/customers"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void unauthenticatedUserCannotAccessCustomerProfileEndpoint() throws Exception {
+        mockMvc.perform(get("/api/customers/me"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "customer@mjav.ca", roles = "CUSTOMER")
+    void customerUserCanAccessCustomerProfileEndpoint() throws Exception {
+        CustomerResponseDto customer = new CustomerResponseDto(
+                1L,
+                10L,
+                "Test Customer",
+                "customer@mjav.ca",
+                "MJAV Wholesale Buyer",
+                "Wholesaler",
+                "4165550101",
+                "100 Supply Road",
+                null,
+                "Toronto",
+                "ON",
+                "M1A 1A1",
+                "Canada",
+                true,
+                LocalDateTime.of(2026, 1, 15, 10, 30));
+
+        when(customerService.getCurrentCustomerProfile("customer@mjav.ca")).thenReturn(customer);
+
+        mockMvc.perform(get("/api/customers/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.companyName").value("MJAV Wholesale Buyer"))
+                .andExpect(jsonPath("$.email").value("customer@mjav.ca"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCannotAccessCustomerProfileEndpoint() throws Exception {
+        mockMvc.perform(get("/api/customers/me"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffUserCannotAccessCustomerProfileEndpoint() throws Exception {
+        mockMvc.perform(get("/api/customers/me"))
+                .andExpect(status().isForbidden());
     }
 }
