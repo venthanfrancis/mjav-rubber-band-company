@@ -1,6 +1,7 @@
 package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
+import com.mjav.rubberband.controller.AuthController;
 import com.mjav.rubberband.controller.CustomerController;
 import com.mjav.rubberband.controller.EnquiryController;
 import com.mjav.rubberband.controller.HealthController;
@@ -8,9 +9,12 @@ import com.mjav.rubberband.controller.ProductController;
 import com.mjav.rubberband.dto.AdminCustomerResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
+import com.mjav.rubberband.dto.LoginResponseDto;
 import com.mjav.rubberband.dto.ProductResponseDto;
 import com.mjav.rubberband.entity.EnquiryStatus;
+import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.repository.UserRepository;
+import com.mjav.rubberband.service.AuthService;
 import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.CustomerService;
 import com.mjav.rubberband.service.EnquiryService;
@@ -39,6 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest({
         AdminCustomerController.class,
+        AuthController.class,
         CustomerController.class,
         EnquiryController.class,
         HealthController.class,
@@ -49,6 +54,9 @@ class SecurityConfigTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private AuthService authService;
 
     @MockitoBean
     private CustomerService customerService;
@@ -286,5 +294,34 @@ class SecurityConfigTest {
 
         mockMvc.perform(get("/api/enquiries"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void publicUserCanLogin() throws Exception {
+        LoginResponseDto response = new LoginResponseDto(
+                10L,
+                "Admin User",
+                "admin@mjav.ca",
+                UserRole.ADMIN,
+                "Login successful",
+                "sample-jwt-token");
+
+        when(authService.login(org.mockito.ArgumentMatchers.any())).thenReturn(response);
+
+        String requestBody = """
+                {
+                  "email": "admin@mjav.ca",
+                  "password": "Admin@12345"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(10L))
+                .andExpect(jsonPath("$.email").value("admin@mjav.ca"))
+                .andExpect(jsonPath("$.role").value("ADMIN"))
+                .andExpect(jsonPath("$.token").value("sample-jwt-token"));
     }
 }
