@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CreateEnquiryRequest, EnquiryService } from '../../../../core/services/enquiry';
+import { ProductService } from '../../../../core/services/product';
 
 @Component({
   selector: 'app-enquiry',
@@ -8,13 +9,13 @@ import { CreateEnquiryRequest, EnquiryService } from '../../../../core/services/
   templateUrl: './enquiry.html',
   styleUrl: './enquiry.css',
 })
-export class Enquiry {
+export class Enquiry implements OnInit {
   enquiryForm;
   isSubmitting = false;
   successMessage = '';
   errorMessage = '';
 
-  products = [
+  products: string[] = [
     'DC Rubber Band',
     'Natural Rubber Band',
     'Center Line Rubber Band',
@@ -31,6 +32,7 @@ export class Enquiry {
   constructor(
     private formBuilder: FormBuilder,
     private enquiryService: EnquiryService,
+    private productService: ProductService,
     private changeDetectorRef: ChangeDetectorRef
   ) {
     this.enquiryForm = this.formBuilder.group({
@@ -41,6 +43,18 @@ export class Enquiry {
       companyType: ['Wholesaler', Validators.required],
       productItems: this.formBuilder.array([this.createProductItem()]),
       message: ['', Validators.required],
+    });
+  }
+
+  ngOnInit(): void {
+    this.productService.getProducts().subscribe({
+      next: (products) => {
+        this.products = products.map((product) => product.productName);
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.changeDetectorRef.detectChanges();
+      }
     });
   }
 
