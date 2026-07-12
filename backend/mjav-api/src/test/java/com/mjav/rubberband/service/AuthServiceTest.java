@@ -18,6 +18,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -86,6 +87,45 @@ class AuthServiceTest {
         assertEquals("Invalid email or password", exception.getMessage());
 
         verify(passwordEncoder).matches("wrong-password", "$2a$10$encodedPasswordValue");
+    }
+
+    @Test
+    void loginThrowsExceptionWhenEmailDoesNotExist() {
+        LoginRequestDto requestDto = createLoginRequest("missing@mjav.ca", "Admin@12345");
+
+        when(userRepository.findByEmail("missing@mjav.ca")).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> authService.login(requestDto));
+
+        assertEquals("Invalid email or password", exception.getMessage());
+
+        verify(passwordEncoder, never()).matches("Admin@12345", "$2a$10$encodedPasswordValue");
+    }
+
+    @Test
+    void loginThrowsExceptionWhenUserAccountIsInactive() {
+        LoginRequestDto requestDto = createLoginRequest("admin@mjav.ca", "Admin@12345");
+
+        User user = new User(
+                "Admin User",
+                "admin@mjav.ca",
+                "$2a$10$encodedPasswordValue",
+                UserRole.ADMIN);
+        user.setActive(false);
+
+        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Admin@12345", "$2a$10$encodedPasswordValue")).thenReturn(true);
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> authService.login(requestDto));
+
+        assertEquals("User account is inactive", exception.getMessage());
+
+        verify(passwordEncoder).matches("Admin@12345", "$2a$10$encodedPasswordValue");
+        verify(jwtService, never()).generateToken(user);
     }
 
     private LoginRequestDto createLoginRequest(String email, String password) {
