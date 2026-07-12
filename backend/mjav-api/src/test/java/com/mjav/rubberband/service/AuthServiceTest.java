@@ -4,6 +4,8 @@ import com.mjav.rubberband.dto.LoginRequestDto;
 import com.mjav.rubberband.dto.LoginResponseDto;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.exception.BadRequestException;
+import com.mjav.rubberband.exception.UnauthorizedException;
 import com.mjav.rubberband.repository.UserRepository;
 import com.mjav.rubberband.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
@@ -80,8 +82,8 @@ class AuthServiceTest {
         when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong-password", "$2a$10$encodedPasswordValue")).thenReturn(false);
 
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
                 () -> authService.login(requestDto));
 
         assertEquals("Invalid email or password", exception.getMessage());
@@ -95,8 +97,8 @@ class AuthServiceTest {
 
         when(userRepository.findByEmail("missing@mjav.ca")).thenReturn(Optional.empty());
 
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
                 () -> authService.login(requestDto));
 
         assertEquals("Invalid email or password", exception.getMessage());
@@ -118,8 +120,8 @@ class AuthServiceTest {
         when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("Admin@12345", "$2a$10$encodedPasswordValue")).thenReturn(true);
 
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
                 () -> authService.login(requestDto));
 
         assertEquals("User account is inactive", exception.getMessage());

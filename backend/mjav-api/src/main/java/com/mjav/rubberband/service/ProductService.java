@@ -2,6 +2,7 @@ package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.ProductResponseDto;
 import com.mjav.rubberband.entity.Product;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
@@ -32,14 +33,14 @@ public class ProductService {
 
     public ProductResponseDto getProductByIdForAdmin(Long productId) {
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new NotFoundException("Product not found"));
 
         return mapToResponseDto(product);
     }
 
     public ProductResponseDto getProductBySlug(String slug) {
         Product product = productRepository.findBySlug(slug)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new NotFoundException("Product not found"));
 
         return mapToResponseDto(product);
     }

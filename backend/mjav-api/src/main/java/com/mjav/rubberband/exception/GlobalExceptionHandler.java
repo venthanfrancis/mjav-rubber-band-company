@@ -35,10 +35,31 @@ public class GlobalExceptionHandler {
                         Map.of("request", "Request body is missing or contains invalid values")));
     }
 
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleBadRequestException(BadRequestException exception) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception);
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleNotFoundException(NotFoundException exception) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, exception);
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleUnauthorizedException(UnauthorizedException exception) {
+        return buildErrorResponse(HttpStatus.UNAUTHORIZED, exception);
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiErrorResponseDto> handleRuntimeException(RuntimeException exception) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception);
+    }
+
+    private ResponseEntity<ApiErrorResponseDto> buildErrorResponse(
+            HttpStatus status,
+            RuntimeException exception) {
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(status)
                 .body(new ApiErrorResponseDto(
                         exception.getMessage(),
                         Map.of("request", exception.getMessage())));

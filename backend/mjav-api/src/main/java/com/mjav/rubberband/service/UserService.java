@@ -3,6 +3,7 @@ package com.mjav.rubberband.service;
 import com.mjav.rubberband.dto.AdminUserResponseDto;
 import com.mjav.rubberband.dto.UserResponseDto;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +27,7 @@ public class UserService {
 
     public AdminUserResponseDto getUserByIdForAdmin(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         return mapToAdminUserResponseDto(user);
     }

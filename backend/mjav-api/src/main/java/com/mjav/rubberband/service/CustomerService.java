@@ -4,6 +4,7 @@ import com.mjav.rubberband.dto.AdminCustomerResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -25,10 +26,10 @@ public class CustomerService {
 
     public CustomerResponseDto getCurrentCustomerProfile(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         Customer customer = customerRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
 
         return convertToResponseDto(customer);
     }
@@ -42,7 +43,7 @@ public class CustomerService {
 
     public AdminCustomerResponseDto getCustomerByIdForAdmin(Long customerId) {
         Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
 
         return mapToAdminCustomerResponseDto(customer);
     }

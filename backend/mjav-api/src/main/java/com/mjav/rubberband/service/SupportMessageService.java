@@ -5,6 +5,7 @@ import com.mjav.rubberband.dto.SupportMessageResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.SupportMessage;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.SupportMessageRepository;
 import com.mjav.rubberband.repository.UserRepository;
@@ -54,10 +55,10 @@ public class SupportMessageService {
 
     private Customer getCustomerByEmail(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         return customerRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
     }
 
     private SupportMessageResponseDto mapToResponseDto(SupportMessage supportMessage) {

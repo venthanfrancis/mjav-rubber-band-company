@@ -7,13 +7,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.mjav.rubberband.dto.ApiErrorResponseDto;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -67,7 +72,7 @@ class GlobalExceptionHandlerTest {
     @Test
     void createEnquiryReturnsErrorWhenServiceThrowsRuntimeException() throws Exception {
         when(enquiryService.createEnquiry(any()))
-                .thenThrow(new RuntimeException("A user already exists with this email address"));
+                .thenThrow(new BadRequestException("A user already exists with this email address"));
 
         String requestBody = """
                 {
@@ -89,5 +94,29 @@ class GlobalExceptionHandlerTest {
                         .value("A user already exists with this email address"))
                 .andExpect(jsonPath("$.errors.request")
                         .value("A user already exists with this email address"));
+    }
+
+    @Test
+    void handleNotFoundExceptionReturnsNotFoundStatus() {
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+        ResponseEntity<ApiErrorResponseDto> response =
+                handler.handleNotFoundException(new NotFoundException("Product not found"));
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("Product not found", response.getBody().getMessage());
+        assertEquals("Product not found", response.getBody().getErrors().get("request"));
+    }
+
+    @Test
+    void handleUnauthorizedExceptionReturnsUnauthorizedStatus() {
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+        ResponseEntity<ApiErrorResponseDto> response =
+                handler.handleUnauthorizedException(new UnauthorizedException("Invalid email or password"));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Invalid email or password", response.getBody().getMessage());
+        assertEquals("Invalid email or password", response.getBody().getErrors().get("request"));
     }
 }

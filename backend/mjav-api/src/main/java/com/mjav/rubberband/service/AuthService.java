@@ -3,6 +3,8 @@ package com.mjav.rubberband.service;
 import com.mjav.rubberband.dto.LoginRequestDto;
 import com.mjav.rubberband.dto.LoginResponseDto;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.exception.BadRequestException;
+import com.mjav.rubberband.exception.UnauthorizedException;
 import com.mjav.rubberband.repository.UserRepository;
 import com.mjav.rubberband.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,18 +28,18 @@ public class AuthService {
 
     public LoginResponseDto login(LoginRequestDto requestDto) {
         User user = userRepository.findByEmail(requestDto.getEmail())
-                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 
         boolean passwordMatches = passwordEncoder.matches(
                 requestDto.getPassword(),
                 user.getPassword());
 
         if (!passwordMatches) {
-            throw new RuntimeException("Invalid email or password");
+            throw new UnauthorizedException("Invalid email or password");
         }
 
         if (!user.isActive()) {
-            throw new RuntimeException("User account is inactive");
+            throw new BadRequestException("User account is inactive");
         }
 
         String token = jwtService.generateToken(user);

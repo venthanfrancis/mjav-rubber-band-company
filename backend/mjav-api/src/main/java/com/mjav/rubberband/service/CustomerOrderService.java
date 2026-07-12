@@ -7,6 +7,8 @@ import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.OrderStatus;
 import com.mjav.rubberband.entity.Quotation;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.exception.BadRequestException;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.QuotationRepository;
@@ -36,10 +38,10 @@ public class CustomerOrderService {
 
     public List<OrderResponseDto> getCurrentCustomerOrders(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         Customer customer = customerRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
 
         return customerOrderRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId())
                 .stream()
@@ -56,13 +58,13 @@ public class CustomerOrderService {
 
     public OrderResponseDto createOrderForAdmin(CreateOrderRequestDto requestDto) {
         customerRepository.findById(requestDto.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
 
         Quotation quotation = quotationRepository.findById(requestDto.getQuotationId())
-                .orElseThrow(() -> new RuntimeException("Quotation not found"));
+                .orElseThrow(() -> new NotFoundException("Quotation not found"));
 
         if (!quotation.getCustomerId().equals(requestDto.getCustomerId())) {
-            throw new RuntimeException("Quotation does not belong to customer");
+            throw new BadRequestException("Quotation does not belong to customer");
         }
 
         CustomerOrder order = new CustomerOrder(
@@ -82,14 +84,14 @@ public class CustomerOrderService {
 
     public OrderResponseDto getOrderByIdForAdmin(Long orderId) {
         CustomerOrder order = customerOrderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new NotFoundException("Order not found"));
 
         return mapToResponseDto(order);
     }
 
     public OrderResponseDto updateOrderStatusForAdmin(Long orderId, OrderStatus status) {
         CustomerOrder order = customerOrderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new NotFoundException("Order not found"));
 
         order.setStatus(status);
 

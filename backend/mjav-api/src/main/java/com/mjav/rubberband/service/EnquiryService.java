@@ -8,6 +8,8 @@ import com.mjav.rubberband.entity.Enquiry;
 import com.mjav.rubberband.entity.EnquiryStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.exception.BadRequestException;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.EnquiryRepository;
 import com.mjav.rubberband.repository.UserRepository;
@@ -67,10 +69,10 @@ public class EnquiryService {
 
     public List<EnquiryResponseDto> getCurrentCustomerEnquiries(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         Customer customer = customerRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
 
         return enquiryRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId())
                 .stream()
@@ -80,7 +82,7 @@ public class EnquiryService {
 
     public EnquiryResponseDto getEnquiryById(Long id) {
         Enquiry enquiry = enquiryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Enquiry not found"));
+                .orElseThrow(() -> new NotFoundException("Enquiry not found"));
 
         return mapToResponseDto(enquiry);
     }
@@ -106,7 +108,7 @@ public class EnquiryService {
 
     public EnquiryResponseDto updateEnquiryStatus(Long id, EnquiryStatus status) {
         Enquiry enquiry = enquiryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Enquiry not found"));
+                .orElseThrow(() -> new NotFoundException("Enquiry not found"));
 
         enquiry.setStatus(status);
 
@@ -121,14 +123,14 @@ public class EnquiryService {
 
     public CustomerResponseDto convertEnquiryToCustomer(Long enquiryId) {
         Enquiry enquiry = enquiryRepository.findById(enquiryId)
-                .orElseThrow(() -> new RuntimeException("Enquiry not found"));
+                .orElseThrow(() -> new NotFoundException("Enquiry not found"));
 
         if (enquiry.getCustomerId() != null) {
-            throw new RuntimeException("Enquiry is already linked to a customer");
+            throw new BadRequestException("Enquiry is already linked to a customer");
         }
 
         if (userRepository.existsByEmail(enquiry.getEmailAddress())) {
-            throw new RuntimeException("A user already exists with this email address");
+            throw new BadRequestException("A user already exists with this email address");
         }
 
         String temporaryPassword = UUID.randomUUID().toString();

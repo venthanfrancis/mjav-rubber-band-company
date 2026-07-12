@@ -6,6 +6,7 @@ import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Quotation;
 import com.mjav.rubberband.entity.QuotationStatus;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.QuotationRepository;
 import com.mjav.rubberband.repository.UserRepository;
@@ -31,10 +32,10 @@ public class QuotationService {
 
     public List<QuotationResponseDto> getCurrentCustomerQuotations(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         Customer customer = customerRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
 
         return quotationRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId())
                 .stream()
@@ -51,7 +52,7 @@ public class QuotationService {
 
     public QuotationResponseDto createQuotationForAdmin(CreateQuotationRequestDto requestDto) {
         customerRepository.findById(requestDto.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
 
         Quotation quotation = new Quotation(
                 requestDto.getCustomerId(),
@@ -70,7 +71,7 @@ public class QuotationService {
 
     public QuotationResponseDto getQuotationByIdForAdmin(Long quotationId) {
         Quotation quotation = quotationRepository.findById(quotationId)
-                .orElseThrow(() -> new RuntimeException("Quotation not found"));
+                .orElseThrow(() -> new NotFoundException("Quotation not found"));
 
         return mapToResponseDto(quotation);
     }
@@ -79,7 +80,7 @@ public class QuotationService {
             Long quotationId,
             QuotationStatus status) {
         Quotation quotation = quotationRepository.findById(quotationId)
-                .orElseThrow(() -> new RuntimeException("Quotation not found"));
+                .orElseThrow(() -> new NotFoundException("Quotation not found"));
 
         quotation.setStatus(status);
 

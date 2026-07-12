@@ -7,6 +7,8 @@ import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.Invoice;
 import com.mjav.rubberband.entity.InvoiceStatus;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.exception.BadRequestException;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.InvoiceRepository;
@@ -36,10 +38,10 @@ public class InvoiceService {
 
     public List<InvoiceResponseDto> getCurrentCustomerInvoices(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         Customer customer = customerRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Customer profile not found"));
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
 
         return invoiceRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId())
                 .stream()
@@ -56,13 +58,13 @@ public class InvoiceService {
 
     public InvoiceResponseDto createInvoiceForAdmin(CreateInvoiceRequestDto requestDto) {
         customerRepository.findById(requestDto.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
 
         CustomerOrder order = customerOrderRepository.findById(requestDto.getOrderId())
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new NotFoundException("Order not found"));
 
         if (!order.getCustomerId().equals(requestDto.getCustomerId())) {
-            throw new RuntimeException("Order does not belong to customer");
+            throw new BadRequestException("Order does not belong to customer");
         }
 
         Invoice invoice = new Invoice(
@@ -83,14 +85,14 @@ public class InvoiceService {
 
     public InvoiceResponseDto getInvoiceByIdForAdmin(Long invoiceId) {
         Invoice invoice = invoiceRepository.findById(invoiceId)
-                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+                .orElseThrow(() -> new NotFoundException("Invoice not found"));
 
         return mapToResponseDto(invoice);
     }
 
     public InvoiceResponseDto updateInvoiceStatusForAdmin(Long invoiceId, InvoiceStatus status) {
         Invoice invoice = invoiceRepository.findById(invoiceId)
-                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+                .orElseThrow(() -> new NotFoundException("Invoice not found"));
 
         invoice.setStatus(status);
 
