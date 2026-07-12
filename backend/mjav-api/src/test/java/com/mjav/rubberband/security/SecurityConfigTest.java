@@ -74,4 +74,13 @@ class SecurityConfigTest {
                 .andExpect(jsonPath("$[0].companyName").value("MJAV Wholesale Buyer"))
                 .andExpect(jsonPath("$[0].email").value("customer@mjav.ca"));
     }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffUserCanAccessAdminCustomerEndpoint() throws Exception {
+        when(customerService.getAllCustomersForAdmin()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/admin/customers"))
+                .andExpect(status().isOk());
+    }
 }
