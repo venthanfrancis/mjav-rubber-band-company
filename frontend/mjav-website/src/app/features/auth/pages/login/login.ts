@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, UserRole } from '../../../../core/services/auth';
 
 @Component({
@@ -11,6 +11,7 @@ import { AuthService, UserRole } from '../../../../core/services/auth';
 })
 export class Login {
   loginError = '';
+  loginMessage = '';
   isSubmitting = false;
 
   loginForm;
@@ -18,12 +19,17 @@ export class Login {
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.loginForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
     });
+
+    if (this.route.snapshot.queryParamMap.get('sessionExpired') === 'true') {
+      this.loginMessage = 'Your session expired. Please sign in again to continue.';
+    }
   }
 
   onSubmit(): void {
@@ -36,6 +42,7 @@ export class Login {
     const password = this.loginForm.value.password ?? '';
 
     this.loginError = '';
+    this.loginMessage = '';
     this.isSubmitting = true;
 
     this.authService.login({ email, password }).subscribe({

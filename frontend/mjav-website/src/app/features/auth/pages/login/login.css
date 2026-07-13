@@ -231,3 +231,12 @@
     color: #d71920;
     font-weight: 800;
 }
+
+.login-message {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 4px;
+    background: #e7f4ee;
+    color: #176b4d;
+    font-weight: 800;
+}

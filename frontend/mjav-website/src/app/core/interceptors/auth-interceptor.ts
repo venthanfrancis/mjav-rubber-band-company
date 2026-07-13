@@ -34,7 +34,7 @@ function handleUnauthorizedError(
 ) {
     if (error instanceof HttpErrorResponse && error.status === 401 && !requestUrl.includes('/api/auth/login')) {
         authService.logout();
-        router.navigateByUrl('/login');
+        router.navigateByUrl('/login?sessionExpired=true');
     }
 
     return throwError(() => error);

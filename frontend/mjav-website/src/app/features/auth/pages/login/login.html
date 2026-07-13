@@ -35,6 +35,10 @@
                 Use the email and password provided by MJAV.
             </p>
 
+            @if (loginMessage) {
+            <p class="login-message">{{ loginMessage }}</p>
+            }
+
             <div class="form-row">
                 <label>Email Address</label>
                 <input type="email" formControlName="email" placeholder="Enter your email address" />
