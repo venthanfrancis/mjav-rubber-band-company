@@ -65,7 +65,7 @@
 
             <div class="card-actions">
                 <button type="button" class="secondary-button" (click)="viewCustomer(customer)">View</button>
-                <button type="button" class="secondary-button">History</button>
+                <button type="button" class="secondary-button" (click)="viewCustomer(customer)">History</button>
                 <button type="button" class="primary-button">Manage Account</button>
             </div>
         </article>
@@ -115,6 +115,115 @@
                     <strong>{{ getStatusLabel(selectedCustomer.active) }}</strong>
                 </div>
             </div>
+
+            @if (isHistoryLoading) {
+            <p class="state-message">Loading customer history...</p>
+            }
+
+            @if (historyErrorMessage) {
+            <p class="state-message error">{{ historyErrorMessage }}</p>
+            }
+
+            @if (selectedCustomerHistory) {
+            <section class="history-summary">
+                <div>
+                    <strong>{{ selectedCustomerHistory.enquiries.length }}</strong>
+                    <span>Enquiries</span>
+                </div>
+
+                <div>
+                    <strong>{{ selectedCustomerHistory.quotations.length }}</strong>
+                    <span>Quotations</span>
+                </div>
+
+                <div>
+                    <strong>{{ selectedCustomerHistory.orders.length }}</strong>
+                    <span>Orders</span>
+                </div>
+
+                <div>
+                    <strong>{{ selectedCustomerHistory.invoices.length }}</strong>
+                    <span>Invoices</span>
+                </div>
+
+                <div>
+                    <strong>{{ selectedCustomerHistory.supportMessages.length }}</strong>
+                    <span>Messages</span>
+                </div>
+            </section>
+
+            <section class="history-sections">
+                <article class="history-section">
+                    <h4>Recent Enquiries</h4>
+                    @if (selectedCustomerHistory.enquiries.length === 0) {
+                    <p>No enquiries linked to this customer.</p>
+                    } @else {
+                    @for (enquiry of selectedCustomerHistory.enquiries; track enquiry.id) {
+                    <div class="history-row">
+                        <strong>{{ enquiry.productsRequired }}</strong>
+                        <span>{{ formatStatus(enquiry.status) }} - {{ formatDate(enquiry.createdAt) }}</span>
+                    </div>
+                    }
+                    }
+                </article>
+
+                <article class="history-section">
+                    <h4>Recent Quotations</h4>
+                    @if (selectedCustomerHistory.quotations.length === 0) {
+                    <p>No quotations created yet.</p>
+                    } @else {
+                    @for (quote of selectedCustomerHistory.quotations; track quote.id) {
+                    <div class="history-row">
+                        <strong>{{ quote.quotationNumber }}</strong>
+                        <span>{{ formatAmount(quote.totalAmount, quote.currency) }} - {{ formatStatus(quote.status) }}</span>
+                    </div>
+                    }
+                    }
+                </article>
+
+                <article class="history-section">
+                    <h4>Recent Orders</h4>
+                    @if (selectedCustomerHistory.orders.length === 0) {
+                    <p>No confirmed orders yet.</p>
+                    } @else {
+                    @for (order of selectedCustomerHistory.orders; track order.id) {
+                    <div class="history-row">
+                        <strong>{{ order.orderNumber }}</strong>
+                        <span>{{ formatAmount(order.totalAmount, order.currency) }} - {{ formatStatus(order.status) }}</span>
+                    </div>
+                    }
+                    }
+                </article>
+
+                <article class="history-section">
+                    <h4>Recent Invoices</h4>
+                    @if (selectedCustomerHistory.invoices.length === 0) {
+                    <p>No invoices issued yet.</p>
+                    } @else {
+                    @for (invoice of selectedCustomerHistory.invoices; track invoice.id) {
+                    <div class="history-row">
+                        <strong>{{ invoice.invoiceNumber }}</strong>
+                        <span>{{ formatAmount(invoice.totalAmount, invoice.currency) }} - {{ formatStatus(invoice.status) }}</span>
+                    </div>
+                    }
+                    }
+                </article>
+
+                <article class="history-section">
+                    <h4>Support Messages</h4>
+                    @if (selectedCustomerHistory.supportMessages.length === 0) {
+                    <p>No support messages yet.</p>
+                    } @else {
+                    @for (message of selectedCustomerHistory.supportMessages; track message.id) {
+                    <div class="history-row">
+                        <strong>{{ message.subject }}</strong>
+                        <span>{{ formatStatus(message.status) }} - {{ formatDate(message.createdAt) }}</span>
+                    </div>
+                    }
+                    }
+                </article>
+            </section>
+            }
         </div>
     </section>
     }

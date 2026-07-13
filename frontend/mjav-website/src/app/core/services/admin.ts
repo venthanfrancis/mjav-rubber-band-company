@@ -145,6 +145,15 @@ export interface AdminCustomer {
   createdAt: string;
 }
 
+export interface AdminCustomerHistory {
+  customer: AdminCustomer;
+  enquiries: AdminEnquiry[];
+  quotations: AdminQuotation[];
+  orders: AdminOrder[];
+  invoices: AdminInvoice[];
+  supportMessages: AdminSupportMessage[];
+}
+
 export interface AdminProduct {
   id: number;
   productName: string;
@@ -268,6 +277,10 @@ export class AdminService {
 
   getCustomerById(customerId: number): Observable<AdminCustomer> {
     return this.http.get<AdminCustomer>(`${this.apiUrl}/customers/${customerId}`);
+  }
+
+  getCustomerHistory(customerId: number): Observable<AdminCustomerHistory> {
+    return this.http.get<AdminCustomerHistory>(`${this.apiUrl}/customers/${customerId}/history`);
   }
 
   getAllProducts(): Observable<AdminProduct[]> {

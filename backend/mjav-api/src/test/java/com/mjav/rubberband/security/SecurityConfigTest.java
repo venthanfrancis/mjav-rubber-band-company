@@ -17,6 +17,7 @@ import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.repository.UserRepository;
 import com.mjav.rubberband.service.AuthService;
 import com.mjav.rubberband.service.CustomerOrderService;
+import com.mjav.rubberband.service.CustomerHistoryService;
 import com.mjav.rubberband.service.CustomerService;
 import com.mjav.rubberband.service.EnquiryService;
 import com.mjav.rubberband.service.InvoicePdfService;
@@ -63,6 +64,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private CustomerService customerService;
+
+    @MockitoBean
+    private CustomerHistoryService customerHistoryService;
 
     @MockitoBean
     private EnquiryService enquiryService;

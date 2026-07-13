@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { AdminCustomer, AdminService } from '../../../../core/services/admin';
+import { AdminCustomer, AdminCustomerHistory, AdminService } from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-customer-management',
@@ -10,8 +10,11 @@ import { AdminCustomer, AdminService } from '../../../../core/services/admin';
 export class CustomerManagement implements OnInit {
   customers: AdminCustomer[] = [];
   selectedCustomer: AdminCustomer | null = null;
+  selectedCustomerHistory: AdminCustomerHistory | null = null;
   isLoading = true;
+  isHistoryLoading = false;
   errorMessage = '';
+  historyErrorMessage = '';
 
   constructor(
     private adminService: AdminService,
@@ -35,10 +38,29 @@ export class CustomerManagement implements OnInit {
 
   viewCustomer(customer: AdminCustomer): void {
     this.selectedCustomer = customer;
+    this.selectedCustomerHistory = null;
+    this.historyErrorMessage = '';
+    this.isHistoryLoading = true;
+
+    this.adminService.getCustomerHistory(customer.customerId).subscribe({
+      next: (history) => {
+        this.selectedCustomerHistory = history;
+        this.isHistoryLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.historyErrorMessage = 'Unable to load customer history.';
+        this.isHistoryLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
   }
 
   closeCustomerDetails(): void {
     this.selectedCustomer = null;
+    this.selectedCustomerHistory = null;
+    this.historyErrorMessage = '';
+    this.isHistoryLoading = false;
   }
 
   formatDate(value: string): string {
@@ -55,5 +77,13 @@ export class CustomerManagement implements OnInit {
 
   getStatusClass(active: boolean): string {
     return active ? 'status-active' : 'status-inactive';
+  }
+
+  formatStatus(status: string): string {
+    return status.replaceAll('_', ' ');
+  }
+
+  formatAmount(amount: number, currency: string): string {
+    return `${currency} ${amount.toLocaleString('en-CA')}`;
   }
 }
