@@ -5,6 +5,10 @@
         <span>View pricing, quantity details, quotation status, and next steps from MJAV.</span>
     </div>
 
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
     <section class="quote-list">
         @if (isLoading) {
         <article class="quote-card state-card">
@@ -85,7 +89,20 @@
 
             <div class="quote-actions">
                 <button type="button" class="secondary-button">View Quote</button>
-                <button type="button" class="primary-button">Confirm Order</button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="!canConfirmQuotation(quote) || isConfirmingQuotation(quote)"
+                    (click)="confirmQuotation(quote)"
+                >
+                    @if (isConfirmingQuotation(quote)) {
+                    Confirming...
+                    } @else if (canConfirmQuotation(quote)) {
+                    Confirm Order
+                    } @else {
+                    Order Confirmed
+                    }
+                </button>
             </div>
         </article>
         }

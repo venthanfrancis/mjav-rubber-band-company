@@ -7,6 +7,7 @@ import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.OrderStatus;
 import com.mjav.rubberband.entity.Quotation;
+import com.mjav.rubberband.entity.QuotationLineItem;
 import com.mjav.rubberband.entity.QuotationStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
@@ -195,6 +196,74 @@ class CustomerOrderServiceTest {
         assertEquals("ORD-2026-002", response.getOrderNumber());
         assertEquals(1, response.getLineItems().size());
         assertEquals("Natural Rubber Band", response.getLineItems().get(0).getProductName());
+    }
+
+    @Test
+    void confirmQuotationForCurrentCustomerCreatesOrderFromQuotation() {
+        User user = new User(
+                "Raj Kumar",
+                "raj@maplepackaging.ca",
+                "encoded-password",
+                UserRole.CUSTOMER);
+
+        Customer customer = new Customer(
+                user,
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        Quotation quotation = new Quotation(
+                25L,
+                10L,
+                "QT-2026-005",
+                "Natural Rubber Band - 5 tons",
+                new BigDecimal("2100.00"),
+                "CAD",
+                QuotationStatus.SENT,
+                "Valid for 15 days.");
+
+        quotation.addLineItem(new QuotationLineItem(
+                "Natural Rubber Band",
+                "Natural",
+                "Large",
+                "5 tons",
+                new BigDecimal("350.00"),
+                new BigDecimal("2100.00")));
+
+        ReflectionTestUtils.setField(customer, "id", 25L);
+        ReflectionTestUtils.setField(quotation, "id", 105L);
+
+        when(userRepository.findByEmail("raj@maplepackaging.ca")).thenReturn(Optional.of(user));
+        when(customerRepository.findByUser(user)).thenReturn(Optional.of(customer));
+        when(quotationRepository.findById(105L)).thenReturn(Optional.of(quotation));
+        when(customerOrderRepository.findByQuotationId(105L)).thenReturn(Optional.empty());
+        when(customerOrderRepository.save(any(CustomerOrder.class)))
+                .thenAnswer(invocation -> {
+                    CustomerOrder savedOrder = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedOrder, "id", 205L);
+                    return savedOrder;
+                });
+
+        OrderResponseDto response = customerOrderService.confirmQuotationForCurrentCustomer(
+                105L,
+                "raj@maplepackaging.ca");
+
+        ArgumentCaptor<CustomerOrder> orderCaptor = ArgumentCaptor.forClass(CustomerOrder.class);
+        verify(customerOrderRepository).save(orderCaptor.capture());
+        verify(quotationRepository).save(quotation);
+
+        CustomerOrder savedOrder = orderCaptor.getValue();
+
+        assertEquals(QuotationStatus.ACCEPTED, quotation.getStatus());
+        assertEquals(25L, savedOrder.getCustomerId());
+        assertEquals(105L, savedOrder.getQuotationId());
+        assertEquals("ORD-2026-005", savedOrder.getOrderNumber());
+        assertEquals(OrderStatus.CONFIRMED, savedOrder.getStatus());
+        assertEquals(1, savedOrder.getLineItems().size());
+        assertEquals("Natural Rubber Band", savedOrder.getLineItems().get(0).getProductName());
+
+        assertEquals(205L, response.getId());
+        assertEquals("ORD-2026-005", response.getOrderNumber());
+        assertEquals(1, response.getLineItems().size());
     }
 
     private CreateOrderLineItemDto createLineItemDto() {

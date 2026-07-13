@@ -9,6 +9,8 @@ import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.OrderLineItem;
 import com.mjav.rubberband.entity.OrderStatus;
 import com.mjav.rubberband.entity.Quotation;
+import com.mjav.rubberband.entity.QuotationLineItem;
+import com.mjav.rubberband.entity.QuotationStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.exception.BadRequestException;
 import com.mjav.rubberband.exception.NotFoundException;
@@ -92,6 +94,21 @@ public class CustomerOrderService {
         return mapToResponseDto(savedOrder);
     }
 
+    public OrderResponseDto confirmQuotationForCurrentCustomer(Long quotationId, String email) {
+        Customer customer = getCustomerByEmail(email);
+
+        Quotation quotation = quotationRepository.findById(quotationId)
+                .orElseThrow(() -> new NotFoundException("Quotation not found"));
+
+        if (!quotation.getCustomerId().equals(customer.getId())) {
+            throw new NotFoundException("Quotation not found");
+        }
+
+        return customerOrderRepository.findByQuotationId(quotationId)
+                .map(this::mapToResponseDto)
+                .orElseGet(() -> createOrderFromQuotation(quotation));
+    }
+
     public OrderResponseDto getOrderByIdForAdmin(Long orderId) {
         CustomerOrder order = customerOrderRepository.findById(orderId)
                 .orElseThrow(() -> new NotFoundException("Order not found"));
@@ -136,6 +153,62 @@ public class CustomerOrderService {
                 lineItemDto.getQuantity(),
                 lineItemDto.getUnitPrice(),
                 lineItemDto.getLineTotal());
+    }
+
+    private Customer getCustomerByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        return customerRepository.findByUser(user)
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
+    }
+
+    private OrderResponseDto createOrderFromQuotation(Quotation quotation) {
+        if (quotation.getStatus() != QuotationStatus.SENT) {
+            throw new BadRequestException("Only sent quotations can be confirmed");
+        }
+
+        quotation.setStatus(QuotationStatus.ACCEPTED);
+        quotationRepository.save(quotation);
+
+        CustomerOrder order = new CustomerOrder(
+                quotation.getCustomerId(),
+                quotation.getId(),
+                buildOrderNumber(quotation),
+                quotation.getProductsQuoted(),
+                quotation.getTotalAmount(),
+                quotation.getCurrency(),
+                OrderStatus.CONFIRMED,
+                "Customer confirmed quotation " + quotation.getQuotationNumber() + ".");
+
+        quotation.getLineItems()
+                .stream()
+                .map(this::mapQuotationLineItemToOrderLineItem)
+                .forEach(order::addLineItem);
+
+        CustomerOrder savedOrder = customerOrderRepository.save(order);
+
+        return mapToResponseDto(savedOrder);
+    }
+
+    private OrderLineItem mapQuotationLineItemToOrderLineItem(QuotationLineItem lineItem) {
+        return new OrderLineItem(
+                lineItem.getProductName(),
+                lineItem.getColor(),
+                lineItem.getSize(),
+                lineItem.getQuantity(),
+                lineItem.getUnitPrice(),
+                lineItem.getLineTotal());
+    }
+
+    private String buildOrderNumber(Quotation quotation) {
+        String quotationNumber = quotation.getQuotationNumber();
+
+        if (quotationNumber != null && quotationNumber.startsWith("QT-")) {
+            return quotationNumber.replaceFirst("QT-", "ORD-");
+        }
+
+        return "ORD-Q-" + quotation.getId();
     }
 
     private OrderLineItemResponseDto mapToLineItemResponseDto(OrderLineItem lineItem) {

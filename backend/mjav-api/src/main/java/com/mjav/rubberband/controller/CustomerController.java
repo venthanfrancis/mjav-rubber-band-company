@@ -94,6 +94,15 @@ public class CustomerController {
         return customerOrderService.getCurrentCustomerOrders(authentication.getName());
     }
 
+    @PostMapping("/api/customers/me/quotations/{quotationId}/confirm")
+    public OrderResponseDto confirmCurrentCustomerQuotation(
+            Authentication authentication,
+            @PathVariable Long quotationId) {
+        return customerOrderService.confirmQuotationForCurrentCustomer(
+                quotationId,
+                authentication.getName());
+    }
+
     @GetMapping("/api/customers/me/invoices")
     public List<InvoiceResponseDto> getCurrentCustomerInvoices(Authentication authentication) {
         return invoiceService.getCurrentCustomerInvoices(authentication.getName());

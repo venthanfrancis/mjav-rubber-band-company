@@ -150,6 +150,13 @@ export class CustomerService {
     return this.http.get<CustomerQuotation[]>(`${this.apiUrl}/me/quotations`);
   }
 
+  confirmQuotation(quotationId: number): Observable<CustomerOrder> {
+    return this.http.post<CustomerOrder>(
+      `${this.apiUrl}/me/quotations/${quotationId}/confirm`,
+      {}
+    );
+  }
+
   getMyOrders(): Observable<CustomerOrder[]> {
     return this.http.get<CustomerOrder[]>(`${this.apiUrl}/me/orders`);
   }

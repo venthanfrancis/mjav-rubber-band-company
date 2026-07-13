@@ -11,6 +11,8 @@ export class MyQuotations implements OnInit {
   quotations: CustomerQuotation[] = [];
   isLoading = true;
   errorMessage = '';
+  successMessage = '';
+  confirmingQuotationId: number | null = null;
 
   constructor(private customerService: CustomerService) {}
 
@@ -45,6 +47,32 @@ export class MyQuotations implements OnInit {
 
   hasLineItems(quotation: CustomerQuotation): boolean {
     return quotation.lineItems?.length > 0;
+  }
+
+  confirmQuotation(quotation: CustomerQuotation): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.confirmingQuotationId = quotation.id;
+
+    this.customerService.confirmQuotation(quotation.id).subscribe({
+      next: (order) => {
+        quotation.status = 'ACCEPTED';
+        this.successMessage = `Quotation confirmed. Order ${order.orderNumber} has been created.`;
+        this.confirmingQuotationId = null;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to confirm quotation right now.';
+        this.confirmingQuotationId = null;
+      },
+    });
+  }
+
+  canConfirmQuotation(quotation: CustomerQuotation): boolean {
+    return quotation.status === 'SENT';
+  }
+
+  isConfirmingQuotation(quotation: CustomerQuotation): boolean {
+    return this.confirmingQuotationId === quotation.id;
   }
 
   getStatusClass(status: string): string {
