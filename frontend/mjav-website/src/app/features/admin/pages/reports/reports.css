@@ -120,6 +120,13 @@
     background: #c91522;
 }
 
+.panel-heading button:disabled {
+    border-color: #dbe5e1;
+    background: #edf2f0;
+    color: #8a98a8;
+    cursor: not-allowed;
+}
+
 .product-report-list,
 .invoice-report-list {
     display: grid;

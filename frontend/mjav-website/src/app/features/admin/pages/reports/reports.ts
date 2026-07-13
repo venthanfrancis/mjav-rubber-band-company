@@ -59,6 +59,45 @@ export class Reports implements OnInit {
     return status.toLowerCase().replace('_', ' ');
   }
 
+  exportCsv(): void {
+    if (!this.details) {
+      return;
+    }
+
+    const rows = [
+      ['MJAV Admin Reports'],
+      [],
+      ['Product Demand'],
+      ['Product Name', 'Request Count', 'Percentage'],
+      ...this.details.productDemand.map((product) => [
+        product.productName,
+        product.requestCount,
+        `${product.percentage}%`,
+      ]),
+      [],
+      ['Outstanding Invoices'],
+      ['Invoice Number', 'Customer ID', 'Amount', 'Currency', 'Status', 'Due Date'],
+      ...this.details.outstandingInvoices.map((invoice) => [
+        invoice.invoiceNumber,
+        invoice.customerId,
+        invoice.totalAmount,
+        invoice.currency,
+        this.formatStatus(invoice.status),
+        invoice.dueDate,
+      ]),
+    ];
+
+    const csvContent = rows.map((row) => row.map((value) => this.escapeCsvValue(value)).join(',')).join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = downloadUrl;
+    link.download = `mjav-admin-reports-${this.getTodayFilePart()}.csv`;
+    link.click();
+    URL.revokeObjectURL(downloadUrl);
+  }
+
   private buildReportCards(summary: AdminReportSummary): { label: string; value: string; note: string }[] {
     return [
       {
@@ -82,5 +121,19 @@ export class Reports implements OnInit {
         note: `${summary.outstandingInvoices} issued invoices awaiting payment`,
       },
     ];
+  }
+
+  private escapeCsvValue(value: string | number): string {
+    const text = String(value);
+
+    if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    return text;
+  }
+
+  private getTodayFilePart(): string {
+    return new Date().toISOString().slice(0, 10);
   }
 }

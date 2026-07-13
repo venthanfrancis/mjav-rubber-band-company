@@ -31,7 +31,7 @@
                     <h3>Most requested products</h3>
                 </div>
 
-                <button type="button">Export CSV</button>
+                <button type="button" [disabled]="!details" (click)="exportCsv()">Export CSV</button>
             </div>
 
             <div class="product-report-list">
