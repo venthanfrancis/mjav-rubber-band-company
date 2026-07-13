@@ -5,11 +5,17 @@
       <span class="brand-name">MJAV</span>
     </a>
 
-    <button class="menu-button" type="button" (click)="toggleMenu()">
+    <button
+      class="menu-button"
+      type="button"
+      aria-controls="primary-navigation"
+      [attr.aria-expanded]="isMenuOpen"
+      (click)="toggleMenu()"
+    >
       Menu
     </button>
 
-    <nav class="header-menu" [class.is-open]="isMenuOpen">
+    <nav id="primary-navigation" class="header-menu" aria-label="Primary navigation" [class.is-open]="isMenuOpen">
       <a routerLink="/home" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="closeMenu()">Home</a>
       <a routerLink="/about-us" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="closeMenu()">About Us</a>
       <a routerLink="/products" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="closeMenu()">Products</a>
