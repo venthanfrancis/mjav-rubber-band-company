@@ -1,6 +1,7 @@
 package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
+import com.mjav.rubberband.controller.AdminSupportMessageController;
 import com.mjav.rubberband.controller.AuthController;
 import com.mjav.rubberband.controller.CustomerController;
 import com.mjav.rubberband.controller.EnquiryController;
@@ -44,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest({
         AdminCustomerController.class,
+        AdminSupportMessageController.class,
         AuthController.class,
         CustomerController.class,
         EnquiryController.class,

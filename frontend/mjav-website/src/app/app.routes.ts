@@ -25,6 +25,7 @@ import { QuotationManagement } from './features/admin/pages/quotation-management
 import { OrderManagement } from './features/admin/pages/order-management/order-management';
 import { ProductManagement } from './features/admin/pages/product-management/product-management';
 import { InvoiceManagement } from './features/admin/pages/invoice-management/invoice-management';
+import { SupportManagement } from './features/admin/pages/support-management/support-management';
 import { Reports } from './features/admin/pages/reports/reports';
 import { UserManagement } from './features/admin/pages/user-management/user-management';
 
@@ -90,6 +91,7 @@ export const routes: Routes = [
             { path: 'orders', component: OrderManagement },
             { path: 'products', component: ProductManagement },
             { path: 'invoices', component: InvoiceManagement },
+            { path: 'support', component: SupportManagement },
             { path: 'reports', component: Reports },
             { path: 'users', component: UserManagement },
         ],

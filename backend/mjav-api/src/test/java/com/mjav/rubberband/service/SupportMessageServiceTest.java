@@ -135,4 +135,50 @@ class SupportMessageServiceTest {
                         && message.getMessage().contains("CAD 2100.00")
                         && message.getMessage().contains("2026-08-10")));
     }
+
+    @Test
+    void getAllMessagesForAdminReturnsAllMessagesNewestFirst() {
+        SupportMessage supportMessage = new SupportMessage(
+                25L,
+                "Invoice question",
+                "Can you confirm payment status?");
+
+        LocalDateTime createdAt = LocalDateTime.of(2026, 7, 12, 10, 30);
+
+        ReflectionTestUtils.setField(supportMessage, "id", 402L);
+        ReflectionTestUtils.setField(supportMessage, "createdAt", createdAt);
+
+        when(supportMessageRepository.findAllByOrderByCreatedAtDesc())
+                .thenReturn(List.of(supportMessage));
+
+        List<SupportMessageResponseDto> messages = supportMessageService.getAllMessagesForAdmin();
+
+        assertEquals(1, messages.size());
+        assertEquals(402L, messages.get(0).getId());
+        assertEquals("Invoice question", messages.get(0).getSubject());
+
+        verify(supportMessageRepository).findAllByOrderByCreatedAtDesc();
+    }
+
+    @Test
+    void updateMessageStatusForAdminSavesNewStatus() {
+        SupportMessage supportMessage = new SupportMessage(
+                25L,
+                "Delivery question",
+                "Can you confirm the delivery schedule?");
+
+        ReflectionTestUtils.setField(supportMessage, "id", 403L);
+
+        when(supportMessageRepository.findById(403L)).thenReturn(Optional.of(supportMessage));
+        when(supportMessageRepository.save(supportMessage)).thenReturn(supportMessage);
+
+        SupportMessageResponseDto response = supportMessageService.updateMessageStatusForAdmin(
+                403L,
+                SupportMessageStatus.RESOLVED);
+
+        assertEquals(403L, response.getId());
+        assertEquals(SupportMessageStatus.RESOLVED, response.getStatus());
+
+        verify(supportMessageRepository).save(supportMessage);
+    }
 }

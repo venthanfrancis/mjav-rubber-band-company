@@ -1,0 +1,66 @@
+<section class="support-management-page">
+    <div class="page-heading">
+        <p>Support Management</p>
+        <h2>Manage customer messages and invoice reminders</h2>
+        <span>Review customer questions, payment reminders, and support requests from one admin view.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ messages.length }}</strong>
+            <span>Total messages</span>
+        </div>
+    </div>
+
+    @if (isLoading) {
+    <p class="state-message">Loading support messages...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (!isLoading && messages.length === 0) {
+    <article class="message-card state-card">
+        <h3>No support messages yet</h3>
+        <p>Customer support requests and invoice reminders will appear here.</p>
+    </article>
+    }
+
+    <section class="message-list">
+        @for (message of messages; track message.id) {
+        <article class="message-card">
+            <div class="message-header">
+                <div>
+                    <p class="label">Customer ID: {{ message.customerId }}</p>
+                    <h3>{{ message.subject }}</h3>
+                </div>
+
+                <span [class]="getStatusClass(message.status)">
+                    {{ formatStatus(message.status) }}
+                </span>
+            </div>
+
+            <div class="message-meta">
+                <strong>Created</strong>
+                <span>{{ formatDate(message.createdAt) }}</span>
+            </div>
+
+            <p class="message-text">{{ message.message }}</p>
+
+            <label class="status-control">
+                <span>Status</span>
+                <select [value]="message.status" (change)="updateStatus(message, $any($event.target).value)">
+                    @for (status of statusOptions; track status) {
+                    <option [value]="status">{{ formatStatus(status) }}</option>
+                    }
+                </select>
+            </label>
+        </article>
+        }
+    </section>
+</section>

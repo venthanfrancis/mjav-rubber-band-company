@@ -1,0 +1,198 @@
+.support-management-page {
+    display: grid;
+    gap: 28px;
+}
+
+.page-heading {
+    max-width: 940px;
+}
+
+.page-heading p,
+.label {
+    margin: 0 0 8px;
+    color: #e51b2a;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.page-heading h2 {
+    margin: 0 0 10px;
+    color: #08213f;
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 900;
+}
+
+.page-heading span {
+    color: #516177;
+    font-size: 1.08rem;
+    line-height: 1.7;
+}
+
+.toolbar,
+.message-card {
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 35px rgba(8, 33, 63, 0.06);
+}
+
+.toolbar {
+    padding: 22px 24px;
+}
+
+.toolbar strong {
+    margin-right: 8px;
+    color: #08213f;
+    font-size: 1.8rem;
+    font-weight: 900;
+}
+
+.toolbar span {
+    color: #516177;
+}
+
+.message-list {
+    display: grid;
+    gap: 18px;
+}
+
+.message-card {
+    display: grid;
+    gap: 18px;
+    padding: 26px;
+}
+
+.message-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.message-header h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.message-header span {
+    min-width: 120px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.message-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: #516177;
+}
+
+.message-meta strong {
+    color: #08213f;
+}
+
+.message-text {
+    margin: 0;
+    color: #516177;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.status-control {
+    display: grid;
+    gap: 8px;
+    max-width: 260px;
+}
+
+.status-control span {
+    margin: 0 0 8px;
+    color: #e51b2a;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.status-control select {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #dbe5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #08213f;
+    font-weight: 800;
+}
+
+.state-card {
+    gap: 10px;
+}
+
+.state-card h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.state-card p {
+    margin: 0;
+    color: #516177;
+}
+
+.state-message {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #516177;
+    font-weight: 800;
+}
+
+.state-message.error {
+    border-color: #ffd1d5;
+    background: #fff4f5;
+    color: #e51b2a;
+}
+
+.state-message.success {
+    border-color: #cfe9df;
+    background: #f0fbf6;
+    color: #176b4d;
+}
+
+.status-open {
+    background: #fff4d8;
+    color: #8a5a00;
+}
+
+.status-progress {
+    background: #e8f1ff;
+    color: #1d4f91;
+}
+
+.status-resolved {
+    background: #e7f4ee;
+    color: #176b4d;
+}
+
+.status-closed {
+    background: #eef2f6;
+    color: #516177;
+}
+
+@media (max-width: 700px) {
+    .message-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .status-control {
+        max-width: none;
+    }
+}

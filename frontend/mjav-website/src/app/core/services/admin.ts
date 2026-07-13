@@ -362,4 +362,18 @@ export class AdminService {
       {}
     );
   }
+
+  getAllSupportMessages(): Observable<AdminSupportMessage[]> {
+    return this.http.get<AdminSupportMessage[]>(`${this.apiUrl}/support-messages`);
+  }
+
+  updateSupportMessageStatus(
+    messageId: number,
+    status: string
+  ): Observable<AdminSupportMessage> {
+    return this.http.patch<AdminSupportMessage>(
+      `${this.apiUrl}/support-messages/${messageId}/status?status=${status}`,
+      {}
+    );
+  }
 }

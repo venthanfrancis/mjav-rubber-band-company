@@ -56,6 +56,10 @@ public class SupportMessage {
         return status;
     }
 
+    public void setStatus(SupportMessageStatus status) {
+        this.status = status;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

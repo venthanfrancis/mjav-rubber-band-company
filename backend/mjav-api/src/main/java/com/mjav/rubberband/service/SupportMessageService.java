@@ -5,6 +5,7 @@ import com.mjav.rubberband.dto.SupportMessageResponseDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.SupportMessage;
+import com.mjav.rubberband.entity.SupportMessageStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
@@ -39,6 +40,13 @@ public class SupportMessageService {
                 .toList();
     }
 
+    public List<SupportMessageResponseDto> getAllMessagesForAdmin() {
+        return supportMessageRepository.findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
+    }
+
     public SupportMessageResponseDto createCurrentCustomerMessage(
             String email,
             SupportMessageRequestDto requestDto) {
@@ -66,6 +74,19 @@ public class SupportMessageService {
                 invoice.getCustomerId(),
                 subject,
                 message);
+
+        SupportMessage savedMessage = supportMessageRepository.save(supportMessage);
+
+        return mapToResponseDto(savedMessage);
+    }
+
+    public SupportMessageResponseDto updateMessageStatusForAdmin(
+            Long messageId,
+            SupportMessageStatus status) {
+        SupportMessage supportMessage = supportMessageRepository.findById(messageId)
+                .orElseThrow(() -> new NotFoundException("Support message not found"));
+
+        supportMessage.setStatus(status);
 
         SupportMessage savedMessage = supportMessageRepository.save(supportMessage);
 
