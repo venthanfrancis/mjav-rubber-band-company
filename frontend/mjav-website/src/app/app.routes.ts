@@ -33,6 +33,7 @@ import { Reports } from './features/admin/pages/reports/reports';
 import { UserManagement } from './features/admin/pages/user-management/user-management';
 
 import { authGuard } from './core/guards/auth-guard';
+import { guestGuard } from './core/guards/guest-guard';
 import { roleGuard } from './core/guards/role-guard';
 
 import { PublicLayout } from './layouts/public-layout/public-layout';
@@ -59,6 +60,7 @@ export const routes: Routes = [
     {
         path: 'login',
         component: Login,
+        canActivate: [guestGuard],
     },
     {
         path: 'unauthorized',
