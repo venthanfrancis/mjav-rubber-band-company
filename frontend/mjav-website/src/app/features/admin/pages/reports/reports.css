@@ -121,7 +121,7 @@
 }
 
 .product-report-list,
-.activity-list {
+.invoice-report-list {
     display: grid;
     gap: 14px;
 }
@@ -149,7 +149,8 @@
 
 .product-report-row span,
 .activity-item p,
-.activity-item span {
+.activity-item span,
+.activity-item small {
     color: #516177;
     line-height: 1.6;
 }
@@ -172,6 +173,23 @@
 .activity-item span {
     font-size: 0.9rem;
     font-weight: 700;
+}
+
+.activity-item small {
+    display: block;
+    margin-top: 4px;
+    color: #6b7b8f;
+    font-size: 0.86rem;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.empty-report-state {
+    margin: 0;
+    padding: 18px 0;
+    border-top: 1px solid #e8eeee;
+    color: #516177;
+    font-weight: 800;
 }
 
 @media (max-width: 1200px) {

@@ -35,15 +35,19 @@
             </div>
 
             <div class="product-report-list">
-                @for (product of topProducts; track product.name) {
+                @if (!details || details.productDemand.length === 0) {
+                <p class="empty-report-state">No product demand data available yet.</p>
+                } @else {
+                @for (product of details.productDemand; track product.productName) {
                 <div class="product-report-row">
                     <div>
-                        <h4>{{ product.name }}</h4>
-                        <span>{{ product.requests }} enquiries</span>
+                        <h4>{{ product.productName }}</h4>
+                        <span>{{ product.requestCount }} requests</span>
                     </div>
 
-                    <strong>{{ product.percentage }}</strong>
+                    <strong>{{ product.percentage }}%</strong>
                 </div>
+                }
                 }
             </div>
         </section>
@@ -51,18 +55,23 @@
         <aside class="report-panel">
             <div class="panel-heading">
                 <div>
-                    <p>Recent Reports</p>
-                    <h3>Activity log</h3>
+                    <p>Outstanding Invoices</p>
+                    <h3>Issued and overdue invoices</h3>
                 </div>
             </div>
 
-            <div class="activity-list">
-                @for (report of recentReports; track report.title) {
+            <div class="invoice-report-list">
+                @if (!details || details.outstandingInvoices.length === 0) {
+                <p class="empty-report-state">No outstanding invoices right now.</p>
+                } @else {
+                @for (invoice of details.outstandingInvoices; track invoice.invoiceId) {
                 <article class="activity-item">
-                    <h4>{{ report.title }}</h4>
-                    <p>{{ report.details }}</p>
-                    <span>{{ report.date }}</span>
+                    <h4>{{ invoice.invoiceNumber }}</h4>
+                    <p>Customer ID: {{ invoice.customerId }}</p>
+                    <span>{{ formatAmount(invoice.totalAmount, invoice.currency) }}</span>
+                    <small>{{ formatStatus(invoice.status) }} - Due {{ formatDate(invoice.dueDate) }}</small>
                 </article>
+                }
                 }
             </div>
         </aside>

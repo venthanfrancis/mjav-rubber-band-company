@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { AdminReportSummary, AdminService } from '../../../../core/services/admin';
+import { forkJoin } from 'rxjs';
+import { AdminReportDetails, AdminReportSummary, AdminService } from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-reports',
@@ -9,34 +10,10 @@ import { AdminReportSummary, AdminService } from '../../../../core/services/admi
 })
 export class Reports implements OnInit {
   summary: AdminReportSummary | null = null;
+  details: AdminReportDetails | null = null;
   isLoading = true;
   errorMessage = '';
   reportCards: { label: string; value: string; note: string }[] = [];
-
-  topProducts = [
-    { name: 'Natural Rubber Bands', requests: 18, percentage: '42%' },
-    { name: 'Color Rubber Bands', requests: 11, percentage: '26%' },
-    { name: 'Heavy Duty Rubber Bands', requests: 8, percentage: '19%' },
-    { name: 'Silky Rubber Bands', requests: 5, percentage: '13%' },
-  ];
-
-  recentReports = [
-    {
-      title: 'Monthly enquiry summary generated',
-      details: 'Admin reviewed public and customer enquiry volume.',
-      date: 'July 02, 2026'
-    },
-    {
-      title: 'Invoice report exported',
-      details: 'Payment status report prepared for accounting review.',
-      date: 'July 01, 2026'
-    },
-    {
-      title: 'Product demand report updated',
-      details: 'Natural rubber bands remain the highest requested product.',
-      date: 'June 30, 2026'
-    }
-  ];
 
   constructor(
     private adminService: AdminService,
@@ -44,19 +21,42 @@ export class Reports implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.adminService.getReportSummary().subscribe({
-      next: (summary) => {
+    forkJoin({
+      summary: this.adminService.getReportSummary(),
+      details: this.adminService.getReportDetails(),
+    }).subscribe({
+      next: ({ summary, details }) => {
         this.summary = summary;
+        this.details = details;
         this.reportCards = this.buildReportCards(summary);
         this.isLoading = false;
         this.changeDetectorRef.detectChanges();
       },
       error: () => {
-        this.errorMessage = 'Unable to load report summary.';
+        this.errorMessage = 'Unable to load report details.';
         this.isLoading = false;
         this.changeDetectorRef.detectChanges();
       },
     });
+  }
+
+  formatAmount(amount: number, currency: string): string {
+    return new Intl.NumberFormat('en-CA', {
+      style: 'currency',
+      currency,
+    }).format(amount);
+  }
+
+  formatDate(value: string): string {
+    return new Intl.DateTimeFormat('en-CA', {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+    }).format(new Date(value));
+  }
+
+  formatStatus(status: string): string {
+    return status.toLowerCase().replace('_', ' ');
   }
 
   private buildReportCards(summary: AdminReportSummary): { label: string; value: string; note: string }[] {

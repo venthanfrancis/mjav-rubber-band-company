@@ -1,5 +1,6 @@
 package com.mjav.rubberband.controller;
 
+import com.mjav.rubberband.dto.AdminReportDetailsDto;
 import com.mjav.rubberband.dto.AdminReportSummaryDto;
 import com.mjav.rubberband.service.AdminReportService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,5 +20,10 @@ public class AdminReportController {
     @GetMapping("/summary")
     public AdminReportSummaryDto getSummary() {
         return adminReportService.getSummary();
+    }
+
+    @GetMapping("/details")
+    public AdminReportDetailsDto getDetails() {
+        return adminReportService.getDetails();
     }
 }

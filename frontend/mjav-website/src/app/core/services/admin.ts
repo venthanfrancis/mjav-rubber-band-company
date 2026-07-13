@@ -187,6 +187,27 @@ export interface AdminReportSummary {
   outstandingInvoices: number;
 }
 
+export interface AdminReportDetails {
+  productDemand: AdminProductDemandReport[];
+  outstandingInvoices: AdminOutstandingInvoiceReport[];
+}
+
+export interface AdminProductDemandReport {
+  productName: string;
+  requestCount: number;
+  percentage: number;
+}
+
+export interface AdminOutstandingInvoiceReport {
+  invoiceId: number;
+  customerId: number;
+  invoiceNumber: string;
+  totalAmount: number;
+  currency: string;
+  status: string;
+  dueDate: string;
+}
+
 export interface CreateAdminQuotationRequest {
   customerId: number;
   enquiryId?: number;
@@ -316,6 +337,10 @@ export class AdminService {
 
   getReportSummary(): Observable<AdminReportSummary> {
     return this.http.get<AdminReportSummary>(`${this.apiUrl}/reports/summary`);
+  }
+
+  getReportDetails(): Observable<AdminReportDetails> {
+    return this.http.get<AdminReportDetails>(`${this.apiUrl}/reports/details`);
   }
 
   getAllEnquiries(): Observable<AdminEnquiry[]> {
