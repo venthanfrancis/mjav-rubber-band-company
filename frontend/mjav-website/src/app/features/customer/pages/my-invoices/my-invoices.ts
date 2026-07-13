@@ -11,6 +11,7 @@ export class MyInvoices implements OnInit {
   invoices: CustomerInvoice[] = [];
   isLoading = true;
   errorMessage = '';
+  downloadErrorMessage = '';
 
   constructor(private customerService: CustomerService) {}
 
@@ -47,6 +48,19 @@ export class MyInvoices implements OnInit {
     return invoice.lineItems?.length > 0;
   }
 
+  downloadInvoicePdf(invoice: CustomerInvoice): void {
+    this.downloadErrorMessage = '';
+
+    this.customerService.downloadMyInvoicePdf(invoice.id).subscribe({
+      next: (pdf) => {
+        this.savePdf(pdf, `${invoice.invoiceNumber}.pdf`);
+      },
+      error: () => {
+        this.downloadErrorMessage = 'Unable to download invoice PDF right now.';
+      },
+    });
+  }
+
   getStatusClass(status: string): string {
     const normalizedStatus = status.toLowerCase();
 
@@ -59,5 +73,15 @@ export class MyInvoices implements OnInit {
     }
 
     return 'status-pending';
+  }
+
+  private savePdf(pdf: Blob, fileName: string): void {
+    const objectUrl = URL.createObjectURL(pdf);
+    const link = document.createElement('a');
+
+    link.href = objectUrl;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(objectUrl);
   }
 }

@@ -22,6 +22,10 @@
     <p class="state-message error">{{ errorMessage }}</p>
     }
 
+    @if (downloadErrorMessage) {
+    <p class="state-message error">{{ downloadErrorMessage }}</p>
+    }
+
     <section class="invoice-list">
         @for (invoice of invoices; track invoice.id) {
         <article class="invoice-card">
@@ -96,7 +100,7 @@
             }
 
             <div class="card-actions">
-                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button" (click)="downloadInvoicePdf(invoice)">Download PDF</button>
                 <button type="button" class="primary-button">Send Reminder</button>
             </div>
         </article>

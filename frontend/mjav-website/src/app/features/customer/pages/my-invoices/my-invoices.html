@@ -6,6 +6,13 @@
     </div>
 
     <section class="invoice-list">
+        @if (downloadErrorMessage) {
+        <article class="invoice-card state-card">
+            <h3>Unable to download invoice</h3>
+            <p>{{ downloadErrorMessage }}</p>
+        </article>
+        }
+
         @if (isLoading) {
         <article class="invoice-card state-card">
             <h3>Loading invoices...</h3>
@@ -85,7 +92,7 @@
 
             <div class="invoice-actions">
                 <button type="button" class="secondary-button">View Invoice</button>
-                <button type="button" class="primary-button">Download PDF</button>
+                <button type="button" class="primary-button" (click)="downloadInvoicePdf(invoice)">Download PDF</button>
             </div>
         </article>
         }

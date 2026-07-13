@@ -40,11 +40,7 @@ public class InvoiceService {
     }
 
     public List<InvoiceResponseDto> getCurrentCustomerInvoices(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found"));
-
-        Customer customer = customerRepository.findByUser(user)
-                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
+        Customer customer = getCustomerByEmail(email);
 
         return invoiceRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId())
                 .stream()
@@ -100,6 +96,19 @@ public class InvoiceService {
         return mapToResponseDto(invoice);
     }
 
+    public InvoiceResponseDto getInvoiceByIdForCurrentCustomer(Long invoiceId, String email) {
+        Customer customer = getCustomerByEmail(email);
+
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new NotFoundException("Invoice not found"));
+
+        if (!invoice.getCustomerId().equals(customer.getId())) {
+            throw new NotFoundException("Invoice not found");
+        }
+
+        return mapToResponseDto(invoice);
+    }
+
     public InvoiceResponseDto updateInvoiceStatusForAdmin(Long invoiceId, InvoiceStatus status) {
         Invoice invoice = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new NotFoundException("Invoice not found"));
@@ -149,5 +158,13 @@ public class InvoiceService {
                 lineItem.getQuantity(),
                 lineItem.getUnitPrice(),
                 lineItem.getLineTotal());
+    }
+
+    private Customer getCustomerByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        return customerRepository.findByUser(user)
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
     }
 }

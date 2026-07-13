@@ -18,6 +18,7 @@ import com.mjav.rubberband.service.AuthService;
 import com.mjav.rubberband.service.CustomerOrderService;
 import com.mjav.rubberband.service.CustomerService;
 import com.mjav.rubberband.service.EnquiryService;
+import com.mjav.rubberband.service.InvoicePdfService;
 import com.mjav.rubberband.service.InvoiceService;
 import com.mjav.rubberband.service.ProductService;
 import com.mjav.rubberband.service.QuotationService;
@@ -72,6 +73,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private InvoiceService invoiceService;
+
+    @MockitoBean
+    private InvoicePdfService invoicePdfService;
 
     @MockitoBean
     private SupportMessageService supportMessageService;

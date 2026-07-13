@@ -340,4 +340,10 @@ export class AdminService {
       {}
     );
   }
+
+  downloadInvoicePdf(invoiceId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/invoices/${invoiceId}/pdf`, {
+      responseType: 'blob',
+    });
+  }
 }

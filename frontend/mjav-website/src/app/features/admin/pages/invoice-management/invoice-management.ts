@@ -11,6 +11,7 @@ export class InvoiceManagement implements OnInit {
   invoices: AdminInvoice[] = [];
   isLoading = true;
   errorMessage = '';
+  downloadErrorMessage = '';
   statusOptions = ['DRAFT', 'ISSUED', 'PAID', 'OVERDUE', 'CANCELLED'];
 
   constructor(
@@ -70,6 +71,20 @@ export class InvoiceManagement implements OnInit {
     return invoice.lineItems?.length > 0;
   }
 
+  downloadInvoicePdf(invoice: AdminInvoice): void {
+    this.downloadErrorMessage = '';
+
+    this.adminService.downloadInvoicePdf(invoice.id).subscribe({
+      next: (pdf) => {
+        this.savePdf(pdf, `${invoice.invoiceNumber}.pdf`);
+      },
+      error: () => {
+        this.downloadErrorMessage = 'Unable to download invoice PDF.';
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
   getStatusClass(status: string): string {
     if (status === 'DRAFT' || status === 'ISSUED') {
       return 'status-issued';
@@ -84,5 +99,15 @@ export class InvoiceManagement implements OnInit {
     }
 
     return 'status-cancelled';
+  }
+
+  private savePdf(pdf: Blob, fileName: string): void {
+    const objectUrl = URL.createObjectURL(pdf);
+    const link = document.createElement('a');
+
+    link.href = objectUrl;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(objectUrl);
   }
 }

@@ -10,6 +10,7 @@ import com.mjav.rubberband.entity.InvoiceStatus;
 import com.mjav.rubberband.entity.OrderStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.InvoiceRepository;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -206,6 +208,41 @@ class InvoiceServiceTest {
         assertEquals("INV-2026-002", response.getInvoiceNumber());
         assertEquals(1, response.getLineItems().size());
         assertEquals("Natural Rubber Band", response.getLineItems().get(0).getProductName());
+    }
+
+    @Test
+    void getInvoiceByIdForCurrentCustomerRejectsOtherCustomerInvoice() {
+        User user = new User(
+                "Raj Kumar",
+                "raj@maplepackaging.ca",
+                "encoded-password",
+                UserRole.CUSTOMER);
+
+        Customer customer = new Customer(
+                user,
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        Invoice invoice = new Invoice(
+                99L,
+                201L,
+                "INV-2026-009",
+                new BigDecimal("2100.00"),
+                "CAD",
+                InvoiceStatus.ISSUED,
+                LocalDate.of(2026, 7, 11),
+                LocalDate.of(2026, 8, 10),
+                "Different customer invoice.");
+
+        ReflectionTestUtils.setField(customer, "id", 25L);
+
+        when(userRepository.findByEmail("raj@maplepackaging.ca")).thenReturn(Optional.of(user));
+        when(customerRepository.findByUser(user)).thenReturn(Optional.of(customer));
+        when(invoiceRepository.findById(300L)).thenReturn(Optional.of(invoice));
+
+        assertThrows(
+                NotFoundException.class,
+                () -> invoiceService.getInvoiceByIdForCurrentCustomer(300L, "raj@maplepackaging.ca"));
     }
 
     private CreateInvoiceLineItemDto createLineItemDto() {

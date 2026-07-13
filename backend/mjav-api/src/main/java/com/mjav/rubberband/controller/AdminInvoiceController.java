@@ -3,8 +3,12 @@ package com.mjav.rubberband.controller;
 import com.mjav.rubberband.dto.CreateInvoiceRequestDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.InvoiceStatus;
+import com.mjav.rubberband.service.InvoicePdfService;
 import com.mjav.rubberband.service.InvoiceService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,9 +25,13 @@ import java.util.List;
 public class AdminInvoiceController {
 
     private final InvoiceService invoiceService;
+    private final InvoicePdfService invoicePdfService;
 
-    public AdminInvoiceController(InvoiceService invoiceService) {
+    public AdminInvoiceController(
+            InvoiceService invoiceService,
+            InvoicePdfService invoicePdfService) {
         this.invoiceService = invoiceService;
+        this.invoicePdfService = invoicePdfService;
     }
 
     @GetMapping
@@ -40,6 +48,19 @@ public class AdminInvoiceController {
     @GetMapping("/{invoiceId}")
     public InvoiceResponseDto getInvoiceById(@PathVariable Long invoiceId) {
         return invoiceService.getInvoiceByIdForAdmin(invoiceId);
+    }
+
+    @GetMapping("/{invoiceId}/pdf")
+    public ResponseEntity<byte[]> downloadInvoicePdf(@PathVariable Long invoiceId) {
+        InvoiceResponseDto invoice = invoiceService.getInvoiceByIdForAdmin(invoiceId);
+        byte[] pdf = invoicePdfService.generateInvoicePdf(invoice);
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + invoice.getInvoiceNumber() + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
     @PatchMapping("/{invoiceId}/status")

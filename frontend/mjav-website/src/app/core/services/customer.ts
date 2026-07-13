@@ -158,6 +158,12 @@ export class CustomerService {
     return this.http.get<CustomerInvoice[]>(`${this.apiUrl}/me/invoices`);
   }
 
+  downloadMyInvoicePdf(invoiceId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/me/invoices/${invoiceId}/pdf`, {
+      responseType: 'blob',
+    });
+  }
+
   getMyMessages(): Observable<CustomerSupportMessage[]> {
     return this.http.get<CustomerSupportMessage[]>(`${this.apiUrl}/me/messages`);
   }
