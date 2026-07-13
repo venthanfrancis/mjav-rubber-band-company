@@ -242,6 +242,17 @@ export interface CreateAdminInvoiceLineItemRequest {
   lineTotal: number;
 }
 
+export interface AdminProductRequest {
+  productName: string;
+  slug: string;
+  description: string;
+  availableColors?: string;
+  availableSizes?: string;
+  bestFor?: string;
+  imageUrl?: string;
+  active: boolean;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -265,6 +276,21 @@ export class AdminService {
 
   getProductById(productId: number): Observable<AdminProduct> {
     return this.http.get<AdminProduct>(`${this.apiUrl}/products/${productId}`);
+  }
+
+  createProduct(request: AdminProductRequest): Observable<AdminProduct> {
+    return this.http.post<AdminProduct>(`${this.apiUrl}/products`, request);
+  }
+
+  updateProduct(productId: number, request: AdminProductRequest): Observable<AdminProduct> {
+    return this.http.put<AdminProduct>(`${this.apiUrl}/products/${productId}`, request);
+  }
+
+  updateProductStatus(productId: number, active: boolean): Observable<AdminProduct> {
+    return this.http.patch<AdminProduct>(
+      `${this.apiUrl}/products/${productId}/status?active=${active}`,
+      {}
+    );
   }
 
   getAllUsers(): Observable<AdminUser[]> {

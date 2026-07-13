@@ -78,6 +78,83 @@
     color: #e51b2a;
 }
 
+.state-message.success {
+    border-color: #cfe9df;
+    background: #f0fbf6;
+    color: #176b4d;
+}
+
+.product-form-panel {
+    display: grid;
+    gap: 20px;
+    padding: 26px;
+    border: 1px solid #dbe5e1;
+    border-left: 5px solid #e51b2a;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 35px rgba(8, 33, 63, 0.08);
+}
+
+.form-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.form-header h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.45rem;
+    font-weight: 900;
+}
+
+.product-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.product-form-grid label {
+    display: grid;
+    gap: 8px;
+}
+
+.product-form-grid label span {
+    color: #08213f;
+    font-weight: 800;
+}
+
+.product-form-grid input,
+.product-form-grid textarea {
+    width: 100%;
+    border: 1px solid #cfd9d3;
+    border-radius: 6px;
+    color: #061f3f;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 14px;
+}
+
+.product-form-grid textarea {
+    resize: vertical;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.checkbox-control {
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.checkbox-control input {
+    width: 18px;
+    height: 18px;
+    accent-color: #e51b2a;
+}
+
 .product-list {
     display: grid;
     gap: 18px;
@@ -194,6 +271,13 @@
     background: #c91522;
 }
 
+.primary-button:disabled {
+    border-color: #dbe5e1;
+    background: #f1f5f3;
+    color: #8a98a8;
+    cursor: not-allowed;
+}
+
 @media (max-width: 1200px) {
     .product-details {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -201,7 +285,8 @@
 }
 
 @media (max-width: 900px) {
-    .product-details {
+    .product-details,
+    .product-form-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -209,6 +294,7 @@
 @media (max-width: 700px) {
 
     .toolbar,
+    .form-header,
     .product-main,
     .card-actions {
         align-items: flex-start;

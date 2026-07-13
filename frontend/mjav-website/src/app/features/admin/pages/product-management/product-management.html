@@ -12,7 +12,7 @@
             <span>Products in catalog</span>
         </div>
 
-        <button type="button">Add Product</button>
+        <button type="button" (click)="openCreateForm()">Add Product</button>
     </div>
 
     @if (isLoading) {
@@ -21,6 +21,112 @@
 
     @if (errorMessage) {
     <p class="state-message error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (isProductFormOpen) {
+    <section class="product-form-panel">
+        <div class="form-header">
+            <div>
+                <p class="label">{{ getFormTitle() }}</p>
+                <h3>{{ selectedProduct ? selectedProduct.productName : 'New MJAV Product' }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeProductForm()">Cancel</button>
+        </div>
+
+        <div class="product-form-grid">
+            <label>
+                <span>Product Name</span>
+                <input
+                    type="text"
+                    [value]="productForm.productName"
+                    (input)="productForm.productName = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Slug</span>
+                <input
+                    type="text"
+                    [value]="productForm.slug"
+                    (input)="productForm.slug = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Image URL</span>
+                <input
+                    type="text"
+                    [value]="productForm.imageUrl"
+                    (input)="productForm.imageUrl = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Available Colors</span>
+                <input
+                    type="text"
+                    [value]="productForm.availableColors"
+                    (input)="productForm.availableColors = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Available Sizes</span>
+                <input
+                    type="text"
+                    [value]="productForm.availableSizes"
+                    (input)="productForm.availableSizes = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Best For</span>
+                <input
+                    type="text"
+                    [value]="productForm.bestFor"
+                    (input)="productForm.bestFor = $any($event.target).value"
+                />
+            </label>
+
+            <label class="full-width">
+                <span>Description</span>
+                <textarea
+                    rows="4"
+                    [value]="productForm.description"
+                    (input)="productForm.description = $any($event.target).value"
+                ></textarea>
+            </label>
+
+            <label class="checkbox-control">
+                <input
+                    type="checkbox"
+                    [checked]="productForm.active"
+                    (change)="productForm.active = $any($event.target).checked"
+                />
+                <span>Product is active</span>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSavingProduct"
+                (click)="saveProduct()"
+            >
+                {{ isSavingProduct ? 'Saving...' : 'Save Product' }}
+            </button>
+        </div>
+    </section>
     }
 
     <section class="product-list">
@@ -66,8 +172,10 @@
 
             <div class="card-actions">
                 <button type="button" class="secondary-button">View</button>
-                <button type="button" class="secondary-button">Edit</button>
-                <button type="button" class="primary-button">Update Status</button>
+                <button type="button" class="secondary-button" (click)="openEditForm(product)">Edit</button>
+                <button type="button" class="primary-button" (click)="toggleProductStatus(product)">
+                    {{ product.active ? 'Deactivate' : 'Activate' }}
+                </button>
             </div>
         </article>
         }

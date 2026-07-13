@@ -69,32 +69,64 @@ public class Product {
         return productName;
     }
 
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
     public String getSlug() {
         return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
     }
 
     public String getDescription() {
         return description;
     }
 
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public String getAvailableColors() {
         return availableColors;
+    }
+
+    public void setAvailableColors(String availableColors) {
+        this.availableColors = availableColors;
     }
 
     public String getAvailableSizes() {
         return availableSizes;
     }
 
+    public void setAvailableSizes(String availableSizes) {
+        this.availableSizes = availableSizes;
+    }
+
     public String getBestFor() {
         return bestFor;
+    }
+
+    public void setBestFor(String bestFor) {
+        this.bestFor = bestFor;
     }
 
     public String getImageUrl() {
         return imageUrl;
     }
 
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
     public boolean isActive() {
         return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public LocalDateTime getCreatedAt() {
