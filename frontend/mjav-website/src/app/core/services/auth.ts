@@ -50,7 +50,19 @@ export class AuthService {
             return null;
         }
 
-        return JSON.parse(userJson) as LoginResponse;
+        try {
+            const user = JSON.parse(userJson) as LoginResponse;
+
+            if (this.isValidLoginResponse(user)) {
+                return user;
+            }
+        } catch {
+            localStorage.removeItem(this.storageKey);
+            return null;
+        }
+
+        localStorage.removeItem(this.storageKey);
+        return null;
     }
 
     getUserRole(): UserRole | null {
@@ -64,5 +76,16 @@ export class AuthService {
     hasRole(allowedRoles: string[]): boolean {
         const role = this.getUserRole();
         return role !== null && allowedRoles.includes(role);
+    }
+
+    private isValidLoginResponse(user: LoginResponse): boolean {
+        return Boolean(
+            user &&
+            typeof user.userId === 'number' &&
+            typeof user.fullName === 'string' &&
+            typeof user.email === 'string' &&
+            typeof user.token === 'string' &&
+            ['CUSTOMER', 'ADMIN', 'STAFF'].includes(user.role)
+        );
     }
 }
