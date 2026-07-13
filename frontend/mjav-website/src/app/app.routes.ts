@@ -11,6 +11,7 @@ import { Enquiry } from './features/public/pages/enquiry/enquiry';
 
 import { Login } from './features/auth/pages/login/login';
 import { Unauthorized } from './features/auth/pages/unauthorized/unauthorized';
+import { NotFound } from './features/auth/pages/not-found/not-found';
 
 import { CustomerDashboard } from './features/customer/pages/customer-dashboard/customer-dashboard';
 import { MyProfile } from './features/customer/pages/my-profile/my-profile';
@@ -99,5 +100,10 @@ export const routes: Routes = [
             { path: 'reports', component: Reports },
             { path: 'users', component: UserManagement },
         ],
+    },
+
+    {
+        path: '**',
+        component: NotFound,
     },
 ];
