@@ -131,23 +131,21 @@
     font: inherit;
 }
 
-.form-options {
+.account-help {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
     margin: 4px 0 24px;
-}
-
-.checkbox-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid #dce6e1;
+    border-radius: 4px;
+    background: #f7faf8;
     color: #5d6b82;
     font-weight: 700;
 }
 
-.form-options a {
+.account-help a {
     color: #d71920;
     font-weight: 800;
     text-decoration: none;
@@ -209,7 +207,7 @@
         padding: 24px;
     }
 
-    .form-options {
+    .account-help {
         align-items: flex-start;
         flex-direction: column;
     }
