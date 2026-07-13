@@ -47,6 +47,14 @@ export class MyOrders implements OnInit {
     return order.lineItems?.length > 0;
   }
 
+  hasTimeline(order: CustomerOrder): boolean {
+    return order.statusHistory?.length > 0;
+  }
+
+  formatStatus(status: string): string {
+    return status.replaceAll('_', ' ');
+  }
+
   getStatusClass(status: string): string {
     const normalizedStatus = status.toLowerCase();
 

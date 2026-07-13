@@ -79,6 +79,14 @@ export interface CustomerOrder {
   status: string;
   deliveryNotes: string;
   createdAt: string;
+  statusHistory: CustomerOrderStatusHistory[];
+}
+
+export interface CustomerOrderStatusHistory {
+  id: number | null;
+  status: string;
+  note: string;
+  createdAt: string;
 }
 
 export interface CustomerOrderLineItem {

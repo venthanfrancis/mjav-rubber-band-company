@@ -189,6 +189,8 @@ class CustomerOrderServiceTest {
         assertEquals("Natural Rubber Band", savedOrder.getLineItems().get(0).getProductName());
         assertEquals(new BigDecimal("350.00"), savedOrder.getLineItems().get(0).getUnitPrice());
         assertEquals(new BigDecimal("2100.00"), savedOrder.getLineItems().get(0).getLineTotal());
+        assertEquals(1, savedOrder.getStatusHistory().size());
+        assertEquals(OrderStatus.CONFIRMED, savedOrder.getStatusHistory().get(0).getStatus());
 
         assertEquals(201L, response.getId());
         assertEquals(25L, response.getCustomerId());
@@ -196,6 +198,8 @@ class CustomerOrderServiceTest {
         assertEquals("ORD-2026-002", response.getOrderNumber());
         assertEquals(1, response.getLineItems().size());
         assertEquals("Natural Rubber Band", response.getLineItems().get(0).getProductName());
+        assertEquals(1, response.getStatusHistory().size());
+        assertEquals(OrderStatus.CONFIRMED, response.getStatusHistory().get(0).getStatus());
     }
 
     @Test
@@ -264,6 +268,37 @@ class CustomerOrderServiceTest {
         assertEquals(205L, response.getId());
         assertEquals("ORD-2026-005", response.getOrderNumber());
         assertEquals(1, response.getLineItems().size());
+        assertEquals(1, response.getStatusHistory().size());
+        assertEquals(OrderStatus.CONFIRMED, response.getStatusHistory().get(0).getStatus());
+    }
+
+    @Test
+    void updateOrderStatusForAdminAppendsTimelineEntry() {
+        CustomerOrder order = new CustomerOrder(
+                25L,
+                101L,
+                "ORD-2026-002",
+                "Natural Rubber Band - 5 tons",
+                new BigDecimal("2100.00"),
+                "CAD",
+                OrderStatus.CONFIRMED,
+                "Deliver to Toronto warehouse.");
+
+        ReflectionTestUtils.setField(order, "id", 201L);
+
+        when(customerOrderRepository.findById(201L)).thenReturn(Optional.of(order));
+        when(customerOrderRepository.save(order)).thenReturn(order);
+
+        OrderResponseDto response = customerOrderService.updateOrderStatusForAdmin(
+                201L,
+                OrderStatus.PROCESSING);
+
+        assertEquals(OrderStatus.PROCESSING, response.getStatus());
+        assertEquals(1, response.getStatusHistory().size());
+        assertEquals(OrderStatus.PROCESSING, response.getStatusHistory().get(0).getStatus());
+        assertEquals("Order status updated by admin.", response.getStatusHistory().get(0).getNote());
+
+        verify(customerOrderRepository).save(order);
     }
 
     private CreateOrderLineItemDto createLineItemDto() {

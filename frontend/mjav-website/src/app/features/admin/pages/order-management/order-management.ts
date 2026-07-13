@@ -53,6 +53,7 @@ export class OrderManagement implements OnInit {
     this.adminService.updateOrderStatus(order.id, status).subscribe({
       next: (updatedOrder) => {
         order.status = updatedOrder.status;
+        order.statusHistory = updatedOrder.statusHistory;
         this.changeDetectorRef.detectChanges();
       },
       error: () => {
@@ -164,6 +165,10 @@ export class OrderManagement implements OnInit {
 
   hasLineItems(order: AdminOrder): boolean {
     return order.lineItems?.length > 0;
+  }
+
+  hasTimeline(order: AdminOrder): boolean {
+    return order.statusHistory?.length > 0;
   }
 
   getStatusClass(status: string): string {

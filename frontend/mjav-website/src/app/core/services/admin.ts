@@ -61,6 +61,14 @@ export interface AdminOrder {
   status: string;
   deliveryNotes: string;
   createdAt: string;
+  statusHistory: AdminOrderStatusHistory[];
+}
+
+export interface AdminOrderStatusHistory {
+  id: number | null;
+  status: string;
+  note: string;
+  createdAt: string;
 }
 
 export interface AdminOrderLineItem {

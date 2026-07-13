@@ -4,10 +4,12 @@ import com.mjav.rubberband.dto.CreateOrderRequestDto;
 import com.mjav.rubberband.dto.CreateOrderLineItemDto;
 import com.mjav.rubberband.dto.OrderLineItemResponseDto;
 import com.mjav.rubberband.dto.OrderResponseDto;
+import com.mjav.rubberband.dto.OrderStatusHistoryResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.CustomerOrder;
 import com.mjav.rubberband.entity.OrderLineItem;
 import com.mjav.rubberband.entity.OrderStatus;
+import com.mjav.rubberband.entity.OrderStatusHistory;
 import com.mjav.rubberband.entity.Quotation;
 import com.mjav.rubberband.entity.QuotationLineItem;
 import com.mjav.rubberband.entity.QuotationStatus;
@@ -89,6 +91,8 @@ public class CustomerOrderService {
                     .forEach(order::addLineItem);
         }
 
+        order.recordStatus(requestDto.getStatus(), "Order created by admin.");
+
         CustomerOrder savedOrder = customerOrderRepository.save(order);
 
         return mapToResponseDto(savedOrder);
@@ -121,6 +125,7 @@ public class CustomerOrderService {
                 .orElseThrow(() -> new NotFoundException("Order not found"));
 
         order.setStatus(status);
+        order.recordStatus(status, "Order status updated by admin.");
 
         CustomerOrder savedOrder = customerOrderRepository.save(order);
 
@@ -142,6 +147,7 @@ public class CustomerOrderService {
                         .stream()
                         .map(this::mapToLineItemResponseDto)
                         .toList(),
+                mapStatusHistory(order),
                 order.getCreatedAt());
     }
 
@@ -186,6 +192,8 @@ public class CustomerOrderService {
                 .map(this::mapQuotationLineItemToOrderLineItem)
                 .forEach(order::addLineItem);
 
+        order.recordStatus(OrderStatus.CONFIRMED, "Customer confirmed quotation " + quotation.getQuotationNumber() + ".");
+
         CustomerOrder savedOrder = customerOrderRepository.save(order);
 
         return mapToResponseDto(savedOrder);
@@ -209,6 +217,29 @@ public class CustomerOrderService {
         }
 
         return "ORD-Q-" + quotation.getId();
+    }
+
+    private List<OrderStatusHistoryResponseDto> mapStatusHistory(CustomerOrder order) {
+        if (order.getStatusHistory().isEmpty()) {
+            return List.of(new OrderStatusHistoryResponseDto(
+                    null,
+                    order.getStatus(),
+                    "Order created.",
+                    order.getCreatedAt()));
+        }
+
+        return order.getStatusHistory()
+                .stream()
+                .map(this::mapToStatusHistoryResponseDto)
+                .toList();
+    }
+
+    private OrderStatusHistoryResponseDto mapToStatusHistoryResponseDto(OrderStatusHistory history) {
+        return new OrderStatusHistoryResponseDto(
+                history.getId(),
+                history.getStatus(),
+                history.getNote(),
+                history.getCreatedAt());
     }
 
     private OrderLineItemResponseDto mapToLineItemResponseDto(OrderLineItem lineItem) {

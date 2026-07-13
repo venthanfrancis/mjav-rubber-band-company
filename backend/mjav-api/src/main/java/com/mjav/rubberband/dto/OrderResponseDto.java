@@ -18,6 +18,7 @@ public class OrderResponseDto {
     private OrderStatus status;
     private String deliveryNotes;
     private List<OrderLineItemResponseDto> lineItems;
+    private List<OrderStatusHistoryResponseDto> statusHistory;
     private LocalDateTime createdAt;
 
     public OrderResponseDto(
@@ -31,6 +32,7 @@ public class OrderResponseDto {
             OrderStatus status,
             String deliveryNotes,
             List<OrderLineItemResponseDto> lineItems,
+            List<OrderStatusHistoryResponseDto> statusHistory,
             LocalDateTime createdAt) {
         this.id = id;
         this.customerId = customerId;
@@ -42,6 +44,7 @@ public class OrderResponseDto {
         this.status = status;
         this.deliveryNotes = deliveryNotes;
         this.lineItems = lineItems;
+        this.statusHistory = statusHistory;
         this.createdAt = createdAt;
     }
 
@@ -83,6 +86,10 @@ public class OrderResponseDto {
 
     public List<OrderLineItemResponseDto> getLineItems() {
         return lineItems;
+    }
+
+    public List<OrderStatusHistoryResponseDto> getStatusHistory() {
+        return statusHistory;
     }
 
     public LocalDateTime getCreatedAt() {

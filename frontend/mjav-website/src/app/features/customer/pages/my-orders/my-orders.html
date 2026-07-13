@@ -83,6 +83,23 @@
                 <span>{{ order.deliveryNotes || 'No delivery notes added.' }}</span>
             </div>
 
+            @if (hasTimeline(order)) {
+            <div class="order-timeline">
+                <p class="label">Order Timeline</p>
+
+                @for (history of order.statusHistory; track history.id || history.createdAt) {
+                <div class="timeline-item">
+                    <span class="timeline-dot"></span>
+                    <div>
+                        <strong>{{ formatStatus(history.status) }}</strong>
+                        <p>{{ history.note }}</p>
+                        <small>{{ formatDate(history.createdAt) }}</small>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+
             <div class="order-actions">
                 <button type="button">View Order Details</button>
             </div>

@@ -188,6 +188,23 @@
             </div>
             }
 
+            @if (hasTimeline(order)) {
+            <div class="order-timeline">
+                <p class="label">Order Timeline</p>
+
+                @for (history of order.statusHistory; track history.id || history.createdAt) {
+                <div class="timeline-item">
+                    <span class="timeline-dot"></span>
+                    <div>
+                        <strong>{{ formatStatus(history.status) }}</strong>
+                        <p>{{ history.note }}</p>
+                        <small>{{ formatDate(history.createdAt) }}</small>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+
             <div class="card-actions">
                 <button type="button" class="secondary-button">View</button>
                 <button
