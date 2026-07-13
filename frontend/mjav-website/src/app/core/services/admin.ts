@@ -98,6 +98,15 @@ export interface AdminInvoiceLineItem {
   lineTotal: number;
 }
 
+export interface AdminSupportMessage {
+  id: number;
+  customerId: number;
+  subject: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
 export interface AdminCustomerProfile {
   id: number;
   userId: number;
@@ -345,5 +354,12 @@ export class AdminService {
     return this.http.get(`${this.apiUrl}/invoices/${invoiceId}/pdf`, {
       responseType: 'blob',
     });
+  }
+
+  sendInvoiceReminder(invoiceId: number): Observable<AdminSupportMessage> {
+    return this.http.post<AdminSupportMessage>(
+      `${this.apiUrl}/invoices/${invoiceId}/reminder`,
+      {}
+    );
   }
 }

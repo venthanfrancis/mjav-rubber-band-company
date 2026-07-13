@@ -2,6 +2,7 @@ package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.SupportMessageRequestDto;
 import com.mjav.rubberband.dto.SupportMessageResponseDto;
+import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.SupportMessage;
 import com.mjav.rubberband.entity.User;
@@ -47,6 +48,24 @@ public class SupportMessageService {
                 customer.getId(),
                 requestDto.getSubject(),
                 requestDto.getMessage());
+
+        SupportMessage savedMessage = supportMessageRepository.save(supportMessage);
+
+        return mapToResponseDto(savedMessage);
+    }
+
+    public SupportMessageResponseDto createInvoiceReminderForAdmin(InvoiceResponseDto invoice) {
+        String subject = "Payment reminder for " + invoice.getInvoiceNumber();
+        String message = "This is a reminder for invoice " + invoice.getInvoiceNumber()
+                + " with a total amount of " + invoice.getCurrency() + " "
+                + invoice.getTotalAmount().toPlainString()
+                + ". The due date is " + invoice.getDueDate()
+                + ". Please contact MJAV if you need payment or delivery support.";
+
+        SupportMessage supportMessage = new SupportMessage(
+                invoice.getCustomerId(),
+                subject,
+                message);
 
         SupportMessage savedMessage = supportMessageRepository.save(supportMessage);
 

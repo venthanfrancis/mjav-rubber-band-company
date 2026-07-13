@@ -1,6 +1,8 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.SupportMessageResponseDto;
+import com.mjav.rubberband.dto.InvoiceResponseDto;
+import com.mjav.rubberband.entity.InvoiceStatus;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.SupportMessage;
 import com.mjav.rubberband.entity.SupportMessageStatus;
@@ -17,10 +19,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -91,5 +97,42 @@ class SupportMessageServiceTest {
         assertEquals(createdAt, response.getCreatedAt());
 
         verify(supportMessageRepository).findByCustomerIdOrderByCreatedAtDesc(25L);
+    }
+
+    @Test
+    void createInvoiceReminderForAdminCreatesCustomerVisibleMessage() {
+        InvoiceResponseDto invoice = new InvoiceResponseDto(
+                300L,
+                25L,
+                201L,
+                "INV-2026-002",
+                new BigDecimal("2100.00"),
+                "CAD",
+                InvoiceStatus.ISSUED,
+                LocalDate.of(2026, 7, 11),
+                LocalDate.of(2026, 8, 10),
+                "Payment due in 30 days.",
+                List.of(),
+                LocalDateTime.of(2026, 7, 11, 13, 45));
+
+        when(supportMessageRepository.save(any(SupportMessage.class)))
+                .thenAnswer(invocation -> {
+                    SupportMessage savedMessage = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedMessage, "id", 401L);
+                    return savedMessage;
+                });
+
+        SupportMessageResponseDto response = supportMessageService.createInvoiceReminderForAdmin(invoice);
+
+        assertEquals(401L, response.getId());
+        assertEquals(25L, response.getCustomerId());
+        assertEquals("Payment reminder for INV-2026-002", response.getSubject());
+        assertEquals(SupportMessageStatus.OPEN, response.getStatus());
+
+        verify(supportMessageRepository).save(argThat(message ->
+                message.getCustomerId().equals(25L)
+                        && message.getSubject().equals("Payment reminder for INV-2026-002")
+                        && message.getMessage().contains("CAD 2100.00")
+                        && message.getMessage().contains("2026-08-10")));
     }
 }

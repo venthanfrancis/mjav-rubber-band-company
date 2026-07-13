@@ -12,6 +12,8 @@ export class InvoiceManagement implements OnInit {
   isLoading = true;
   errorMessage = '';
   downloadErrorMessage = '';
+  successMessage = '';
+  sendingReminderInvoiceId: number | null = null;
   statusOptions = ['DRAFT', 'ISSUED', 'PAID', 'OVERDUE', 'CANCELLED'];
 
   constructor(
@@ -73,6 +75,7 @@ export class InvoiceManagement implements OnInit {
 
   downloadInvoicePdf(invoice: AdminInvoice): void {
     this.downloadErrorMessage = '';
+    this.successMessage = '';
 
     this.adminService.downloadInvoicePdf(invoice.id).subscribe({
       next: (pdf) => {
@@ -83,6 +86,29 @@ export class InvoiceManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
     });
+  }
+
+  sendReminder(invoice: AdminInvoice): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.sendingReminderInvoiceId = invoice.id;
+
+    this.adminService.sendInvoiceReminder(invoice.id).subscribe({
+      next: () => {
+        this.successMessage = `Reminder sent for ${invoice.invoiceNumber}.`;
+        this.sendingReminderInvoiceId = null;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Unable to send invoice reminder.';
+        this.sendingReminderInvoiceId = null;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  isSendingReminder(invoice: AdminInvoice): boolean {
+    return this.sendingReminderInvoiceId === invoice.id;
   }
 
   getStatusClass(status: string): string {

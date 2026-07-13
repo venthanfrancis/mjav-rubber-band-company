@@ -224,6 +224,11 @@
     background: #c91522;
 }
 
+.card-actions button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 @media (max-width: 900px) {
     .invoice-details {
         grid-template-columns: 1fr;
@@ -268,6 +273,12 @@
     border-color: #ffd1d5;
     background: #fff4f5;
     color: #e51b2a;
+}
+
+.state-message.success {
+    border-color: #cfe9df;
+    background: #f0fbf6;
+    color: #176b4d;
 }
 
 .status-issued {

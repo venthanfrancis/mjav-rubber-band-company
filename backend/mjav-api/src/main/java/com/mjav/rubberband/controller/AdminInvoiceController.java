@@ -2,9 +2,11 @@ package com.mjav.rubberband.controller;
 
 import com.mjav.rubberband.dto.CreateInvoiceRequestDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
+import com.mjav.rubberband.dto.SupportMessageResponseDto;
 import com.mjav.rubberband.entity.InvoiceStatus;
 import com.mjav.rubberband.service.InvoicePdfService;
 import com.mjav.rubberband.service.InvoiceService;
+import com.mjav.rubberband.service.SupportMessageService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,12 +28,15 @@ public class AdminInvoiceController {
 
     private final InvoiceService invoiceService;
     private final InvoicePdfService invoicePdfService;
+    private final SupportMessageService supportMessageService;
 
     public AdminInvoiceController(
             InvoiceService invoiceService,
-            InvoicePdfService invoicePdfService) {
+            InvoicePdfService invoicePdfService,
+            SupportMessageService supportMessageService) {
         this.invoiceService = invoiceService;
         this.invoicePdfService = invoicePdfService;
+        this.supportMessageService = supportMessageService;
     }
 
     @GetMapping
@@ -61,6 +66,13 @@ public class AdminInvoiceController {
                         "attachment; filename=\"" + invoice.getInvoiceNumber() + ".pdf\"")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
+    }
+
+    @PostMapping("/{invoiceId}/reminder")
+    public SupportMessageResponseDto sendInvoiceReminder(@PathVariable Long invoiceId) {
+        InvoiceResponseDto invoice = invoiceService.getInvoiceByIdForAdmin(invoiceId);
+
+        return supportMessageService.createInvoiceReminderForAdmin(invoice);
     }
 
     @PatchMapping("/{invoiceId}/status")

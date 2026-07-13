@@ -26,6 +26,10 @@
     <p class="state-message error">{{ downloadErrorMessage }}</p>
     }
 
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
     <section class="invoice-list">
         @for (invoice of invoices; track invoice.id) {
         <article class="invoice-card">
@@ -101,7 +105,14 @@
 
             <div class="card-actions">
                 <button type="button" class="secondary-button" (click)="downloadInvoicePdf(invoice)">Download PDF</button>
-                <button type="button" class="primary-button">Send Reminder</button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="isSendingReminder(invoice)"
+                    (click)="sendReminder(invoice)"
+                >
+                    {{ isSendingReminder(invoice) ? 'Sending...' : 'Send Reminder' }}
+                </button>
             </div>
         </article>
         }
