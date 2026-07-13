@@ -222,3 +222,19 @@
         flex-direction: column;
     }
 }
+
+@media (max-width: 575px) {
+    .message-card,
+    .support-form-card {
+        padding: 18px;
+    }
+
+    .message-header span,
+    .support-form button {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

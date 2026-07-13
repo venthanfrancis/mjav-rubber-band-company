@@ -224,3 +224,18 @@
         width: 100%;
     }
 }
+
+@media (max-width: 575px) {
+    .report-card,
+    .report-panel {
+        padding: 18px;
+    }
+
+    .product-report-row strong {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

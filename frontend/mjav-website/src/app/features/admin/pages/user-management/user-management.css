@@ -210,3 +210,24 @@
         width: 100%;
     }
 }
+
+@media (max-width: 575px) {
+    .user-card,
+    .user-details {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .role-badge,
+    .user-details span {
+        width: 100%;
+        text-align: center;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

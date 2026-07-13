@@ -393,3 +393,28 @@
         width: 100%;
     }
 }
+
+@media (max-width: 575px) {
+    .quote-card,
+    .order-panel,
+    .quote-details,
+    .quote-notes {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .quote-main span {
+        width: 100%;
+    }
+
+    .status-control {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

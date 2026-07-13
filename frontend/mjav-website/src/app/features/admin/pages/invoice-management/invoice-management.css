@@ -259,6 +259,29 @@
     }
 }
 
+@media (max-width: 575px) {
+    .invoice-card,
+    .invoice-details {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .invoice-main span {
+        width: 100%;
+    }
+
+    .status-control {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}
+
 .state-message {
     margin: 0;
     padding: 16px 18px;

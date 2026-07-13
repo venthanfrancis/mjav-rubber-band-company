@@ -253,3 +253,28 @@
         justify-content: flex-start;
     }
 }
+
+@media (max-width: 575px) {
+    .enquiry-card,
+    .enquiry-details {
+        padding: 18px;
+    }
+
+    .enquiry-toolbar {
+        padding: 18px;
+    }
+
+    .enquiry-main span {
+        width: 100%;
+    }
+
+    .card-actions button,
+    .enquiry-toolbar a {
+        width: 100%;
+        text-align: center;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

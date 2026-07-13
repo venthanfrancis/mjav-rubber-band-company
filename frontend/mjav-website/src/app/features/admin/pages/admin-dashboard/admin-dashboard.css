@@ -220,4 +220,17 @@
     .summary-grid {
         grid-template-columns: 1fr;
     }
+
+    .summary-card,
+    .dashboard-panel {
+        padding: 18px;
+    }
+
+    .activity-item span {
+        width: 100%;
+    }
+
+    .dashboard-heading h2 {
+        font-size: 1.8rem;
+    }
 }

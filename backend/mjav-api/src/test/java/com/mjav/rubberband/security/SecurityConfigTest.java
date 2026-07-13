@@ -26,6 +26,7 @@ import com.mjav.rubberband.service.ProductService;
 import com.mjav.rubberband.service.QuotationService;
 import com.mjav.rubberband.service.SupportMessageService;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -44,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest({
+@WebMvcTest(controllers = {
         AdminCustomerController.class,
         AdminSupportMessageController.class,
         AuthController.class,
@@ -52,7 +53,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         EnquiryController.class,
         HealthController.class,
         ProductController.class
-})
+}, excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class SecurityConfigTest {
 

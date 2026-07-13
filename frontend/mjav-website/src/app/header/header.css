@@ -157,10 +157,14 @@
     font-size: 13px;
   }
 
-  .menu-button,
   .login-link,
   .logout-button {
     width: 100%;
+  }
+
+  .menu-button {
+    width: auto;
+    padding: 9px 12px;
   }
 
   .brand-name {

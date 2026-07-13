@@ -306,3 +306,23 @@
         width: 100%;
     }
 }
+
+@media (max-width: 575px) {
+    .product-form-panel,
+    .product-card,
+    .product-details {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .product-main span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

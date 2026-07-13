@@ -231,3 +231,18 @@
         gap: 8px;
     }
 }
+
+@media (max-width: 575px) {
+    .invoice-card,
+    .invoice-details {
+        padding: 18px;
+    }
+
+    .invoice-header span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

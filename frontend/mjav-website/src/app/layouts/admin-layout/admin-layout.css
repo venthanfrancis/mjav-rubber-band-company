@@ -115,6 +115,7 @@
         gap: 10px;
         overflow-x: auto;
         padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
     }
 
     .admin-sidebar a {
@@ -167,5 +168,11 @@
 
     .topbar-actions button {
         width: 100%;
+    }
+
+    .topbar-actions a {
+        display: block;
+        width: 100%;
+        text-align: center;
     }
 }

@@ -260,3 +260,19 @@
         width: 100%;
     }
 }
+
+@media (max-width: 575px) {
+    .order-card,
+    .order-details,
+    .order-timeline {
+        padding: 18px;
+    }
+
+    .order-header span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

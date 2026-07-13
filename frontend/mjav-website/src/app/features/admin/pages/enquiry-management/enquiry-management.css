@@ -536,3 +536,34 @@
         gap: 8px;
     }
 }
+
+@media (max-width: 575px) {
+    .enquiry-card,
+    .review-panel,
+    .quotation-panel,
+    .review-grid,
+    .review-products,
+    .quotation-line-items {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .enquiry-main span,
+    .review-header span,
+    .section-title-row > span {
+        width: 100%;
+        text-align: center;
+    }
+
+    .status-control {
+        max-width: none;
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

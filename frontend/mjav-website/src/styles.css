@@ -34,8 +34,28 @@ button {
   font: inherit;
 }
 
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+button,
+a {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 575px) {
   body {
     overflow-x: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  input,
+  select,
+  textarea,
+  button {
+    min-height: 46px;
   }
 }

@@ -252,3 +252,18 @@
         width: 100%;
     }
 }
+
+@media (max-width: 575px) {
+    .quote-card,
+    .quote-details {
+        padding: 18px;
+    }
+
+    .quote-header span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

@@ -189,9 +189,38 @@ button {
         padding-right: 16px;
     }
 
+    .enquiry-page {
+        padding: 44px 0 58px;
+    }
+
+    .enquiry-hero {
+        margin-bottom: 28px;
+    }
+
+    .enquiry-hero h1 {
+        font-size: 32px;
+        line-height: 1.16;
+    }
+
+    .enquiry-hero p {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
     .enquiry-form,
     .enquiry-info {
         padding: 22px;
+    }
+
+    .form-heading h2,
+    .product-section-heading h3,
+    .enquiry-info h2 {
+        font-size: 26px;
+        line-height: 1.2;
+    }
+
+    .enquiry-form button[type="submit"] {
+        width: 100%;
     }
 }
 
@@ -318,6 +347,7 @@ button {
 
     .product-item-fields {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 
     .add-product-button {
