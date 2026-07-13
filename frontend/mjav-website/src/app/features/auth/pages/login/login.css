@@ -131,6 +131,12 @@
     font: inherit;
 }
 
+.field-error {
+    color: #d71920;
+    font-size: 14px;
+    font-weight: 800;
+}
+
 .account-help {
     display: flex;
     justify-content: space-between;

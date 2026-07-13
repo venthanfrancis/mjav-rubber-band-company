@@ -57,6 +57,30 @@ export class Login {
     });
   }
 
+  isEmailInvalid(): boolean {
+    const emailControl = this.loginForm.controls.email;
+    return emailControl.invalid && emailControl.touched;
+  }
+
+  isPasswordInvalid(): boolean {
+    const passwordControl = this.loginForm.controls.password;
+    return passwordControl.invalid && passwordControl.touched;
+  }
+
+  getEmailErrorMessage(): string {
+    const emailControl = this.loginForm.controls.email;
+
+    if (emailControl.hasError('required')) {
+      return 'Email address is required.';
+    }
+
+    if (emailControl.hasError('email')) {
+      return 'Enter a valid email address.';
+    }
+
+    return '';
+  }
+
   private getRedirectUrl(role: UserRole | null): string {
     if (role === 'CUSTOMER') {
       return '/customer/dashboard';
