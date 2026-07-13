@@ -4,6 +4,7 @@ import { AboutComponent } from './about/about';
 import { ProductsComponent } from './products/products';
 import { ProductDetailComponent } from './product-detail/product-detail';
 import { IndustriesComponent } from './industries/industries';
+import { QualityComponent } from './quality/quality';
 import { ContactComponent } from './contact/contact';
 
 import { Enquiry } from './features/public/pages/enquiry/enquiry';
@@ -48,6 +49,7 @@ export const routes: Routes = [
             { path: 'products', component: ProductsComponent },
             { path: 'products/:slug', component: ProductDetailComponent },
             { path: 'industries', component: IndustriesComponent },
+            { path: 'quality', component: QualityComponent },
             { path: 'enquiry', component: Enquiry },
             { path: 'contact-us', component: ContactComponent },
         ],
