@@ -161,6 +161,11 @@
     font-weight: 800;
 }
 
+.login-form button:disabled {
+    background: #9ea9a5;
+    cursor: not-allowed;
+}
+
 .login-note {
     margin-top: 24px;
     padding: 18px;
