@@ -102,6 +102,14 @@ Only `health` and `info` Actuator endpoints are exposed.
 - Confirm customer can see only their own records.
 - Check backend logs in CloudWatch.
 
+## Before Starting AWS
+
+Complete the project readiness checklist first:
+
+```text
+docs/architecture/pre-aws-readiness-checklist.md
+```
+
 ## Security Notes
 
 - Do not store production secrets in Git.

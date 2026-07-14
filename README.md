@@ -189,6 +189,12 @@ AWS deployment planning is available in:
 deployment/aws/README.md
 ```
 
+Before creating AWS resources, use this readiness checklist:
+
+```text
+docs/architecture/pre-aws-readiness-checklist.md
+```
+
 ## Local Project Checks
 
 Run the main local checks before committing larger batches:
