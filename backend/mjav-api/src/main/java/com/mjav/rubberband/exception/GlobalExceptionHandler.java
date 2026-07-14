@@ -52,7 +52,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiErrorResponseDto> handleRuntimeException(RuntimeException exception) {
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, exception);
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ApiErrorResponseDto(
+                        "Unexpected server error",
+                        Map.of("request", "Something went wrong. Please contact support if the problem continues.")));
     }
 
     private ResponseEntity<ApiErrorResponseDto> buildErrorResponse(

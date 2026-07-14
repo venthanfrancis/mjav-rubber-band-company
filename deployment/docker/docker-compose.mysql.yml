@@ -1,0 +1,22 @@
+services:
+  mjav-mysql:
+    image: mysql:8.4
+    container_name: mjav-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mjav_rubber_band_company
+      MYSQL_USER: mjav_app
+      MYSQL_PASSWORD: mjav_local_password
+      MYSQL_ROOT_PASSWORD: mjav_root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mjav_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mjav_mysql_data:

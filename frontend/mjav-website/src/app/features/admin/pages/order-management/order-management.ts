@@ -6,6 +6,7 @@ import {
   CreateAdminOrderLineItemRequest,
   CreateAdminOrderRequest,
 } from '../../../../core/services/admin';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-order-management',
@@ -146,7 +147,7 @@ export class OrderManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update order.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update order.');
         this.isSavingOrder = false;
         this.changeDetectorRef.detectChanges();
       },
@@ -227,7 +228,7 @@ export class OrderManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to create invoice.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to create invoice.');
         this.isCreatingInvoice = false;
         this.changeDetectorRef.detectChanges();
       },

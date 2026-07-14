@@ -5,6 +5,7 @@ import {
   CustomerService,
   UpdateCustomerProfileRequest,
 } from '../../../../core/services/customer';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-my-profile',
@@ -96,7 +97,7 @@ export class MyProfile implements OnInit {
         this.closeEditForm();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update profile.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update profile.');
         this.isSaving = false;
       },
     });

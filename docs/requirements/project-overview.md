@@ -26,20 +26,39 @@ MJAV is a B2B wholesale rubber band company website and management system. The a
 
 ## Current Project Status
 
-The Angular frontend is currently implemented with:
+The project currently includes:
 
+### Frontend
 - Public website pages
 - Product listing and product detail pages
 - Enquiry form with multiple product selection
-- Login page with temporary frontend authentication
-- Customer portal page structure
-- Admin panel page structure
+- Login page connected to the backend authentication API
+- Customer portal pages
+- Admin panel pages
 - Role-based frontend routing
 - Responsive mobile layout
+- Shared frontend API error handling
 
-The backend and database are planned but not yet implemented.
+### Backend
+- Spring Boot REST API
+- MySQL database connection
+- JWT authentication
+- BCrypt password hashing
+- Role-based authorization
+- Customer-specific data access rules
+- Admin management APIs
+- Quotation, order, invoice, product, support, and reporting services
+- Spring Boot Actuator health/info endpoints
+- Safe API error handling
 
-## Planned Technology Stack
+### Database And DevOps
+- Flyway database migrations
+- GitHub Actions CI checks
+- Optional Docker MySQL setup
+- Local project check script
+- AWS deployment documentation
+
+## Technology Stack
 
 - Angular
 - HTML
@@ -49,6 +68,9 @@ The backend and database are planned but not yet implemented.
 - Spring Boot
 - Maven
 - MySQL
+- Flyway
 - JUnit
 - Mockito
+- GitHub Actions
+- Docker
 - AWS

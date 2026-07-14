@@ -6,6 +6,7 @@ import {
   CreateAdminQuotationRequest,
 } from '../../../../core/services/admin';
 import { EnquiryStatus } from '../../../../core/services/enquiry';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 interface QuotationFormLineItem {
   productName: string;
@@ -143,7 +144,7 @@ export class EnquiryManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to create customer from enquiry.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to create customer from enquiry.');
         this.convertingEnquiryId = null;
         this.changeDetectorRef.detectChanges();
       }
@@ -175,7 +176,7 @@ export class EnquiryManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to link enquiry to customer.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to link enquiry to customer.');
         this.linkingEnquiryId = null;
         this.changeDetectorRef.detectChanges();
       }
@@ -275,7 +276,7 @@ export class EnquiryManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to create quotation.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to create quotation.');
         this.isCreatingQuotation = false;
         this.changeDetectorRef.detectChanges();
       }

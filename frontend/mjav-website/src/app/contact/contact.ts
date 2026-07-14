@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CreateEnquiryRequest, EnquiryService } from '../core/services/enquiry';
 import { ProductService } from '../core/services/product';
+import { getApiErrorMessage } from '../core/utils/api-error';
 
 @Component({
   selector: 'app-contact',
@@ -114,8 +115,11 @@ export class ContactComponent implements OnInit {
           productInterest: 'DC Rubber Band',
         });
       },
-      error: () => {
-        this.errorMessage = 'Unable to submit your inquiry right now. Please try again.';
+      error: (error) => {
+        this.errorMessage = getApiErrorMessage(
+          error,
+          'Unable to submit your inquiry right now. Please try again.'
+        );
         this.isSubmitting = false;
       },
     });

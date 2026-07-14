@@ -6,6 +6,7 @@ import {
   CreateAdminQuotationLineItemRequest,
   CreateAdminQuotationRequest,
 } from '../../../../core/services/admin';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-quotation-management',
@@ -161,7 +162,7 @@ export class QuotationManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update quotation.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update quotation.');
         this.isSavingQuotation = false;
         this.changeDetectorRef.detectChanges();
       },
@@ -231,7 +232,7 @@ export class QuotationManagement implements OnInit {
         });
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to create order.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to create order.');
         this.isCreatingOrder = false;
         this.changeDetectorRef.detectChanges();
       },

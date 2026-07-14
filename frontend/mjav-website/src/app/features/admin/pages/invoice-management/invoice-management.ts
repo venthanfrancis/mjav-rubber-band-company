@@ -5,6 +5,7 @@ import {
   CreateAdminInvoiceLineItemRequest,
   CreateAdminInvoiceRequest,
 } from '../../../../core/services/admin';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-invoice-management',
@@ -124,7 +125,7 @@ export class InvoiceManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update invoice.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update invoice.');
         this.isSavingInvoice = false;
         this.changeDetectorRef.detectChanges();
       },

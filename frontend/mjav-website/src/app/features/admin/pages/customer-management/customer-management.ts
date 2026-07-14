@@ -5,6 +5,7 @@ import {
   AdminService,
   UpdateAdminCustomerRequest,
 } from '../../../../core/services/admin';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-customer-management',
@@ -121,7 +122,7 @@ export class CustomerManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update customer.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update customer.');
         this.isSavingCustomer = false;
         this.changeDetectorRef.detectChanges();
       },
@@ -146,7 +147,7 @@ export class CustomerManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update customer status.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update customer status.');
         this.updatingStatusCustomerId = null;
         this.changeDetectorRef.detectChanges();
       },

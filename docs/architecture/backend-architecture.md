@@ -2,19 +2,19 @@
 
 ## Framework
 
-The backend will be built with Java and Spring Boot.
+The backend is built with Java and Spring Boot.
 
 ## Build Tool
 
-Maven will be used to manage backend dependencies and build commands.
+Maven is used to manage backend dependencies and build commands.
 
 The main Maven file will be:
 
 ```text
-backend/pom.xml
+backend/mjav-api/pom.xml
 ```
 
-## Planned Backend Packages
+## Backend Packages
 
 ```text
 controller
@@ -31,17 +31,18 @@ config
 
 Controllers will expose REST API endpoints for the Angular frontend.
 
-Planned controllers:
+Main controllers:
 
 - AuthController
 - CustomerController
 - EnquiryController
-- QuotationController
-- OrderController
 - ProductController
-- InvoiceController
-- ReportController
-- UserController
+- AdminCustomerController
+- AdminEnquiryController
+- AdminProductController
+- AdminUserController
+- AdminSupportMessageController
+- HealthController
 
 ## Services
 
@@ -60,25 +61,39 @@ Examples:
 
 Repositories will use Spring Data JPA to communicate with MySQL.
 
+## Database Migrations
+
+Flyway manages database schema changes.
+
+Migration files are stored in:
+
+```text
+backend/mjav-api/src/main/resources/db/migration
+```
+
+Hibernate is configured with `ddl-auto=validate`, so the application validates the schema instead of creating or changing tables automatically.
+
 ## Entities
 
-Planned entities:
+Main entities:
 
 - User
 - Customer
 - Product
 - Enquiry
-- EnquiryItem
+- EnquiryProductItem
 - Quotation
-- QuotationItem
-- Order
-- OrderItem
+- QuotationLineItem
+- CustomerOrder
+- OrderLineItem
+- OrderStatusHistory
 - Invoice
-- Message
+- InvoiceLineItem
+- SupportMessage
 
 ## Security
 
-Spring Security will be used for authentication and role-based access control.
+Spring Security is used for authentication and role-based access control.
 
 Planned roles:
 
@@ -86,7 +101,7 @@ Planned roles:
 - ADMIN
 - STAFF
 
-Public pages will not require authentication. Customer and admin APIs will require login.
+Public APIs do not require authentication. Customer and admin APIs require login and role-based authorization.
 
 ## Testing
 

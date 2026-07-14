@@ -82,11 +82,21 @@ The application uses Angular routes to separate:
 
 Route guards are used to protect customer and admin pages.
 
+## API Integration
+
+Frontend services call the Spring Boot backend using relative `/api/...` URLs. During local development, Angular uses `proxy.conf.json` to forward API calls to `http://localhost:8080`.
+
+The authentication interceptor attaches the JWT token to protected API requests.
+
+Shared API error handling is centralized in:
+
+```text
+frontend/mjav-website/src/app/core/utils/api-error.ts
+```
+
 ## Future Frontend Improvements
 
-- Add JWT token storage and API authorization headers.
-- Replace static page data with backend API responses.
-- Add loading and error states.
 - Add stronger form validation.
 - Add lazy loading for admin and customer sections.
 - Improve accessibility and keyboard navigation.
+- Add the production Angular build to CI after verifying the project with Node.js 22 LTS.

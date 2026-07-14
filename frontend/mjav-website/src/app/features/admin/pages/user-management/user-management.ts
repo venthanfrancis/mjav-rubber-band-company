@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AdminService, AdminUser, CreateAdminUserRequest } from '../../../../core/services/admin';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-user-management',
@@ -126,7 +127,7 @@ export class UserManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to create user.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to create user.');
         this.isSavingUser = false;
         this.changeDetectorRef.detectChanges();
       },
@@ -166,7 +167,7 @@ export class UserManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update user role.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update user role.');
         this.isUpdatingRole = false;
         this.changeDetectorRef.detectChanges();
       },
@@ -186,7 +187,7 @@ export class UserManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to update user status.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update user status.');
         this.updatingStatusUserId = null;
         this.changeDetectorRef.detectChanges();
       },

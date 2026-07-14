@@ -5,6 +5,7 @@ import {
   CustomerEnquiry,
   CustomerService,
 } from '../../../../core/services/customer';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-my-enquiries',
@@ -106,7 +107,7 @@ export class MyEnquiries implements OnInit {
         this.closeEnquiryForm();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to submit enquiry right now.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to submit enquiry right now.');
         this.isSubmitting = false;
       },
     });

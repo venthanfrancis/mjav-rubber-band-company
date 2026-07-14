@@ -97,6 +97,32 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void createEnquiryReturnsSafeErrorWhenUnexpectedExceptionHappens() throws Exception {
+        when(enquiryService.createEnquiry(any()))
+                .thenThrow(new RuntimeException("Internal database connection failed"));
+
+        String requestBody = """
+                {
+                  "fullName": "Test Buyer",
+                  "companyName": "ABC Wholesale Ltd",
+                  "emailAddress": "buyer@abcwholesale.ca",
+                  "phoneNumber": "4165550101",
+                  "companyType": "Wholesaler",
+                  "productsRequired": "Natural Rubber Band - 2 tons",
+                  "message": "Please send wholesale pricing."
+                }
+                """;
+
+        mockMvc.perform(post("/api/enquiries")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Unexpected server error"))
+                .andExpect(jsonPath("$.errors.request")
+                        .value("Something went wrong. Please contact support if the problem continues."));
+    }
+
+    @Test
     void handleNotFoundExceptionReturnsNotFoundStatus() {
         GlobalExceptionHandler handler = new GlobalExceptionHandler();
 

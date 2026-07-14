@@ -11,11 +11,15 @@
             <a routerLink="/admin/enquiries" routerLinkActive="active" ariaCurrentWhenActive="page">Enquiry Management</a>
             <a routerLink="/admin/quotations" routerLinkActive="active" ariaCurrentWhenActive="page">Quotation Management</a>
             <a routerLink="/admin/orders" routerLinkActive="active" ariaCurrentWhenActive="page">Order Management</a>
+            @if (isAdmin) {
             <a routerLink="/admin/products" routerLinkActive="active" ariaCurrentWhenActive="page">Product Management</a>
+            }
             <a routerLink="/admin/invoices" routerLinkActive="active" ariaCurrentWhenActive="page">Invoice Management</a>
             <a routerLink="/admin/support" routerLinkActive="active" ariaCurrentWhenActive="page">Support Management</a>
             <a routerLink="/admin/reports" routerLinkActive="active" ariaCurrentWhenActive="page">Reports</a>
+            @if (isAdmin) {
             <a routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page">User Management</a>
+            }
         </nav>
     </aside>
 

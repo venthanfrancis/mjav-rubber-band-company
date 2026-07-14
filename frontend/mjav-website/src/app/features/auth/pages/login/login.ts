@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, UserRole } from '../../../../core/services/auth';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-login',
@@ -50,9 +51,9 @@ export class Login {
         this.isSubmitting = false;
         this.router.navigateByUrl(this.getRedirectUrl(response.role));
       },
-      error: () => {
+      error: (error) => {
         this.isSubmitting = false;
-        this.loginError = 'Invalid email or password.';
+        this.loginError = getApiErrorMessage(error, 'Invalid email or password.');
       }
     });
   }

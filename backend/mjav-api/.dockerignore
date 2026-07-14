@@ -1,0 +1,13 @@
+target/
+.mvn/
+*.log
+.env
+.env.*
+application-local.properties
+
+.git/
+.github/
+.idea/
+.vscode/
+
+README.md

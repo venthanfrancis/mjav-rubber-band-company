@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AdminProduct, AdminProductRequest, AdminService } from '../../../../core/services/admin';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-product-management',
@@ -105,7 +106,7 @@ export class ProductManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to save product.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to save product.');
         this.isSavingProduct = false;
         this.changeDetectorRef.detectChanges();
       },

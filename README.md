@@ -1,10 +1,12 @@
 # MJAV Rubber Band Company
 
+[![MJAV CI](https://github.com/VS-Studio-Hub/mjav-rubber-band-company/actions/workflows/ci.yml/badge.svg)](https://github.com/VS-Studio-Hub/mjav-rubber-band-company/actions/workflows/ci.yml)
+
 MJAV Rubber Band Company is a full-stack B2B wholesale rubber band management project. The application is designed for wholesalers, distributors, packaging businesses, industrial buyers, and manufacturing units that purchase rubber bands in bulk quantities.
 
 ## Project Status
 
-The Angular frontend, Spring Boot backend, MySQL database connection, enquiry workflow, customer conversion flow, and backend login API are currently implemented. JWT security, quotation management, order management, invoice management, testing coverage, and AWS deployment will be added in upcoming phases.
+The Angular frontend, Spring Boot backend, MySQL database connection, JWT login, role-based routing, enquiry workflow, customer portal, admin workflows, quotation management, order management, invoice management, support messaging, JUnit/Mockito backend tests, and GitHub Actions CI checks are currently implemented. AWS deployment preparation is in progress.
 
 ## Tech Stack
 
@@ -23,6 +25,7 @@ The Angular frontend, Spring Boot backend, MySQL database connection, enquiry wo
 - Maven
 - Spring Security
 - Spring Data JPA
+- Flyway
 
 ### Database
 - MySQL
@@ -30,6 +33,7 @@ The Angular frontend, Spring Boot backend, MySQL database connection, enquiry wo
 ### Testing
 - JUnit
 - Mockito
+- GitHub Actions CI
 
 ### Deployment
 - AWS S3
@@ -74,6 +78,8 @@ Visitor sends enquiry -> Admin reviews enquiry -> Admin creates or links custome
 
 ## Run Frontend Locally
 
+Use Node.js 22 LTS for the Angular frontend. The frontend folder includes `.nvmrc` and `.node-version` files so version managers can switch to the correct runtime.
+
 Go to the Angular project folder:
 
 ```powershell
@@ -98,6 +104,65 @@ Open:
 http://127.0.0.1:4200/home
 ```
 
+## Run Backend Locally
+
+Go to the Spring Boot project folder:
+
+```powershell
+cd backend/mjav-api
+```
+
+Set the required local environment variables before starting the backend:
+
+```powershell
+$env:MJAV_DB_PASSWORD="your-local-database-password"
+$env:MJAV_JWT_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
+```
+
+Start Spring Boot:
+
+```powershell
+mvn spring-boot:run
+```
+
+The backend runs on:
+
+```text
+http://localhost:8080
+```
+
+For the full list of backend environment variables, see:
+
+```text
+backend/mjav-api/.env.example
+```
+
+## Optional Docker MySQL
+
+If you do not want to install MySQL manually, start the local Docker database:
+
+```powershell
+docker compose -f deployment/docker/docker-compose.mysql.yml up -d
+```
+
+Docker setup details are available in:
+
+```text
+deployment/docker/README.md
+```
+
+The backend also includes a Dockerfile for container-based deployment:
+
+```text
+backend/mjav-api/Dockerfile
+```
+
+The frontend includes a Dockerfile that builds Angular with Node.js 22 and serves the app with Nginx:
+
+```text
+frontend/mjav-website/Dockerfile
+```
+
 ## Login
 
 The Angular login page now calls the Spring Boot backend login API:
@@ -112,10 +177,32 @@ User passwords are stored as BCrypt hashes in MySQL. Local login users should be
 
 Project documentation is available in the `docs/` folder.
 
+Project changes are summarized in:
+
+```text
+CHANGELOG.md
+```
+
+AWS deployment planning is available in:
+
+```text
+deployment/aws/README.md
+```
+
+## Local Project Checks
+
+Run the main local checks before committing larger batches:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/check-project.ps1
+```
+
+This runs the Git whitespace check, Angular TypeScript check, and Spring Boot backend tests.
+
+The script also warns if the active Node.js version is not Node 22 LTS.
+
 ## Future Improvements
 
-- JWT authentication and authorization
-- Customer-specific data access
-- Admin quotation and order workflow
 - AWS deployment
-- Backend unit tests with JUnit and Mockito
+- Production monitoring with CloudWatch
+- Additional responsive UI polish

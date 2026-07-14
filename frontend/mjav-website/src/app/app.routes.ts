@@ -109,6 +109,8 @@ export const routes: Routes = [
             },
             {
                 path: 'products',
+                canActivate: [roleGuard],
+                data: { roles: ['ADMIN'] },
                 loadComponent: () =>
                     import('./features/admin/pages/product-management/product-management').then((m) => m.ProductManagement),
             },
@@ -125,6 +127,8 @@ export const routes: Routes = [
             { path: 'reports', loadComponent: () => import('./features/admin/pages/reports/reports').then((m) => m.Reports) },
             {
                 path: 'users',
+                canActivate: [roleGuard],
+                data: { roles: ['ADMIN'] },
                 loadComponent: () => import('./features/admin/pages/user-management/user-management').then((m) => m.UserManagement),
             },
         ],

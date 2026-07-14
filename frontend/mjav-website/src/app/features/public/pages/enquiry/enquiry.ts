@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CreateEnquiryRequest, EnquiryService } from '../../../../core/services/enquiry';
 import { ProductService } from '../../../../core/services/product';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-enquiry',
@@ -122,8 +123,8 @@ export class Enquiry implements OnInit {
         this.productItems.push(this.createProductItem());
         this.changeDetectorRef.detectChanges();
       },
-      error: () => {
-        this.errorMessage = 'Unable to submit enquiry. Please try again.';
+      error: (error) => {
+        this.errorMessage = getApiErrorMessage(error, 'Unable to submit enquiry. Please try again.');
         this.isSubmitting = false;
         this.changeDetectorRef.detectChanges();
       }

@@ -2,9 +2,14 @@
   "name": "mjav-website",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x",
+    "npm": ">=10"
+  },
   "scripts": {
     "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "test": "ng test"
   },
   "dependencies": {

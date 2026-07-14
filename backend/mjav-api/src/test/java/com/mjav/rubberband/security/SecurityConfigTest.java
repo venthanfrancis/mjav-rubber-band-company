@@ -2,18 +2,23 @@ package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
 import com.mjav.rubberband.controller.AdminEnquiryController;
+import com.mjav.rubberband.controller.AdminProductController;
 import com.mjav.rubberband.controller.AdminSupportMessageController;
+import com.mjav.rubberband.controller.AdminUserController;
 import com.mjav.rubberband.controller.AuthController;
 import com.mjav.rubberband.controller.CustomerController;
 import com.mjav.rubberband.controller.EnquiryController;
 import com.mjav.rubberband.controller.HealthController;
 import com.mjav.rubberband.controller.ProductController;
 import com.mjav.rubberband.dto.AdminCustomerResponseDto;
+import com.mjav.rubberband.dto.AdminUserResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.dto.LoginResponseDto;
 import com.mjav.rubberband.dto.ProductResponseDto;
+import com.mjav.rubberband.dto.SupportMessageResponseDto;
 import com.mjav.rubberband.entity.EnquiryStatus;
+import com.mjav.rubberband.entity.SupportMessageStatus;
 import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.repository.UserRepository;
 import com.mjav.rubberband.service.AuthService;
@@ -26,22 +31,28 @@ import com.mjav.rubberband.service.InvoiceService;
 import com.mjav.rubberband.service.ProductService;
 import com.mjav.rubberband.service.QuotationService;
 import com.mjav.rubberband.service.SupportMessageService;
+import com.mjav.rubberband.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -49,7 +60,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = {
         AdminCustomerController.class,
         AdminEnquiryController.class,
+        AdminProductController.class,
         AdminSupportMessageController.class,
+        AdminUserController.class,
         AuthController.class,
         CustomerController.class,
         EnquiryController.class,
@@ -90,6 +103,9 @@ class SecurityConfigTest {
     private SupportMessageService supportMessageService;
 
     @MockitoBean
+    private UserService userService;
+
+    @MockitoBean
     private ProductService productService;
 
     @MockitoBean
@@ -100,6 +116,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @Autowired
+    private CorsConfigurationSource corsConfigurationSource;
 
     @Test
     void unauthenticatedUserCannotAccessAdminCustomerEndpoint() throws Exception {
@@ -147,8 +166,73 @@ class SecurityConfigTest {
     }
 
     @Test
+    @WithMockUser(roles = "STAFF")
+    void staffUserCannotAccessAdminUserManagementEndpoint() throws Exception {
+        mockMvc.perform(get("/api/admin/users"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCanAccessAdminUserManagementEndpoint() throws Exception {
+        AdminUserResponseDto user = new AdminUserResponseDto(
+                10L,
+                "Admin User",
+                "admin@mjav.ca",
+                UserRole.ADMIN,
+                true,
+                LocalDateTime.of(2026, 1, 15, 10, 30));
+
+        when(userService.getAllUsersForAdmin()).thenReturn(List.of(user));
+
+        mockMvc.perform(get("/api/admin/users"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].userId").value(10L))
+                .andExpect(jsonPath("$[0].email").value("admin@mjav.ca"))
+                .andExpect(jsonPath("$[0].role").value("ADMIN"));
+    }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffUserCannotAccessAdminProductManagementEndpoint() throws Exception {
+        mockMvc.perform(get("/api/admin/products"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCanAccessAdminProductManagementEndpoint() throws Exception {
+        ProductResponseDto product = new ProductResponseDto(
+                1L,
+                "Natural Rubber Band",
+                "natural-rubber-band",
+                "Bulk natural rubber bands for wholesale buyers.",
+                "Natural",
+                "Medium, Large",
+                "Packaging, Bundling",
+                "/assets/images/rubber-band-product.png",
+                true);
+
+        when(productService.getAllProductsForAdmin()).thenReturn(List.of(product));
+
+        mockMvc.perform(get("/api/admin/products"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1L))
+                .andExpect(jsonPath("$[0].productName").value("Natural Rubber Band"))
+                .andExpect(jsonPath("$[0].slug").value("natural-rubber-band"));
+    }
+
+    @Test
     void unauthenticatedUserCannotAccessCustomerProfileEndpoint() throws Exception {
         mockMvc.perform(get("/api/customers/me"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unauthenticatedUserCannotUpdateCustomerProfileEndpoint() throws Exception {
+        mockMvc.perform(put("/api/customers/me")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -182,9 +266,66 @@ class SecurityConfigTest {
     }
 
     @Test
+    @WithMockUser(username = "customer@mjav.ca", roles = "CUSTOMER")
+    void customerUserCanUpdateOwnProfileEndpoint() throws Exception {
+        CustomerResponseDto customer = new CustomerResponseDto(
+                1L,
+                10L,
+                "Test Customer",
+                "customer@mjav.ca",
+                "Updated Wholesale Buyer",
+                "Distributor",
+                "4165550199",
+                "200 Supply Road",
+                null,
+                "Mississauga",
+                "ON",
+                "L5A 1A1",
+                "Canada",
+                true,
+                LocalDateTime.of(2026, 1, 15, 10, 30));
+
+        when(customerService.updateCurrentCustomerProfile(
+                org.mockito.ArgumentMatchers.eq("customer@mjav.ca"),
+                org.mockito.ArgumentMatchers.any()))
+                .thenReturn(customer);
+
+        String requestBody = """
+                {
+                  "companyName": "Updated Wholesale Buyer",
+                  "companyType": "Distributor",
+                  "phone": "4165550199",
+                  "addressLine1": "200 Supply Road",
+                  "addressLine2": "",
+                  "city": "Mississauga",
+                  "province": "ON",
+                  "postalCode": "L5A 1A1",
+                  "country": "Canada"
+                }
+                """;
+
+        mockMvc.perform(put("/api/customers/me")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.companyName").value("Updated Wholesale Buyer"))
+                .andExpect(jsonPath("$.companyType").value("Distributor"))
+                .andExpect(jsonPath("$.email").value("customer@mjav.ca"));
+    }
+
+    @Test
     @WithMockUser(roles = "ADMIN")
     void adminUserCannotAccessCustomerProfileEndpoint() throws Exception {
         mockMvc.perform(get("/api/customers/me"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCannotUpdateCustomerProfileEndpoint() throws Exception {
+        mockMvc.perform(put("/api/customers/me")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
                 .andExpect(status().isForbidden());
     }
 
@@ -196,10 +337,99 @@ class SecurityConfigTest {
     }
 
     @Test
+    void unauthenticatedUserCannotCreateCustomerPortalEnquiry() throws Exception {
+        mockMvc.perform(post("/api/customers/me/enquiries")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCannotCreateCustomerPortalEnquiry() throws Exception {
+        mockMvc.perform(post("/api/customers/me/enquiries")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unauthenticatedUserCannotCreateCustomerSupportMessage() throws Exception {
+        mockMvc.perform(post("/api/customers/me/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "customer@mjav.ca", roles = "CUSTOMER")
+    void customerUserCanCreateOwnSupportMessage() throws Exception {
+        SupportMessageResponseDto message = new SupportMessageResponseDto(
+                1L,
+                25L,
+                "Delivery support",
+                "Please confirm the delivery schedule.",
+                SupportMessageStatus.OPEN,
+                LocalDateTime.of(2026, 1, 15, 10, 30));
+
+        when(supportMessageService.createCurrentCustomerMessage(
+                org.mockito.ArgumentMatchers.eq("customer@mjav.ca"),
+                org.mockito.ArgumentMatchers.any()))
+                .thenReturn(message);
+
+        String requestBody = """
+                {
+                  "subject": "Delivery support",
+                  "message": "Please confirm the delivery schedule."
+                }
+                """;
+
+        mockMvc.perform(post("/api/customers/me/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subject").value("Delivery support"))
+                .andExpect(jsonPath("$.status").value("OPEN"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCannotCreateCustomerSupportMessage() throws Exception {
+        mockMvc.perform(post("/api/customers/me/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "CUSTOMER")
+    void customerUserCannotAccessAdminReports() throws Exception {
+        mockMvc.perform(get("/api/admin/reports/summary"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void publicUserCanAccessHealthEndpoint() throws Exception {
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("MJAV API is running"));
+    }
+
+    @Test
+    void publicUserIsNotBlockedFromActuatorHealthEndpoint() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void corsConfigurationAllowsConfiguredLocalFrontendOrigin() {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/products");
+
+        CorsConfiguration configuration = corsConfigurationSource.getCorsConfiguration(request);
+
+        assertTrue(configuration.getAllowedOrigins().contains("http://localhost:4200"));
+        assertTrue(configuration.getAllowedMethods().contains("GET"));
+        assertTrue(configuration.getAllowedHeaders().contains("Authorization"));
     }
 
     @Test

@@ -4,6 +4,7 @@ import {
   AdminSupportMessage,
   CreateAdminSupportMessageRequest,
 } from '../../../../core/services/admin';
+import { getApiErrorMessage } from '../../../../core/utils/api-error';
 
 @Component({
   selector: 'app-support-management',
@@ -88,7 +89,7 @@ export class SupportManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
-        this.actionErrorMessage = error.error?.message || 'Unable to send support message.';
+        this.actionErrorMessage = getApiErrorMessage(error, 'Unable to send support message.');
         this.isSendingMessage = false;
         this.changeDetectorRef.detectChanges();
       },

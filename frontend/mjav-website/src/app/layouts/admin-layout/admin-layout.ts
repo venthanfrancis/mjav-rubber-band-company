@@ -14,6 +14,10 @@ export class AdminLayout {
     private router: Router
   ) { }
 
+  get isAdmin(): boolean {
+    return this.authService.hasRole(['ADMIN']);
+  }
+
   logout(): void {
     this.authService.logout();
     this.router.navigateByUrl('/login');
