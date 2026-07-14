@@ -11,6 +11,7 @@ export class MyOrders implements OnInit {
   orders: CustomerOrder[] = [];
   isLoading = true;
   errorMessage = '';
+  expandedOrderIds = new Set<number>();
 
   constructor(private customerService: CustomerService) {}
 
@@ -49,6 +50,19 @@ export class MyOrders implements OnInit {
 
   hasTimeline(order: CustomerOrder): boolean {
     return order.statusHistory?.length > 0;
+  }
+
+  toggleOrderDetails(order: CustomerOrder): void {
+    if (this.expandedOrderIds.has(order.id)) {
+      this.expandedOrderIds.delete(order.id);
+      return;
+    }
+
+    this.expandedOrderIds.add(order.id);
+  }
+
+  isOrderExpanded(order: CustomerOrder): boolean {
+    return this.expandedOrderIds.has(order.id);
   }
 
   formatStatus(status: string): string {

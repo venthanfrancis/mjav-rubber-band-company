@@ -1,11 +1,13 @@
 package com.mjav.rubberband.controller;
 
+import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.entity.EnquiryStatus;
 import com.mjav.rubberband.service.EnquiryService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +39,17 @@ public class AdminEnquiryController {
             @PathVariable Long enquiryId,
             @RequestParam EnquiryStatus status) {
         return enquiryService.updateEnquiryStatusForAdmin(enquiryId, status);
+    }
+
+    @PostMapping("/{enquiryId}/convert-to-customer")
+    public CustomerResponseDto convertEnquiryToCustomer(@PathVariable Long enquiryId) {
+        return enquiryService.convertEnquiryToCustomer(enquiryId);
+    }
+
+    @PostMapping("/{enquiryId}/link-customer")
+    public EnquiryResponseDto linkEnquiryToCustomer(
+            @PathVariable Long enquiryId,
+            @RequestParam Long customerId) {
+        return enquiryService.linkEnquiryToCustomerForAdmin(enquiryId, customerId);
     }
 }

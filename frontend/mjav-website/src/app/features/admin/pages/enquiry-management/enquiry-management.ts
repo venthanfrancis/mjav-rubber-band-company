@@ -29,6 +29,8 @@ export class EnquiryManagement implements OnInit {
   successMessage = '';
   actionErrorMessage = '';
   convertingEnquiryId: number | null = null;
+  linkingEnquiryId: number | null = null;
+  linkCustomerId = 0;
   selectedEnquiry: AdminEnquiry | null = null;
   quotationFormEnquiry: AdminEnquiry | null = null;
   isCreatingQuotation = false;
@@ -148,6 +150,38 @@ export class EnquiryManagement implements OnInit {
     });
   }
 
+  linkToExistingCustomer(enquiry: AdminEnquiry): void {
+    if (enquiry.customerId) {
+      this.actionErrorMessage = 'This enquiry is already linked to a customer.';
+      return;
+    }
+
+    if (this.linkCustomerId <= 0) {
+      this.actionErrorMessage = 'Enter a valid customer ID before linking.';
+      return;
+    }
+
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+    this.linkingEnquiryId = enquiry.id;
+
+    this.adminService.linkEnquiryToCustomer(enquiry.id, this.linkCustomerId).subscribe({
+      next: (updatedEnquiry) => {
+        this.upsertEnquiry(updatedEnquiry);
+        this.selectedEnquiry = updatedEnquiry;
+        this.linkCustomerId = 0;
+        this.successMessage = `Enquiry MJAV-ENQ-${updatedEnquiry.id} linked to customer ${updatedEnquiry.customerId}.`;
+        this.linkingEnquiryId = null;
+        this.changeDetectorRef.detectChanges();
+      },
+      error: (error) => {
+        this.actionErrorMessage = error.error?.message || 'Unable to link enquiry to customer.';
+        this.linkingEnquiryId = null;
+        this.changeDetectorRef.detectChanges();
+      }
+    });
+  }
+
   openQuotationForm(enquiry: AdminEnquiry): void {
     if (!enquiry.customerId) {
       this.actionErrorMessage = 'Convert this enquiry to a customer before creating a quotation.';
@@ -246,5 +280,67 @@ export class EnquiryManagement implements OnInit {
         this.changeDetectorRef.detectChanges();
       }
     });
+  }
+
+  exportEnquiriesCsv(): void {
+    if (this.enquiries.length === 0) {
+      return;
+    }
+
+    const rows = [
+      ['Enquiry Number', 'Company', 'Buyer Name', 'Email', 'Phone', 'Company Type', 'Status', 'Products Required', 'Submitted Date'],
+      ...this.enquiries.map((enquiry) => [
+        `MJAV-ENQ-${enquiry.id}`,
+        enquiry.companyName,
+        enquiry.fullName,
+        enquiry.emailAddress,
+        enquiry.phoneNumber,
+        enquiry.companyType,
+        this.formatStatus(enquiry.status),
+        enquiry.productsRequired,
+        this.formatDate(enquiry.createdAt),
+      ]),
+    ];
+
+    this.downloadCsv(rows, `mjav-enquiries-${this.getTodayFilePart()}.csv`);
+  }
+
+  private downloadCsv(rows: (string | number)[][], fileName: string): void {
+    const csvContent = rows
+      .map((row) => row.map((value) => this.escapeCsvValue(value)).join(','))
+      .join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = downloadUrl;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(downloadUrl);
+  }
+
+  private escapeCsvValue(value: string | number): string {
+    const text = String(value);
+
+    if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    return text;
+  }
+
+  private getTodayFilePart(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  private upsertEnquiry(updatedEnquiry: AdminEnquiry): void {
+    const enquiryIndex = this.enquiries.findIndex((enquiry) => enquiry.id === updatedEnquiry.id);
+
+    if (enquiryIndex >= 0) {
+      this.enquiries[enquiryIndex] = updatedEnquiry;
+      return;
+    }
+
+    this.enquiries = [updatedEnquiry, ...this.enquiries];
   }
 }

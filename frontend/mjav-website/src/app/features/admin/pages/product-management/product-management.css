@@ -236,6 +236,21 @@
     overflow-wrap: anywhere;
 }
 
+.product-extra-details {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #e8eeee;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.product-extra-details strong {
+    color: #08213f;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
 .card-actions {
     display: flex;
     justify-content: flex-end;

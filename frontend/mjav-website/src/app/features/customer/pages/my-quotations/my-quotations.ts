@@ -13,6 +13,7 @@ export class MyQuotations implements OnInit {
   errorMessage = '';
   successMessage = '';
   confirmingQuotationId: number | null = null;
+  expandedQuotationIds = new Set<number>();
 
   constructor(private customerService: CustomerService) {}
 
@@ -47,6 +48,19 @@ export class MyQuotations implements OnInit {
 
   hasLineItems(quotation: CustomerQuotation): boolean {
     return quotation.lineItems?.length > 0;
+  }
+
+  toggleQuotationDetails(quotation: CustomerQuotation): void {
+    if (this.expandedQuotationIds.has(quotation.id)) {
+      this.expandedQuotationIds.delete(quotation.id);
+      return;
+    }
+
+    this.expandedQuotationIds.add(quotation.id);
+  }
+
+  isQuotationExpanded(quotation: CustomerQuotation): boolean {
+    return this.expandedQuotationIds.has(quotation.id);
   }
 
   confirmQuotation(quotation: CustomerQuotation): void {

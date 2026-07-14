@@ -38,16 +38,20 @@
                 </div>
 
                 <div class="form-row">
+                    <label>Company Type</label>
+                    <select formControlName="companyType">
+                        @for (companyType of companyTypes; track companyType) {
+                        <option [value]="companyType">{{ companyType }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-row">
                     <label>Product Interest</label>
                     <select formControlName="productInterest">
-                        <option>DC Rubber Band</option>
-                        <option>Natural Rubber Band</option>
-                        <option>Center Line Rubber Band</option>
-                        <option>White Rubber Band</option>
-                        <option>Pure Rubber Band</option>
-                        <option>Red Rubber Band</option>
-                        <option>Plain Rubber Band</option>
-                        <option>Silky Rubber Band</option>
+                        @for (product of products; track product) {
+                        <option [value]="product">{{ product }}</option>
+                        }
                     </select>
                 </div>
 
@@ -63,7 +67,17 @@
                         placeholder="Tell us your size, color, and supply requirements"></textarea>
                 </div>
 
-                <button type="submit">Submit Inquiry</button>
+                @if (successMessage) {
+                <p class="success-message">{{ successMessage }}</p>
+                }
+
+                @if (errorMessage) {
+                <p class="error-message">{{ errorMessage }}</p>
+                }
+
+                <button type="submit" [disabled]="isSubmitting">
+                    {{ isSubmitting ? 'Submitting...' : 'Submit Inquiry' }}
+                </button>
             </form>
 
             <div class="contact-info">

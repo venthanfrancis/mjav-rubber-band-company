@@ -1,5 +1,6 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.AdminSupportMessageRequestDto;
 import com.mjav.rubberband.dto.SupportMessageRequestDto;
 import com.mjav.rubberband.dto.SupportMessageResponseDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
@@ -74,6 +75,20 @@ public class SupportMessageService {
                 invoice.getCustomerId(),
                 subject,
                 message);
+
+        SupportMessage savedMessage = supportMessageRepository.save(supportMessage);
+
+        return mapToResponseDto(savedMessage);
+    }
+
+    public SupportMessageResponseDto createMessageForAdmin(AdminSupportMessageRequestDto requestDto) {
+        customerRepository.findById(requestDto.getCustomerId())
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
+
+        SupportMessage supportMessage = new SupportMessage(
+                requestDto.getCustomerId(),
+                requestDto.getSubject().trim(),
+                requestDto.getMessage().trim());
 
         SupportMessage savedMessage = supportMessageRepository.save(supportMessage);
 

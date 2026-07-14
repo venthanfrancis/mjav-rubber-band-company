@@ -3,6 +3,8 @@ import {
   AdminOrder,
   AdminService,
   CreateAdminInvoiceRequest,
+  CreateAdminOrderLineItemRequest,
+  CreateAdminOrderRequest,
 } from '../../../../core/services/admin';
 
 @Component({
@@ -13,10 +15,14 @@ import {
 })
 export class OrderManagement implements OnInit {
   orders: AdminOrder[] = [];
+  expandedOrderIds = new Set<number>();
   isLoading = true;
   errorMessage = '';
   successMessage = '';
   actionErrorMessage = '';
+  editFormOrder: AdminOrder | null = null;
+  isSavingOrder = false;
+  orderForm: CreateAdminOrderRequest = this.createEmptyOrderForm();
   invoiceFormOrder: AdminOrder | null = null;
   isCreatingInvoice = false;
   invoiceForm = {
@@ -63,6 +69,90 @@ export class OrderManagement implements OnInit {
     });
   }
 
+  openEditForm(order: AdminOrder): void {
+    this.editFormOrder = order;
+    this.invoiceFormOrder = null;
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+    this.orderForm = {
+      customerId: order.customerId,
+      quotationId: order.quotationId,
+      orderNumber: order.orderNumber,
+      productsOrdered: order.productsOrdered,
+      totalAmount: order.totalAmount,
+      currency: order.currency,
+      status: order.status,
+      deliveryNotes: order.deliveryNotes || '',
+      lineItems: order.lineItems?.map((item) => ({
+        productName: item.productName,
+        color: item.color,
+        size: item.size,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal,
+      })),
+    };
+  }
+
+  closeEditForm(): void {
+    this.editFormOrder = null;
+    this.isSavingOrder = false;
+    this.orderForm = this.createEmptyOrderForm();
+  }
+
+  get orderLineItems(): CreateAdminOrderLineItemRequest[] {
+    return this.orderForm.lineItems ?? [];
+  }
+
+  updateOrderLineItemAmount(index: number, field: 'unitPrice' | 'lineTotal', value: number): void {
+    const lineItem = this.orderLineItems[index];
+
+    if (!lineItem) {
+      return;
+    }
+
+    lineItem[field] = value;
+
+    const totalAmount = this.orderLineItems.reduce(
+      (total, item) => total + Number(item.lineTotal || 0),
+      0
+    );
+
+    if (totalAmount > 0) {
+      this.orderForm.totalAmount = totalAmount;
+    }
+  }
+
+  saveOrder(): void {
+    if (!this.editFormOrder) {
+      this.actionErrorMessage = 'Order is required before saving.';
+      return;
+    }
+
+    if (!this.orderForm.orderNumber || !this.orderForm.productsOrdered || this.orderForm.totalAmount <= 0) {
+      this.actionErrorMessage = 'Order number, products ordered, and total amount are required.';
+      return;
+    }
+
+    this.isSavingOrder = true;
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+
+    this.adminService.updateOrder(this.editFormOrder.id, this.orderForm).subscribe({
+      next: (updatedOrder) => {
+        this.upsertOrder(updatedOrder);
+        this.successMessage = `Order ${updatedOrder.orderNumber} updated successfully.`;
+        this.closeEditForm();
+        this.changeDetectorRef.detectChanges();
+      },
+      error: (error) => {
+        this.actionErrorMessage = error.error?.message || 'Unable to update order.';
+        this.isSavingOrder = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
   openInvoiceForm(order: AdminOrder): void {
     if (!order.customerId) {
       this.actionErrorMessage = 'Customer is required before creating an invoice.';
@@ -77,6 +167,7 @@ export class OrderManagement implements OnInit {
     const datePart = invoiceDate.replaceAll('-', '');
 
     this.invoiceFormOrder = order;
+    this.editFormOrder = null;
     this.successMessage = '';
     this.actionErrorMessage = '';
     this.invoiceForm = {
@@ -171,6 +262,42 @@ export class OrderManagement implements OnInit {
     return order.statusHistory?.length > 0;
   }
 
+  toggleOrderDetails(order: AdminOrder): void {
+    if (this.expandedOrderIds.has(order.id)) {
+      this.expandedOrderIds.delete(order.id);
+      return;
+    }
+
+    this.expandedOrderIds.add(order.id);
+  }
+
+  isOrderExpanded(order: AdminOrder): boolean {
+    return this.expandedOrderIds.has(order.id);
+  }
+
+  exportOrdersCsv(): void {
+    if (this.orders.length === 0) {
+      return;
+    }
+
+    const rows = [
+      ['Order Number', 'Customer ID', 'Quotation Number', 'Status', 'Products Ordered', 'Total Amount', 'Currency', 'Delivery Notes', 'Order Date'],
+      ...this.orders.map((order) => [
+        order.orderNumber,
+        order.customerId,
+        this.formatQuotationNumber(order.quotationId),
+        this.formatStatus(order.status),
+        order.productsOrdered,
+        order.totalAmount,
+        order.currency,
+        order.deliveryNotes || '',
+        this.formatDate(order.createdAt),
+      ]),
+    ];
+
+    this.downloadCsv(rows, `mjav-orders-${this.getTodayFilePart()}.csv`);
+  }
+
   getStatusClass(status: string): string {
     if (status === 'CONFIRMED') {
       return 'status-confirmed';
@@ -189,5 +316,58 @@ export class OrderManagement implements OnInit {
     }
 
     return 'status-cancelled';
+  }
+
+  private downloadCsv(rows: (string | number)[][], fileName: string): void {
+    const csvContent = rows
+      .map((row) => row.map((value) => this.escapeCsvValue(value)).join(','))
+      .join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = downloadUrl;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(downloadUrl);
+  }
+
+  private escapeCsvValue(value: string | number): string {
+    const text = String(value);
+
+    if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    return text;
+  }
+
+  private getTodayFilePart(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  private createEmptyOrderForm(): CreateAdminOrderRequest {
+    return {
+      customerId: 0,
+      quotationId: 0,
+      orderNumber: '',
+      productsOrdered: '',
+      totalAmount: 0,
+      currency: 'CAD',
+      status: 'CONFIRMED',
+      deliveryNotes: '',
+      lineItems: [],
+    };
+  }
+
+  private upsertOrder(updatedOrder: AdminOrder): void {
+    const orderIndex = this.orders.findIndex((order) => order.id === updatedOrder.id);
+
+    if (orderIndex >= 0) {
+      this.orders[orderIndex] = updatedOrder;
+      return;
+    }
+
+    this.orders = [updatedOrder, ...this.orders];
   }
 }

@@ -132,6 +132,47 @@ public class CustomerOrderService {
         return mapToResponseDto(savedOrder);
     }
 
+    public OrderResponseDto updateOrderForAdmin(Long orderId, CreateOrderRequestDto requestDto) {
+        customerRepository.findById(requestDto.getCustomerId())
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
+
+        Quotation quotation = quotationRepository.findById(requestDto.getQuotationId())
+                .orElseThrow(() -> new NotFoundException("Quotation not found"));
+
+        if (!quotation.getCustomerId().equals(requestDto.getCustomerId())) {
+            throw new BadRequestException("Quotation does not belong to customer");
+        }
+
+        CustomerOrder order = customerOrderRepository.findById(orderId)
+                .orElseThrow(() -> new NotFoundException("Order not found"));
+
+        OrderStatus previousStatus = order.getStatus();
+
+        order.setCustomerId(requestDto.getCustomerId());
+        order.setQuotationId(requestDto.getQuotationId());
+        order.setOrderNumber(requestDto.getOrderNumber());
+        order.setProductsOrdered(requestDto.getProductsOrdered());
+        order.setTotalAmount(requestDto.getTotalAmount());
+        order.setCurrency(requestDto.getCurrency());
+        order.setStatus(requestDto.getStatus());
+        order.setDeliveryNotes(requestDto.getDeliveryNotes());
+
+        if (requestDto.getLineItems() != null) {
+            order.replaceLineItems(requestDto.getLineItems()
+                    .stream()
+                    .map(this::mapToLineItem)
+                    .toList());
+        }
+
+        if (previousStatus != requestDto.getStatus()) {
+            order.recordStatus(requestDto.getStatus(), "Order updated by admin.");
+        }
+
+        CustomerOrder savedOrder = customerOrderRepository.save(order);
+
+        return mapToResponseDto(savedOrder);
+    }
+
     private OrderResponseDto mapToResponseDto(CustomerOrder order) {
         return new OrderResponseDto(
                 order.getId(),

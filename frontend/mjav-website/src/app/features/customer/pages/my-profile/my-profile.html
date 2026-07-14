@@ -10,6 +10,14 @@
     } @else if (errorMessage) {
     <p>{{ errorMessage }}</p>
     } @else if (customer) {
+    @if (successMessage) {
+    <p class="profile-message success-message">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="profile-message error-message">{{ actionErrorMessage }}</p>
+    }
+
     <div class="profile-grid">
         <article class="profile-card main-profile">
             <div class="company-avatar">MJ</div>
@@ -21,6 +29,7 @@
             </div>
 
             <strong>{{ accountStatus }}</strong>
+            <button class="edit-profile-button" type="button" (click)="openEditForm()">Edit Profile</button>
         </article>
 
         <article class="profile-card">
@@ -40,9 +49,96 @@
 
         <article class="profile-card">
             <p class="profile-label">Phone</p>
-            <h4>{{ customer.phone }}</h4>
+            <h4>{{ customer.phone || 'Not added' }}</h4>
         </article>
     </div>
+
+    @if (isEditing) {
+    <section class="edit-profile-panel">
+        <div class="panel-heading">
+            <p>Update Profile</p>
+            <h3>Edit company details</h3>
+        </div>
+
+        <form class="profile-form" (ngSubmit)="saveProfile()">
+            <div class="form-field">
+                <label for="companyName">Company Name</label>
+                <input
+                    id="companyName"
+                    name="companyName"
+                    type="text"
+                    [(ngModel)]="profileForm.companyName"
+                    required
+                />
+            </div>
+
+            <div class="form-field">
+                <label for="companyType">Company Type</label>
+                <input
+                    id="companyType"
+                    name="companyType"
+                    type="text"
+                    [(ngModel)]="profileForm.companyType"
+                    required
+                />
+            </div>
+
+            <div class="form-field">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="text" [(ngModel)]="profileForm.phone" />
+            </div>
+
+            <div class="form-field">
+                <label for="addressLine1">Address Line 1</label>
+                <input
+                    id="addressLine1"
+                    name="addressLine1"
+                    type="text"
+                    [(ngModel)]="profileForm.addressLine1"
+                />
+            </div>
+
+            <div class="form-field">
+                <label for="addressLine2">Address Line 2</label>
+                <input
+                    id="addressLine2"
+                    name="addressLine2"
+                    type="text"
+                    [(ngModel)]="profileForm.addressLine2"
+                />
+            </div>
+
+            <div class="form-field">
+                <label for="city">City</label>
+                <input id="city" name="city" type="text" [(ngModel)]="profileForm.city" />
+            </div>
+
+            <div class="form-field">
+                <label for="province">Province</label>
+                <input id="province" name="province" type="text" [(ngModel)]="profileForm.province" />
+            </div>
+
+            <div class="form-field">
+                <label for="postalCode">Postal Code</label>
+                <input id="postalCode" name="postalCode" type="text" [(ngModel)]="profileForm.postalCode" />
+            </div>
+
+            <div class="form-field">
+                <label for="country">Country</label>
+                <input id="country" name="country" type="text" [(ngModel)]="profileForm.country" />
+            </div>
+
+            <div class="form-actions">
+                <button class="cancel-button" type="button" (click)="closeEditForm()" [disabled]="isSaving">
+                    Cancel
+                </button>
+                <button class="save-button" type="submit" [disabled]="isSaving">
+                    {{ isSaving ? 'Saving...' : 'Save Changes' }}
+                </button>
+            </div>
+        </form>
+    </section>
+    }
 
     <div class="details-grid">
         <section class="details-panel">
@@ -51,7 +147,7 @@
                 <h3>Billing and communication address</h3>
             </div>
 
-            <address>{{ fullAddress }}</address>
+            <address>{{ fullAddress || 'Not added' }}</address>
         </section>
 
         <section class="details-panel">

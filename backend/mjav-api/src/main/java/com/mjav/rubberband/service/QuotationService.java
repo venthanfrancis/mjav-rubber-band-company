@@ -86,6 +86,38 @@ public class QuotationService {
         return mapToResponseDto(quotation);
     }
 
+    public QuotationResponseDto updateQuotationForAdmin(
+            Long quotationId,
+            CreateQuotationRequestDto requestDto) {
+        customerRepository.findById(requestDto.getCustomerId())
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
+
+        Quotation quotation = quotationRepository.findById(quotationId)
+                .orElseThrow(() -> new NotFoundException("Quotation not found"));
+
+        quotation.setCustomerId(requestDto.getCustomerId());
+        quotation.setEnquiryId(requestDto.getEnquiryId());
+        quotation.setQuotationNumber(requestDto.getQuotationNumber());
+        quotation.setProductsQuoted(requestDto.getProductsQuoted());
+        quotation.setTotalAmount(requestDto.getTotalAmount());
+        quotation.setCurrency(requestDto.getCurrency());
+        quotation.setStatus(requestDto.getStatus());
+        quotation.setNotes(requestDto.getNotes());
+
+        List<QuotationLineItem> replacementLineItems = requestDto.getLineItems() == null
+                ? List.of()
+                : requestDto.getLineItems()
+                        .stream()
+                        .map(this::mapToLineItem)
+                        .toList();
+
+        quotation.replaceLineItems(replacementLineItems);
+
+        Quotation savedQuotation = quotationRepository.save(quotation);
+
+        return mapToResponseDto(savedQuotation);
+    }
+
     public QuotationResponseDto updateQuotationStatusForAdmin(
             Long quotationId,
             QuotationStatus status) {

@@ -5,6 +5,7 @@ import com.mjav.rubberband.dto.CreateQuotationLineItemDto;
 import com.mjav.rubberband.dto.QuotationResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.Quotation;
+import com.mjav.rubberband.entity.QuotationLineItem;
 import com.mjav.rubberband.entity.QuotationStatus;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
@@ -176,6 +177,64 @@ class QuotationServiceTest {
         assertEquals("QT-2026-002", response.getQuotationNumber());
         assertEquals(1, response.getLineItems().size());
         assertEquals("Natural Rubber Band", response.getLineItems().get(0).getProductName());
+    }
+
+    @Test
+    void updateQuotationForAdminUpdatesFieldsAndReplacesLineItems() {
+        Customer customer = new Customer(
+                new User("Raj Kumar", "raj@maplepackaging.ca", "encoded-password", UserRole.CUSTOMER),
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        Quotation quotation = new Quotation(
+                25L,
+                10L,
+                "QT-OLD",
+                "Old products",
+                new BigDecimal("100.00"),
+                "CAD",
+                QuotationStatus.DRAFT,
+                "Old notes");
+
+        quotation.addLineItem(new QuotationLineItem(
+                "Old Rubber Band",
+                "Natural",
+                "Medium",
+                "1 ton",
+                new BigDecimal("100.00"),
+                new BigDecimal("100.00")));
+
+        CreateQuotationRequestDto requestDto = new CreateQuotationRequestDto();
+
+        ReflectionTestUtils.setField(quotation, "id", 101L);
+        ReflectionTestUtils.setField(requestDto, "customerId", 25L);
+        ReflectionTestUtils.setField(requestDto, "enquiryId", 11L);
+        ReflectionTestUtils.setField(requestDto, "quotationNumber", "QT-UPDATED");
+        ReflectionTestUtils.setField(requestDto, "productsQuoted", "Updated Rubber Band - 6 tons");
+        ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2400.00"));
+        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "status", QuotationStatus.SENT);
+        ReflectionTestUtils.setField(requestDto, "notes", "Updated notes.");
+        ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createLineItemDto()));
+
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(quotationRepository.findById(101L)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.save(quotation)).thenReturn(quotation);
+
+        QuotationResponseDto response = quotationService.updateQuotationForAdmin(101L, requestDto);
+
+        assertEquals(101L, response.getId());
+        assertEquals(25L, response.getCustomerId());
+        assertEquals(11L, response.getEnquiryId());
+        assertEquals("QT-UPDATED", response.getQuotationNumber());
+        assertEquals("Updated Rubber Band - 6 tons", response.getProductsQuoted());
+        assertEquals(new BigDecimal("2400.00"), response.getTotalAmount());
+        assertEquals(QuotationStatus.SENT, response.getStatus());
+        assertEquals("Updated notes.", response.getNotes());
+        assertEquals(1, response.getLineItems().size());
+        assertEquals("Natural Rubber Band", response.getLineItems().get(0).getProductName());
+
+        verify(quotationRepository).save(quotation);
     }
 
     private CreateQuotationLineItemDto createLineItemDto() {

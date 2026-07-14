@@ -11,7 +11,9 @@
             <span>Total invoices</span>
         </div>
 
-        <button type="button">Export Invoices</button>
+        <button type="button" [disabled]="invoices.length === 0" (click)="exportInvoicesCsv()">
+            Export Invoices
+        </button>
     </div>
 
     @if (isLoading) {
@@ -28,6 +30,173 @@
 
     @if (successMessage) {
     <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (editFormInvoice) {
+    <section class="invoice-edit-panel">
+        <div class="invoice-edit-header">
+            <div>
+                <p class="label">Edit Invoice</p>
+                <h3>{{ editFormInvoice.invoiceNumber }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeEditForm()">
+                Cancel
+            </button>
+        </div>
+
+        <div class="invoice-edit-grid">
+            <label>
+                <span>Invoice Number</span>
+                <input
+                    type="text"
+                    [value]="invoiceForm.invoiceNumber"
+                    (input)="invoiceForm.invoiceNumber = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Total Amount</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="invoiceForm.totalAmount"
+                    (input)="invoiceForm.totalAmount = +$any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Currency</span>
+                <select
+                    [value]="invoiceForm.currency"
+                    (change)="invoiceForm.currency = $any($event.target).value"
+                >
+                    <option value="CAD">CAD</option>
+                    <option value="USD">USD</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Status</span>
+                <select
+                    [value]="invoiceForm.status"
+                    (change)="invoiceForm.status = $any($event.target).value"
+                >
+                    @for (status of statusOptions; track status) {
+                    <option [value]="status">{{ formatStatus(status) }}</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                <span>Invoice Date</span>
+                <input
+                    type="date"
+                    [value]="invoiceForm.invoiceDate"
+                    (input)="invoiceForm.invoiceDate = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Due Date</span>
+                <input
+                    type="date"
+                    [value]="invoiceForm.dueDate"
+                    (input)="invoiceForm.dueDate = $any($event.target).value"
+                />
+            </label>
+
+            @if (invoiceLineItems.length > 0) {
+            <div class="full-width invoice-edit-line-items">
+                <p class="label">Line Items</p>
+
+                @for (item of invoiceLineItems; track $index) {
+                <div class="invoice-edit-line-row">
+                    <label>
+                        <span>Product</span>
+                        <input
+                            type="text"
+                            [value]="item.productName"
+                            (input)="item.productName = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Color</span>
+                        <input
+                            type="text"
+                            [value]="item.color"
+                            (input)="item.color = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Size</span>
+                        <input
+                            type="text"
+                            [value]="item.size"
+                            (input)="item.size = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Quantity</span>
+                        <input
+                            type="text"
+                            [value]="item.quantity"
+                            (input)="item.quantity = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Unit Price</span>
+                        <input
+                            type="number"
+                            min="0"
+                            [value]="item.unitPrice"
+                            (input)="updateInvoiceLineItemAmount($index, 'unitPrice', +$any($event.target).value)"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Line Total</span>
+                        <input
+                            type="number"
+                            min="0"
+                            [value]="item.lineTotal"
+                            (input)="updateInvoiceLineItemAmount($index, 'lineTotal', +$any($event.target).value)"
+                        />
+                    </label>
+                </div>
+                }
+            </div>
+            }
+
+            <label class="full-width">
+                <span>Notes</span>
+                <textarea
+                    rows="3"
+                    [value]="invoiceForm.notes"
+                    (input)="invoiceForm.notes = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSavingInvoice"
+                (click)="saveInvoice()"
+            >
+                {{ isSavingInvoice ? 'Saving...' : 'Save Invoice' }}
+            </button>
+        </div>
+    </section>
     }
 
     <section class="invoice-list">
@@ -104,6 +273,7 @@
             }
 
             <div class="card-actions">
+                <button type="button" class="secondary-button" (click)="openEditForm(invoice)">Edit</button>
                 <button type="button" class="secondary-button" (click)="downloadInvoicePdf(invoice)">Download PDF</button>
                 <button
                     type="button"

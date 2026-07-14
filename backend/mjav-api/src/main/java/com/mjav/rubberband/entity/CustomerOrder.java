@@ -79,24 +79,48 @@ public class CustomerOrder {
         return customerId;
     }
 
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
+    }
+
     public Long getQuotationId() {
         return quotationId;
+    }
+
+    public void setQuotationId(Long quotationId) {
+        this.quotationId = quotationId;
     }
 
     public String getOrderNumber() {
         return orderNumber;
     }
 
+    public void setOrderNumber(String orderNumber) {
+        this.orderNumber = orderNumber;
+    }
+
     public String getProductsOrdered() {
         return productsOrdered;
+    }
+
+    public void setProductsOrdered(String productsOrdered) {
+        this.productsOrdered = productsOrdered;
     }
 
     public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
     public String getCurrency() {
         return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
     }
 
     public OrderStatus getStatus() {
@@ -111,6 +135,10 @@ public class CustomerOrder {
         return deliveryNotes;
     }
 
+    public void setDeliveryNotes(String deliveryNotes) {
+        this.deliveryNotes = deliveryNotes;
+    }
+
     public List<OrderLineItem> getLineItems() {
         return Collections.unmodifiableList(lineItems);
     }
@@ -118,6 +146,12 @@ public class CustomerOrder {
     public void addLineItem(OrderLineItem lineItem) {
         lineItem.setOrder(this);
         lineItems.add(lineItem);
+    }
+
+    public void replaceLineItems(List<OrderLineItem> replacementLineItems) {
+        lineItems.clear();
+
+        replacementLineItems.forEach(this::addLineItem);
     }
 
     public List<OrderStatusHistory> getStatusHistory() {

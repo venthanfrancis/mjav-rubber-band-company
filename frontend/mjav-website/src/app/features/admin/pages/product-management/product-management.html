@@ -170,8 +170,29 @@
                 </div>
             </div>
 
+            @if (isProductExpanded(product)) {
+            <div class="product-extra-details">
+                <div>
+                    <p class="label">Public Product URL</p>
+                    <strong>/products/{{ product.slug }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Image URL</p>
+                    <strong>{{ product.imageUrl || 'Not added' }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Full Description</p>
+                    <strong>{{ product.description }}</strong>
+                </div>
+            </div>
+            }
+
             <div class="card-actions">
-                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button" (click)="toggleProductDetails(product)">
+                    {{ isProductExpanded(product) ? 'Hide Details' : 'View' }}
+                </button>
                 <button type="button" class="secondary-button" (click)="openEditForm(product)">Edit</button>
                 <button type="button" class="primary-button" (click)="toggleProductStatus(product)">
                     {{ product.active ? 'Deactivate' : 'Activate' }}

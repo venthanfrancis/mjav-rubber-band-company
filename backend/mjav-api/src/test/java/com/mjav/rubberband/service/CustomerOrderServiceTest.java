@@ -5,6 +5,7 @@ import com.mjav.rubberband.dto.CreateOrderLineItemDto;
 import com.mjav.rubberband.dto.OrderResponseDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.CustomerOrder;
+import com.mjav.rubberband.entity.OrderLineItem;
 import com.mjav.rubberband.entity.OrderStatus;
 import com.mjav.rubberband.entity.Quotation;
 import com.mjav.rubberband.entity.QuotationLineItem;
@@ -301,6 +302,77 @@ class CustomerOrderServiceTest {
         verify(customerOrderRepository).save(order);
     }
 
+    @Test
+    void updateOrderForAdminUpdatesFieldsAndReplacesLineItems() {
+        Customer customer = new Customer(
+                new User("Raj Kumar", "raj@maplepackaging.ca", "encoded-password", UserRole.CUSTOMER),
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        Quotation quotation = new Quotation(
+                25L,
+                10L,
+                "QT-2026-009",
+                "Natural Rubber Band - 4 tons",
+                new BigDecimal("1800.00"),
+                "CAD",
+                QuotationStatus.ACCEPTED,
+                "Accepted quotation.");
+
+        CustomerOrder order = new CustomerOrder(
+                25L,
+                109L,
+                "ORD-2026-009",
+                "Natural Rubber Band - 4 tons",
+                new BigDecimal("1800.00"),
+                "CAD",
+                OrderStatus.CONFIRMED,
+                "Original delivery notes.");
+
+        order.addLineItem(new OrderLineItem(
+                "Natural Rubber Band",
+                "Natural",
+                "Large",
+                "4 tons",
+                new BigDecimal("450.00"),
+                new BigDecimal("1800.00")));
+
+        CreateOrderRequestDto requestDto = new CreateOrderRequestDto();
+
+        ReflectionTestUtils.setField(order, "id", 209L);
+        ReflectionTestUtils.setField(quotation, "id", 109L);
+        ReflectionTestUtils.setField(requestDto, "customerId", 25L);
+        ReflectionTestUtils.setField(requestDto, "quotationId", 109L);
+        ReflectionTestUtils.setField(requestDto, "orderNumber", "ORD-2026-009-REV");
+        ReflectionTestUtils.setField(requestDto, "productsOrdered", "Red Rubber Band - 6 tons");
+        ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2700.00"));
+        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "status", OrderStatus.PROCESSING);
+        ReflectionTestUtils.setField(requestDto, "deliveryNotes", "Updated delivery notes.");
+        ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createUpdatedLineItemDto()));
+
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(quotationRepository.findById(109L)).thenReturn(Optional.of(quotation));
+        when(customerOrderRepository.findById(209L)).thenReturn(Optional.of(order));
+        when(customerOrderRepository.save(order)).thenReturn(order);
+
+        OrderResponseDto response = customerOrderService.updateOrderForAdmin(209L, requestDto);
+
+        assertEquals("ORD-2026-009-REV", response.getOrderNumber());
+        assertEquals("Red Rubber Band - 6 tons", response.getProductsOrdered());
+        assertEquals(new BigDecimal("2700.00"), response.getTotalAmount());
+        assertEquals(OrderStatus.PROCESSING, response.getStatus());
+        assertEquals("Updated delivery notes.", response.getDeliveryNotes());
+        assertEquals(1, response.getLineItems().size());
+        assertEquals("Red Rubber Band", response.getLineItems().get(0).getProductName());
+        assertEquals(new BigDecimal("2700.00"), response.getLineItems().get(0).getLineTotal());
+        assertEquals(1, response.getStatusHistory().size());
+        assertEquals(OrderStatus.PROCESSING, response.getStatusHistory().get(0).getStatus());
+        assertEquals("Order updated by admin.", response.getStatusHistory().get(0).getNote());
+
+        verify(customerOrderRepository).save(order);
+    }
+
     private CreateOrderLineItemDto createLineItemDto() {
         CreateOrderLineItemDto lineItemDto = new CreateOrderLineItemDto();
 
@@ -310,6 +382,19 @@ class CustomerOrderServiceTest {
         ReflectionTestUtils.setField(lineItemDto, "quantity", "5 tons");
         ReflectionTestUtils.setField(lineItemDto, "unitPrice", new BigDecimal("350.00"));
         ReflectionTestUtils.setField(lineItemDto, "lineTotal", new BigDecimal("2100.00"));
+
+        return lineItemDto;
+    }
+
+    private CreateOrderLineItemDto createUpdatedLineItemDto() {
+        CreateOrderLineItemDto lineItemDto = new CreateOrderLineItemDto();
+
+        ReflectionTestUtils.setField(lineItemDto, "productName", "Red Rubber Band");
+        ReflectionTestUtils.setField(lineItemDto, "color", "Red");
+        ReflectionTestUtils.setField(lineItemDto, "size", "Large");
+        ReflectionTestUtils.setField(lineItemDto, "quantity", "6 tons");
+        ReflectionTestUtils.setField(lineItemDto, "unitPrice", new BigDecimal("450.00"));
+        ReflectionTestUtils.setField(lineItemDto, "lineTotal", new BigDecimal("2700.00"));
 
         return lineItemDto;
     }

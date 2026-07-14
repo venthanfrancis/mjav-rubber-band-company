@@ -1,6 +1,7 @@
 package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
+import com.mjav.rubberband.dto.CustomerEnquiryRequestDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.entity.Customer;
@@ -97,6 +98,63 @@ class EnquiryServiceTest {
         assertEquals("Need monthly wholesale supply.", response.getMessage());
         assertEquals(1, response.getProductItems().size());
         assertEquals("Natural Rubber Band", response.getProductItems().get(0).getProductName());
+        assertEquals(EnquiryStatus.NEW, response.getStatus());
+    }
+
+    @Test
+    void createCurrentCustomerEnquiryLinksLoggedInCustomer() {
+        User user = new User(
+                "Raj Kumar",
+                "raj@maplepackaging.ca",
+                "encoded-password",
+                UserRole.CUSTOMER);
+
+        Customer customer = new Customer(
+                user,
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        CustomerEnquiryRequestDto requestDto = new CustomerEnquiryRequestDto();
+
+        ReflectionTestUtils.setField(user, "id", 15L);
+        ReflectionTestUtils.setField(customer, "id", 25L);
+        customer.setPhone("416-555-0199");
+        ReflectionTestUtils.setField(requestDto, "productsRequired", "Natural Rubber Band - 5 tons");
+        ReflectionTestUtils.setField(requestDto, "message", "Need repeat monthly supply.");
+        ReflectionTestUtils.setField(
+                requestDto,
+                "productItems",
+                java.util.List.of(createProductItemDto()));
+
+        when(userRepository.findByEmail("raj@maplepackaging.ca")).thenReturn(Optional.of(user));
+        when(customerRepository.findByUser(user)).thenReturn(Optional.of(customer));
+        when(enquiryRepository.save(any(Enquiry.class)))
+                .thenAnswer(invocation -> {
+                    Enquiry savedEnquiry = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedEnquiry, "id", 11L);
+                    return savedEnquiry;
+                });
+
+        EnquiryResponseDto response = enquiryService.createCurrentCustomerEnquiry(
+                "raj@maplepackaging.ca",
+                requestDto);
+
+        ArgumentCaptor<Enquiry> enquiryCaptor = ArgumentCaptor.forClass(Enquiry.class);
+        verify(enquiryRepository).save(enquiryCaptor.capture());
+
+        Enquiry savedEnquiry = enquiryCaptor.getValue();
+
+        assertEquals(25L, savedEnquiry.getCustomerId());
+        assertEquals("Raj Kumar", savedEnquiry.getFullName());
+        assertEquals("Maple Packaging Ltd", savedEnquiry.getCompanyName());
+        assertEquals("raj@maplepackaging.ca", savedEnquiry.getEmailAddress());
+        assertEquals("416-555-0199", savedEnquiry.getPhoneNumber());
+        assertEquals("Wholesaler", savedEnquiry.getCompanyType());
+        assertEquals("Natural Rubber Band - 5 tons", savedEnquiry.getProductsRequired());
+        assertEquals(1, savedEnquiry.getProductItems().size());
+
+        assertEquals(11L, response.getId());
+        assertEquals(25L, response.getCustomerId());
         assertEquals(EnquiryStatus.NEW, response.getStatus());
     }
 
@@ -203,6 +261,69 @@ class EnquiryServiceTest {
         verify(passwordEncoder, never()).encode(anyString());
         verify(userRepository, never()).save(any(User.class));
         verify(customerRepository, never()).save(any(Customer.class));
+    }
+
+    @Test
+    void linkEnquiryToCustomerForAdminLinksExistingCustomer() {
+        Enquiry enquiry = new Enquiry(
+                "Raj Kumar",
+                "Maple Packaging Ltd",
+                "raj@maplepackaging.ca",
+                "416-555-0199",
+                "Wholesaler",
+                "Natural Rubber Band - 3 tons",
+                "Need monthly wholesale supply.");
+
+        Customer customer = new Customer(
+                new User("Raj Kumar", "raj@maplepackaging.ca", "encoded-password", UserRole.CUSTOMER),
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        ReflectionTestUtils.setField(enquiry, "id", 10L);
+        ReflectionTestUtils.setField(customer, "id", 25L);
+
+        when(enquiryRepository.findById(10L)).thenReturn(Optional.of(enquiry));
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(enquiryRepository.save(enquiry)).thenReturn(enquiry);
+
+        EnquiryResponseDto response = enquiryService.linkEnquiryToCustomerForAdmin(10L, 25L);
+
+        assertEquals(25L, response.getCustomerId());
+        assertEquals(EnquiryStatus.IN_REVIEW, response.getStatus());
+        assertEquals(25L, enquiry.getCustomerId());
+
+        verify(enquiryRepository).save(enquiry);
+    }
+
+    @Test
+    void linkEnquiryToCustomerForAdminRejectsDifferentLinkedCustomer() {
+        Enquiry enquiry = new Enquiry(
+                "Raj Kumar",
+                "Maple Packaging Ltd",
+                "raj@maplepackaging.ca",
+                "416-555-0199",
+                "Wholesaler",
+                "Natural Rubber Band - 3 tons",
+                "Need monthly wholesale supply.");
+
+        Customer customer = new Customer(
+                new User("Priya Shah", "priya@packaging.ca", "encoded-password", UserRole.CUSTOMER),
+                "Metro Packaging Ltd",
+                "Distributor");
+
+        ReflectionTestUtils.setField(enquiry, "customerId", 25L);
+        ReflectionTestUtils.setField(customer, "id", 30L);
+
+        when(enquiryRepository.findById(10L)).thenReturn(Optional.of(enquiry));
+        when(customerRepository.findById(30L)).thenReturn(Optional.of(customer));
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> enquiryService.linkEnquiryToCustomerForAdmin(10L, 30L));
+
+        assertEquals("Enquiry is already linked to another customer", exception.getMessage());
+
+        verify(enquiryRepository, never()).save(any(Enquiry.class));
     }
 
     private CreateEnquiryRequestDto createRequestDto() {

@@ -11,7 +11,9 @@
             <span>Total quotations</span>
         </div>
 
-        <button type="button">Create Quotation</button>
+        <button type="button" disabled title="Create quotations from Enquiry Management after reviewing an enquiry.">
+            Create Quotation
+        </button>
     </div>
 
     @if (isLoading) {
@@ -106,6 +108,144 @@
     </section>
     }
 
+    @if (editFormQuotation) {
+    <section class="order-panel">
+        <div class="order-header">
+            <div>
+                <p class="label">Edit Quotation</p>
+                <h3>{{ editFormQuotation.quotationNumber }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeEditForm()">
+                Cancel
+            </button>
+        </div>
+
+        <div class="order-grid">
+            <label>
+                <span>Quotation Number</span>
+                <input
+                    type="text"
+                    [value]="quotationForm.quotationNumber"
+                    (input)="quotationForm.quotationNumber = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Total Amount</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="quotationForm.totalAmount"
+                    (input)="quotationForm.totalAmount = +$any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Currency</span>
+                <select
+                    [value]="quotationForm.currency"
+                    (change)="quotationForm.currency = $any($event.target).value"
+                >
+                    <option value="CAD">CAD</option>
+                    <option value="USD">USD</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Status</span>
+                <select
+                    [value]="quotationForm.status"
+                    (change)="quotationForm.status = $any($event.target).value"
+                >
+                    @for (status of statusOptions; track status) {
+                    <option [value]="status">{{ formatStatus(status) }}</option>
+                    }
+                </select>
+            </label>
+
+            <label class="full-width">
+                <span>Products Quoted</span>
+                <textarea
+                    rows="4"
+                    [value]="quotationForm.productsQuoted"
+                    (input)="quotationForm.productsQuoted = $any($event.target).value"
+                ></textarea>
+            </label>
+
+            @if ((quotationForm.lineItems?.length || 0) > 0) {
+            <div class="quotation-edit-line-items full-width">
+                <div class="quote-line-heading">
+                    <span>Product</span>
+                    <span>Color</span>
+                    <span>Size</span>
+                    <span>Quantity</span>
+                    <span>Unit Price</span>
+                    <span>Line Total</span>
+                </div>
+
+                @for (item of quotationForm.lineItems; track $index) {
+                <div class="quotation-edit-line-row">
+                    <input
+                        type="text"
+                        [value]="item.productName"
+                        (input)="item.productName = $any($event.target).value"
+                    />
+                    <input
+                        type="text"
+                        [value]="item.color"
+                        (input)="item.color = $any($event.target).value"
+                    />
+                    <input
+                        type="text"
+                        [value]="item.size"
+                        (input)="item.size = $any($event.target).value"
+                    />
+                    <input
+                        type="text"
+                        [value]="item.quantity"
+                        (input)="item.quantity = $any($event.target).value"
+                    />
+                    <input
+                        type="number"
+                        min="0"
+                        [value]="item.unitPrice"
+                        (input)="updateQuotationLineItemAmount($index, 'unitPrice', +$any($event.target).value)"
+                    />
+                    <input
+                        type="number"
+                        min="0"
+                        [value]="item.lineTotal"
+                        (input)="updateQuotationLineItemAmount($index, 'lineTotal', +$any($event.target).value)"
+                    />
+                </div>
+                }
+            </div>
+            }
+
+            <label class="full-width">
+                <span>Notes</span>
+                <textarea
+                    rows="3"
+                    [value]="quotationForm.notes"
+                    (input)="quotationForm.notes = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSavingQuotation"
+                (click)="saveQuotation()"
+            >
+                {{ isSavingQuotation ? 'Saving...' : 'Save Quotation' }}
+            </button>
+        </div>
+    </section>
+    }
+
     <section class="quotation-list">
         @for (quote of quotations; track quote.id) {
         <article class="quote-card">
@@ -154,7 +294,7 @@
                 </label>
             </div>
 
-            @if (hasLineItems(quote)) {
+            @if (isQuotationExpanded(quote) && hasLineItems(quote)) {
             <div class="quote-line-items">
                 <div class="quote-line-heading">
                     <span>Product</span>
@@ -174,14 +314,20 @@
             </div>
             }
 
+            @if (isQuotationExpanded(quote)) {
             <div class="quote-notes">
                 <p class="label">Notes</p>
                 <strong>{{ quote.notes || 'No notes added.' }}</strong>
             </div>
+            }
 
             <div class="card-actions">
-                <button type="button" class="secondary-button">View</button>
-                <button type="button" class="secondary-button">Edit</button>
+                <button type="button" class="secondary-button" (click)="toggleQuotationDetails(quote)">
+                    {{ isQuotationExpanded(quote) ? 'Hide Details' : 'View' }}
+                </button>
+                <button type="button" class="secondary-button" (click)="openEditForm(quote)">
+                    Edit
+                </button>
                 <button
                     type="button"
                     class="primary-button"

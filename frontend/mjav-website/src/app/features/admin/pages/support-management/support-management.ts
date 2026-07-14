@@ -1,5 +1,9 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { AdminService, AdminSupportMessage } from '../../../../core/services/admin';
+import {
+  AdminService,
+  AdminSupportMessage,
+  CreateAdminSupportMessageRequest,
+} from '../../../../core/services/admin';
 
 @Component({
   selector: 'app-support-management',
@@ -12,6 +16,10 @@ export class SupportManagement implements OnInit {
   isLoading = true;
   errorMessage = '';
   successMessage = '';
+  actionErrorMessage = '';
+  isMessageFormOpen = false;
+  isSendingMessage = false;
+  messageForm: CreateAdminSupportMessageRequest = this.createEmptyMessageForm();
   statusOptions = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 
   constructor(
@@ -33,6 +41,55 @@ export class SupportManagement implements OnInit {
       error: () => {
         this.errorMessage = 'Unable to load support messages.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
+  }
+
+  openMessageForm(): void {
+    this.isMessageFormOpen = true;
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+    this.messageForm = this.createEmptyMessageForm();
+  }
+
+  closeMessageForm(): void {
+    this.isMessageFormOpen = false;
+    this.isSendingMessage = false;
+    this.messageForm = this.createEmptyMessageForm();
+  }
+
+  sendMessage(): void {
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+
+    if (
+      this.messageForm.customerId <= 0 ||
+      !this.messageForm.subject.trim() ||
+      !this.messageForm.message.trim()
+    ) {
+      this.actionErrorMessage = 'Customer ID, subject, and message are required.';
+      return;
+    }
+
+    this.isSendingMessage = true;
+
+    const request = {
+      customerId: this.messageForm.customerId,
+      subject: this.messageForm.subject.trim(),
+      message: this.messageForm.message.trim(),
+    };
+
+    this.adminService.createSupportMessage(request).subscribe({
+      next: (createdMessage) => {
+        this.messages = [createdMessage, ...this.messages];
+        this.successMessage = `Support message sent to customer ${createdMessage.customerId}.`;
+        this.closeMessageForm();
+        this.changeDetectorRef.detectChanges();
+      },
+      error: (error) => {
+        this.actionErrorMessage = error.error?.message || 'Unable to send support message.';
+        this.isSendingMessage = false;
         this.changeDetectorRef.detectChanges();
       },
     });
@@ -81,5 +138,13 @@ export class SupportManagement implements OnInit {
     }
 
     return 'status-closed';
+  }
+
+  private createEmptyMessageForm(): CreateAdminSupportMessageRequest {
+    return {
+      customerId: 0,
+      subject: '',
+      message: '',
+    };
   }
 }

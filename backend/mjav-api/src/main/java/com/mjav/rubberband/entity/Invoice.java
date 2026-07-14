@@ -81,20 +81,40 @@ public class Invoice {
         return customerId;
     }
 
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
+    }
+
     public Long getOrderId() {
         return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
     }
 
     public String getInvoiceNumber() {
         return invoiceNumber;
     }
 
+    public void setInvoiceNumber(String invoiceNumber) {
+        this.invoiceNumber = invoiceNumber;
+    }
+
     public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
     public String getCurrency() {
         return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
     }
 
     public InvoiceStatus getStatus() {
@@ -109,12 +129,24 @@ public class Invoice {
         return invoiceDate;
     }
 
+    public void setInvoiceDate(LocalDate invoiceDate) {
+        this.invoiceDate = invoiceDate;
+    }
+
     public LocalDate getDueDate() {
         return dueDate;
     }
 
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
     public String getNotes() {
         return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
     }
 
     public List<InvoiceLineItem> getLineItems() {
@@ -124,6 +156,12 @@ public class Invoice {
     public void addLineItem(InvoiceLineItem lineItem) {
         lineItem.setInvoice(this);
         lineItems.add(lineItem);
+    }
+
+    public void replaceLineItems(List<InvoiceLineItem> replacementLineItems) {
+        lineItems.clear();
+
+        replacementLineItems.forEach(this::addLineItem);
     }
 
     public LocalDateTime getCreatedAt() {

@@ -38,6 +38,10 @@
 }
 
 .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
     padding: 22px 24px;
 }
 
@@ -50,6 +54,80 @@
 
 .toolbar span {
     color: #516177;
+}
+
+.toolbar button {
+    padding: 13px 18px;
+    border: 1px solid #e51b2a;
+    border-radius: 6px;
+    background: #e51b2a;
+    color: #ffffff;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.toolbar button:hover {
+    background: #c91522;
+}
+
+.message-form-panel {
+    display: grid;
+    gap: 20px;
+    padding: 26px;
+    border: 1px solid #dbe5e1;
+    border-left: 5px solid #e51b2a;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 35px rgba(8, 33, 63, 0.08);
+}
+
+.form-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.form-header h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.45rem;
+    font-weight: 900;
+}
+
+.message-form-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.5fr) minmax(260px, 1.5fr);
+    gap: 18px;
+}
+
+.message-form-grid label {
+    display: grid;
+    gap: 8px;
+}
+
+.message-form-grid span {
+    color: #08213f;
+    font-weight: 800;
+}
+
+.message-form-grid input,
+.message-form-grid textarea {
+    width: 100%;
+    border: 1px solid #cfd9d3;
+    border-radius: 6px;
+    color: #061f3f;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 14px;
+}
+
+.message-form-grid textarea {
+    resize: vertical;
+}
+
+.full-width {
+    grid-column: 1 / -1;
 }
 
 .message-list {
@@ -128,6 +206,47 @@
     font-weight: 800;
 }
 
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.card-actions button {
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.secondary-button {
+    border: 1px solid #dbe5e1;
+    background: #ffffff;
+    color: #08213f;
+}
+
+.secondary-button:hover {
+    border-color: #e51b2a;
+    color: #e51b2a;
+}
+
+.primary-button {
+    border: 1px solid #e51b2a;
+    background: #e51b2a;
+    color: #ffffff;
+}
+
+.primary-button:hover {
+    background: #c91522;
+}
+
+.primary-button:disabled {
+    border-color: #dbe5e1;
+    background: #f1f5f3;
+    color: #8a98a8;
+    cursor: not-allowed;
+}
+
 .state-card {
     gap: 10px;
 }
@@ -187,12 +306,31 @@
 }
 
 @media (max-width: 700px) {
-    .message-header {
+    .toolbar,
+    .message-header,
+    .form-header,
+    .card-actions {
         align-items: flex-start;
         flex-direction: column;
     }
 
+    .message-form-grid {
+        grid-template-columns: 1fr;
+    }
+
     .status-control {
         max-width: none;
+    }
+
+    .toolbar button,
+    .card-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575px) {
+    .message-form-panel,
+    .message-card {
+        padding: 18px;
     }
 }

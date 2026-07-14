@@ -11,7 +11,9 @@
             <span>Total enquiries awaiting admin action</span>
         </div>
 
-        <button type="button">Export Enquiries</button>
+        <button type="button" [disabled]="enquiries.length === 0" (click)="exportEnquiriesCsv()">
+            Export Enquiries
+        </button>
     </div>
 
     @if (isLoading) {
@@ -51,6 +53,39 @@
                 }
             </select>
         </label>
+
+        @if (!selectedEnquiry.customerId) {
+        <div class="link-customer-panel">
+            <div>
+                <p class="label">Existing Customer</p>
+                <strong>Link this enquiry to an existing customer account.</strong>
+            </div>
+
+            <label>
+                <span>Customer ID</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="linkCustomerId || ''"
+                    (input)="linkCustomerId = +$any($event.target).value"
+                />
+            </label>
+
+            <button
+                type="button"
+                class="secondary-button"
+                [disabled]="linkingEnquiryId === selectedEnquiry.id"
+                (click)="linkToExistingCustomer(selectedEnquiry)"
+            >
+                {{ linkingEnquiryId === selectedEnquiry.id ? 'Linking...' : 'Link Customer' }}
+            </button>
+        </div>
+        } @else {
+        <div class="linked-customer-panel">
+            <p class="label">Linked Customer</p>
+            <strong>Customer ID: {{ selectedEnquiry.customerId }}</strong>
+        </div>
+        }
 
         <div class="review-grid">
             <div>

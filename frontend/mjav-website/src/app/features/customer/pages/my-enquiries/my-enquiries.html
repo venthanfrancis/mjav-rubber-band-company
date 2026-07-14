@@ -11,8 +11,117 @@
             <span>Total enquiries submitted</span>
         </div>
 
-        <a routerLink="/enquiry">Send New Enquiry</a>
+        <button type="button" (click)="openEnquiryForm()">Send New Enquiry</button>
     </div>
+
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (isFormOpen) {
+    <section class="enquiry-form-panel">
+        <div class="form-header">
+            <div>
+                <p class="label">New Enquiry</p>
+                <h3>Request wholesale product support</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeEnquiryForm()">Cancel</button>
+        </div>
+
+        <div class="enquiry-form-grid">
+            <label class="full-width">
+                <span>Products Required</span>
+                <textarea
+                    rows="3"
+                    [value]="enquiryForm.productsRequired"
+                    (input)="enquiryForm.productsRequired = $any($event.target).value"
+                ></textarea>
+            </label>
+
+            <div class="full-width product-form-panel">
+                <div class="product-form-header">
+                    <div>
+                        <p class="label">Products</p>
+                        <strong>Add one or more product requirements.</strong>
+                    </div>
+
+                    <button type="button" class="secondary-button" (click)="addProductItem()">
+                        Add Product
+                    </button>
+                </div>
+
+                @for (item of enquiryForm.productItems; track $index) {
+                <div class="product-form-row">
+                    <label>
+                        <span>Product</span>
+                        <input
+                            type="text"
+                            [value]="item.productName"
+                            (input)="item.productName = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Color</span>
+                        <input
+                            type="text"
+                            [value]="item.color"
+                            (input)="item.color = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Size</span>
+                        <input
+                            type="text"
+                            [value]="item.size"
+                            (input)="item.size = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Quantity</span>
+                        <input
+                            type="text"
+                            [value]="item.quantity"
+                            (input)="item.quantity = $any($event.target).value"
+                        />
+                    </label>
+
+                    <button type="button" class="secondary-button" (click)="removeProductItem($index)">
+                        Remove
+                    </button>
+                </div>
+                }
+            </div>
+
+            <label class="full-width">
+                <span>Message</span>
+                <textarea
+                    rows="4"
+                    [value]="enquiryForm.message"
+                    (input)="enquiryForm.message = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSubmitting"
+                (click)="submitEnquiry()"
+            >
+                {{ isSubmitting ? 'Submitting...' : 'Submit Enquiry' }}
+            </button>
+        </div>
+    </section>
+    }
 
     <section class="enquiry-list">
         @if (isLoading) {
@@ -29,7 +138,7 @@
         <article class="enquiry-card state-card">
             <h3>No enquiries submitted yet</h3>
             <p>Send your first wholesale enquiry and it will appear here.</p>
-            <a routerLink="/enquiry">Send New Enquiry</a>
+            <button type="button" (click)="openEnquiryForm()">Send New Enquiry</button>
         </article>
         } @else {
         @for (enquiry of enquiries; track enquiry.id) {
@@ -63,7 +172,7 @@
                 </div>
             </div>
 
-            @if (hasProductItems(enquiry)) {
+            @if (isEnquiryExpanded(enquiry) && hasProductItems(enquiry)) {
             <div class="product-items">
                 <div class="product-items-heading">
                     <span>Product</span>
@@ -83,13 +192,17 @@
             </div>
             }
 
+            @if (isEnquiryExpanded(enquiry)) {
             <div class="admin-response">
                 <p class="label">Message</p>
                 <span>{{ enquiry.message || 'No additional message added.' }}</span>
             </div>
+            }
 
             <div class="card-actions">
-                <button type="button">View Details</button>
+                <button type="button" (click)="toggleEnquiryDetails(enquiry)">
+                    {{ isEnquiryExpanded(enquiry) ? 'Hide Details' : 'View Details' }}
+                </button>
             </div>
         </article>
         }

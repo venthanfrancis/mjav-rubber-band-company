@@ -10,6 +10,8 @@
             <strong>{{ messages.length }}</strong>
             <span>Total messages</span>
         </div>
+
+        <button type="button" (click)="openMessageForm()">Send Message</button>
     </div>
 
     @if (isLoading) {
@@ -22,6 +24,64 @@
 
     @if (successMessage) {
     <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (isMessageFormOpen) {
+    <section class="message-form-panel">
+        <div class="form-header">
+            <div>
+                <p class="label">Customer Message</p>
+                <h3>Send support update</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeMessageForm()">Cancel</button>
+        </div>
+
+        <div class="message-form-grid">
+            <label>
+                <span>Customer ID</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="messageForm.customerId || ''"
+                    (input)="messageForm.customerId = +$any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Subject</span>
+                <input
+                    type="text"
+                    [value]="messageForm.subject"
+                    (input)="messageForm.subject = $any($event.target).value"
+                />
+            </label>
+
+            <label class="full-width">
+                <span>Message</span>
+                <textarea
+                    rows="4"
+                    [value]="messageForm.message"
+                    (input)="messageForm.message = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSendingMessage"
+                (click)="sendMessage()"
+            >
+                {{ isSendingMessage ? 'Sending...' : 'Send Message' }}
+            </button>
+        </div>
+    </section>
     }
 
     @if (!isLoading && messages.length === 0) {

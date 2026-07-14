@@ -12,6 +12,7 @@ export class MyInvoices implements OnInit {
   isLoading = true;
   errorMessage = '';
   downloadErrorMessage = '';
+  viewErrorMessage = '';
 
   constructor(private customerService: CustomerService) {}
 
@@ -50,6 +51,7 @@ export class MyInvoices implements OnInit {
 
   downloadInvoicePdf(invoice: CustomerInvoice): void {
     this.downloadErrorMessage = '';
+    this.viewErrorMessage = '';
 
     this.customerService.downloadMyInvoicePdf(invoice.id).subscribe({
       next: (pdf) => {
@@ -57,6 +59,20 @@ export class MyInvoices implements OnInit {
       },
       error: () => {
         this.downloadErrorMessage = 'Unable to download invoice PDF right now.';
+      },
+    });
+  }
+
+  viewInvoicePdf(invoice: CustomerInvoice): void {
+    this.viewErrorMessage = '';
+    this.downloadErrorMessage = '';
+
+    this.customerService.downloadMyInvoicePdf(invoice.id).subscribe({
+      next: (pdf) => {
+        this.openPdf(pdf);
+      },
+      error: () => {
+        this.viewErrorMessage = 'Unable to open invoice PDF right now.';
       },
     });
   }
@@ -83,5 +99,18 @@ export class MyInvoices implements OnInit {
     link.download = fileName;
     link.click();
     URL.revokeObjectURL(objectUrl);
+  }
+
+  private openPdf(pdf: Blob): void {
+    const objectUrl = URL.createObjectURL(pdf);
+    const openedWindow = window.open(objectUrl, '_blank', 'noopener');
+
+    if (!openedWindow) {
+      this.viewErrorMessage = 'Your browser blocked the invoice preview. Please use Download PDF instead.';
+      URL.revokeObjectURL(objectUrl);
+      return;
+    }
+
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
   }
 }

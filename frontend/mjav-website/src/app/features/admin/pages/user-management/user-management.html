@@ -11,7 +11,9 @@
             <span>Total system users</span>
         </div>
 
-        <button type="button">Create User</button>
+        <button type="button" (click)="openCreateUserForm()">
+            Create User
+        </button>
     </div>
 
     @if (isLoading) {
@@ -20,6 +22,111 @@
 
     @if (errorMessage) {
     <p class="state-message error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (isUserFormOpen) {
+    <section class="user-form-panel">
+        <div class="form-header">
+            <div>
+                <p class="label">Create User</p>
+                <h3>New Portal Account</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeCreateUserForm()">Cancel</button>
+        </div>
+
+        <div class="user-form-grid">
+            <label>
+                <span>Full Name</span>
+                <input
+                    type="text"
+                    [value]="userForm.fullName"
+                    (input)="userForm.fullName = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Email</span>
+                <input
+                    type="email"
+                    [value]="userForm.email"
+                    (input)="userForm.email = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Password</span>
+                <input
+                    type="password"
+                    [value]="userForm.password"
+                    (input)="userForm.password = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Role</span>
+                <select [value]="userForm.role" (change)="userForm.role = $any($event.target).value">
+                    @for (role of roleOptions; track role) {
+                    <option [value]="role">{{ role }}</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSavingUser"
+                (click)="createUser()"
+            >
+                {{ isSavingUser ? 'Creating...' : 'Create User' }}
+            </button>
+        </div>
+    </section>
+    }
+
+    @if (roleFormUser) {
+    <section class="user-form-panel">
+        <div class="form-header">
+            <div>
+                <p class="label">Change Role</p>
+                <h3>{{ roleFormUser.fullName }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeRoleForm()">Cancel</button>
+        </div>
+
+        <div class="user-form-grid compact">
+            <label>
+                <span>Role</span>
+                <select [value]="roleForm.role" (change)="roleForm.role = $any($event.target).value">
+                    @for (role of roleOptions; track role) {
+                    <option [value]="role">{{ role }}</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isUpdatingRole"
+                (click)="updateUserRole()"
+            >
+                {{ isUpdatingRole ? 'Updating...' : 'Update Role' }}
+            </button>
+        </div>
+    </section>
     }
 
     <section class="user-list">
@@ -54,10 +161,49 @@
                 </div>
             </div>
 
+            @if (isUserExpanded(user)) {
+            <div class="user-extra-details">
+                <div>
+                    <p class="label">User ID</p>
+                    <strong>{{ user.userId }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Access Level</p>
+                    <strong>{{ user.role }} portal access</strong>
+                </div>
+
+                <div>
+                    <p class="label">Account State</p>
+                    <strong>{{ getStatusLabel(user.active) }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Sign-in Email</p>
+                    <strong>{{ user.email }}</strong>
+                </div>
+            </div>
+            }
+
             <div class="card-actions">
-                <button type="button" class="secondary-button">View</button>
-                <button type="button" class="secondary-button">Change Role</button>
-                <button type="button" class="primary-button">Disable User</button>
+                <button type="button" class="secondary-button" (click)="toggleUserDetails(user)">
+                    {{ isUserExpanded(user) ? 'Hide Details' : 'View' }}
+                </button>
+                <button type="button" class="secondary-button" (click)="openRoleForm(user)">
+                    Change Role
+                </button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="isUpdatingStatus(user)"
+                    (click)="toggleUserStatus(user)"
+                >
+                    @if (isUpdatingStatus(user)) {
+                    Updating...
+                    } @else {
+                    {{ user.active ? 'Disable User' : 'Enable User' }}
+                    }
+                </button>
             </div>
         </article>
         }

@@ -1,5 +1,6 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.AdminSupportMessageRequestDto;
 import com.mjav.rubberband.dto.SupportMessageResponseDto;
 import com.mjav.rubberband.dto.InvoiceResponseDto;
 import com.mjav.rubberband.entity.InvoiceStatus;
@@ -134,6 +135,42 @@ class SupportMessageServiceTest {
                         && message.getSubject().equals("Payment reminder for INV-2026-002")
                         && message.getMessage().contains("CAD 2100.00")
                         && message.getMessage().contains("2026-08-10")));
+    }
+
+    @Test
+    void createMessageForAdminCreatesCustomerVisibleMessage() {
+        Customer customer = new Customer(
+                new User("Raj Kumar", "raj@maplepackaging.ca", "encoded-password", UserRole.CUSTOMER),
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        AdminSupportMessageRequestDto requestDto = new AdminSupportMessageRequestDto();
+
+        ReflectionTestUtils.setField(customer, "id", 25L);
+        ReflectionTestUtils.setField(requestDto, "customerId", 25L);
+        ReflectionTestUtils.setField(requestDto, "subject", "Order update");
+        ReflectionTestUtils.setField(requestDto, "message", "Your bulk order is being prepared for dispatch.");
+
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(supportMessageRepository.save(any(SupportMessage.class)))
+                .thenAnswer(invocation -> {
+                    SupportMessage savedMessage = invocation.getArgument(0);
+                    ReflectionTestUtils.setField(savedMessage, "id", 402L);
+                    return savedMessage;
+                });
+
+        SupportMessageResponseDto response = supportMessageService.createMessageForAdmin(requestDto);
+
+        assertEquals(402L, response.getId());
+        assertEquals(25L, response.getCustomerId());
+        assertEquals("Order update", response.getSubject());
+        assertEquals("Your bulk order is being prepared for dispatch.", response.getMessage());
+        assertEquals(SupportMessageStatus.OPEN, response.getStatus());
+
+        verify(supportMessageRepository).save(argThat(message ->
+                message.getCustomerId().equals(25L)
+                        && message.getSubject().equals("Order update")
+                        && message.getMessage().equals("Your bulk order is being prepared for dispatch.")));
     }
 
     @Test

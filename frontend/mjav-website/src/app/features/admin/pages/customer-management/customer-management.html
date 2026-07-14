@@ -11,7 +11,9 @@
             <span>Total customers</span>
         </div>
 
-        <button type="button">Add Customer</button>
+        <button type="button" disabled title="Create customers from Enquiry Management after reviewing a wholesale enquiry.">
+            Add Customer
+        </button>
     </div>
 
     @if (isLoading) {
@@ -20,6 +22,72 @@
 
     @if (errorMessage) {
     <p class="state-message error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (actionErrorMessage) {
+    <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (isCustomerFormOpen && selectedCustomer) {
+    <section class="customer-form-panel">
+        <div class="customer-detail-header">
+            <div>
+                <p class="label">Manage Account</p>
+                <h3>{{ selectedCustomer.companyName }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeCustomerForm()">Cancel</button>
+        </div>
+
+        <div class="customer-form-grid">
+            <label>
+                <span>Company Name</span>
+                <input
+                    type="text"
+                    [value]="customerForm.companyName"
+                    (input)="customerForm.companyName = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Company Type</span>
+                <select
+                    [value]="customerForm.companyType"
+                    (change)="customerForm.companyType = $any($event.target).value"
+                >
+                    <option value="Wholesaler">Wholesaler</option>
+                    <option value="Distributor">Distributor</option>
+                    <option value="Packaging Business">Packaging Business</option>
+                    <option value="Industrial Buyer">Industrial Buyer</option>
+                    <option value="Manufacturing Unit">Manufacturing Unit</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Phone</span>
+                <input
+                    type="text"
+                    [value]="customerForm.phone"
+                    (input)="customerForm.phone = $any($event.target).value"
+                />
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSavingCustomer"
+                (click)="saveCustomer()"
+            >
+                {{ isSavingCustomer ? 'Saving...' : 'Save Customer' }}
+            </button>
+        </div>
+    </section>
     }
 
     <section class="customer-list">
@@ -66,7 +134,21 @@
             <div class="card-actions">
                 <button type="button" class="secondary-button" (click)="viewCustomer(customer)">View</button>
                 <button type="button" class="secondary-button" (click)="viewCustomer(customer)">History</button>
-                <button type="button" class="primary-button">Manage Account</button>
+                <button type="button" class="secondary-button" (click)="openCustomerForm(customer)">
+                    Manage Account
+                </button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="isUpdatingStatus(customer)"
+                    (click)="toggleCustomerStatus(customer)"
+                >
+                    @if (isUpdatingStatus(customer)) {
+                    Updating...
+                    } @else {
+                    {{ customer.active ? 'Deactivate' : 'Activate' }}
+                    }
+                </button>
             </div>
         </article>
         }

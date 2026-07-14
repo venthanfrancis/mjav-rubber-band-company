@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,6 +41,13 @@ public class AdminOrderController {
     @GetMapping("/{orderId}")
     public OrderResponseDto getOrderById(@PathVariable Long orderId) {
         return customerOrderService.getOrderByIdForAdmin(orderId);
+    }
+
+    @PutMapping("/{orderId}")
+    public OrderResponseDto updateOrder(
+            @PathVariable Long orderId,
+            @Valid @RequestBody CreateOrderRequestDto requestDto) {
+        return customerOrderService.updateOrderForAdmin(orderId, requestDto);
     }
 
     @PatchMapping("/{orderId}/status")

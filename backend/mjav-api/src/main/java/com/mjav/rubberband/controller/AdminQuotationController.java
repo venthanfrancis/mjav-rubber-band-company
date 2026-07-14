@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,6 +41,13 @@ public class AdminQuotationController {
     @GetMapping("/{quotationId}")
     public QuotationResponseDto getQuotationById(@PathVariable Long quotationId) {
         return quotationService.getQuotationByIdForAdmin(quotationId);
+    }
+
+    @PutMapping("/{quotationId}")
+    public QuotationResponseDto updateQuotation(
+            @PathVariable Long quotationId,
+            @Valid @RequestBody CreateQuotationRequestDto requestDto) {
+        return quotationService.updateQuotationForAdmin(quotationId, requestDto);
     }
 
     @PatchMapping("/{quotationId}/status")

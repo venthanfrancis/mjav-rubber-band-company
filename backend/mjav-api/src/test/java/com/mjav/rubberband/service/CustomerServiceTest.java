@@ -1,6 +1,8 @@
 package com.mjav.rubberband.service;
 
+import com.mjav.rubberband.dto.AdminCustomerResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
+import com.mjav.rubberband.dto.UpdateCustomerRequestDto;
 import com.mjav.rubberband.entity.Customer;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
@@ -125,5 +127,123 @@ class CustomerServiceTest {
         assertEquals("Canada", response.getCountry());
         assertTrue(response.isActive());
         assertEquals(createdAt, response.getCreatedAt());
+    }
+
+    @Test
+    void updateCustomerForAdminUpdatesCompanyProfileFields() {
+        User user = new User(
+                "Raj Kumar",
+                "raj@maplepackaging.ca",
+                "encoded-password",
+                UserRole.CUSTOMER);
+
+        Customer customer = new Customer(
+                user,
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        UpdateCustomerRequestDto requestDto = new UpdateCustomerRequestDto();
+
+        ReflectionTestUtils.setField(user, "id", 15L);
+        ReflectionTestUtils.setField(customer, "id", 25L);
+        ReflectionTestUtils.setField(requestDto, "companyName", " Maple Distribution Ltd ");
+        ReflectionTestUtils.setField(requestDto, "companyType", " Distributor ");
+        ReflectionTestUtils.setField(requestDto, "phone", " 416-555-0101 ");
+        ReflectionTestUtils.setField(requestDto, "addressLine1", " 200 Supply Road ");
+        ReflectionTestUtils.setField(requestDto, "city", " Toronto ");
+        ReflectionTestUtils.setField(requestDto, "province", " ON ");
+        ReflectionTestUtils.setField(requestDto, "postalCode", " M5V 1A1 ");
+        ReflectionTestUtils.setField(requestDto, "country", " Canada ");
+
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(customerRepository.save(customer)).thenReturn(customer);
+
+        AdminCustomerResponseDto response = customerService.updateCustomerForAdmin(25L, requestDto);
+
+        assertEquals(25L, response.getCustomerId());
+        assertEquals("Maple Distribution Ltd", response.getCompanyName());
+        assertEquals("Distributor", response.getCompanyType());
+        assertEquals("416-555-0101", response.getPhone());
+        assertEquals("Raj Kumar", response.getContactPerson());
+
+        verify(customerRepository).save(customer);
+    }
+
+    @Test
+    void updateCurrentCustomerProfileUpdatesLoggedInCustomerOnly() {
+        User user = new User(
+                "Raj Kumar",
+                "raj@maplepackaging.ca",
+                "encoded-password",
+                UserRole.CUSTOMER);
+
+        Customer customer = new Customer(
+                user,
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        UpdateCustomerRequestDto requestDto = new UpdateCustomerRequestDto();
+
+        ReflectionTestUtils.setField(user, "id", 15L);
+        ReflectionTestUtils.setField(customer, "id", 25L);
+        ReflectionTestUtils.setField(requestDto, "companyName", " Maple Distribution Ltd ");
+        ReflectionTestUtils.setField(requestDto, "companyType", " Distributor ");
+        ReflectionTestUtils.setField(requestDto, "phone", " 416-555-0101 ");
+        ReflectionTestUtils.setField(requestDto, "addressLine1", " 200 Supply Road ");
+        ReflectionTestUtils.setField(requestDto, "addressLine2", " Unit 4 ");
+        ReflectionTestUtils.setField(requestDto, "city", " Toronto ");
+        ReflectionTestUtils.setField(requestDto, "province", " ON ");
+        ReflectionTestUtils.setField(requestDto, "postalCode", " M5V 1A1 ");
+        ReflectionTestUtils.setField(requestDto, "country", " Canada ");
+
+        when(userRepository.findByEmail("raj@maplepackaging.ca")).thenReturn(Optional.of(user));
+        when(customerRepository.findByUser(user)).thenReturn(Optional.of(customer));
+        when(customerRepository.save(customer)).thenReturn(customer);
+
+        CustomerResponseDto response = customerService.updateCurrentCustomerProfile(
+                "raj@maplepackaging.ca",
+                requestDto);
+
+        assertEquals(25L, response.getId());
+        assertEquals("Maple Distribution Ltd", response.getCompanyName());
+        assertEquals("Distributor", response.getCompanyType());
+        assertEquals("416-555-0101", response.getPhone());
+        assertEquals("200 Supply Road", response.getAddressLine1());
+        assertEquals("Unit 4", response.getAddressLine2());
+        assertEquals("Toronto", response.getCity());
+        assertEquals("ON", response.getProvince());
+        assertEquals("M5V 1A1", response.getPostalCode());
+        assertEquals("Canada", response.getCountry());
+
+        verify(customerRepository).findByUser(user);
+        verify(customerRepository).save(customer);
+        verify(customerRepository, never()).findById(25L);
+    }
+
+    @Test
+    void updateCustomerStatusForAdminChangesActiveFlag() {
+        User user = new User(
+                "Raj Kumar",
+                "raj@maplepackaging.ca",
+                "encoded-password",
+                UserRole.CUSTOMER);
+
+        Customer customer = new Customer(
+                user,
+                "Maple Packaging Ltd",
+                "Wholesaler");
+
+        ReflectionTestUtils.setField(user, "id", 15L);
+        ReflectionTestUtils.setField(customer, "id", 25L);
+
+        when(customerRepository.findById(25L)).thenReturn(Optional.of(customer));
+        when(customerRepository.save(customer)).thenReturn(customer);
+
+        AdminCustomerResponseDto response = customerService.updateCustomerStatusForAdmin(25L, false);
+
+        assertEquals(25L, response.getCustomerId());
+        assertEquals(false, response.isActive());
+
+        verify(customerRepository).save(customer);
     }
 }

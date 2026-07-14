@@ -58,7 +58,7 @@
                 </div>
             </div>
 
-            @if (hasLineItems(order)) {
+            @if (isOrderExpanded(order) && hasLineItems(order)) {
             <div class="order-line-items">
                 <div class="order-line-heading">
                     <span>Product</span>
@@ -78,12 +78,14 @@
             </div>
             }
 
+            @if (isOrderExpanded(order)) {
             <div class="delivery-notes">
                 <p class="label">Delivery Notes</p>
                 <span>{{ order.deliveryNotes || 'No delivery notes added.' }}</span>
             </div>
+            }
 
-            @if (hasTimeline(order)) {
+            @if (isOrderExpanded(order) && hasTimeline(order)) {
             <div class="order-timeline">
                 <p class="label">Order Timeline</p>
 
@@ -101,7 +103,9 @@
             }
 
             <div class="order-actions">
-                <button type="button">View Order Details</button>
+                <button type="button" (click)="toggleOrderDetails(order)">
+                    {{ isOrderExpanded(order) ? 'Hide Order Details' : 'View Order Details' }}
+                </button>
             </div>
         </article>
         }

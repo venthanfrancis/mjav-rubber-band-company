@@ -1,6 +1,7 @@
 package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
+import com.mjav.rubberband.controller.AdminEnquiryController;
 import com.mjav.rubberband.controller.AdminSupportMessageController;
 import com.mjav.rubberband.controller.AuthController;
 import com.mjav.rubberband.controller.CustomerController;
@@ -47,6 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = {
         AdminCustomerController.class,
+        AdminEnquiryController.class,
         AdminSupportMessageController.class,
         AuthController.class,
         CustomerController.class,
@@ -201,6 +203,18 @@ class SecurityConfigTest {
     }
 
     @Test
+    void sampleUserEndpointIsNotPublic() throws Exception {
+        mockMvc.perform(get("/api/users/sample-admin"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void sampleCustomerEndpointIsNotPublic() throws Exception {
+        mockMvc.perform(get("/api/customers/sample"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void publicUserCanAccessProductListEndpoint() throws Exception {
         ProductResponseDto product = new ProductResponseDto(
                 1L,
@@ -286,25 +300,25 @@ class SecurityConfigTest {
     @Test
     @WithMockUser(roles = "CUSTOMER")
     void customerUserCannotReadAllEnquiries() throws Exception {
-        mockMvc.perform(get("/api/enquiries"))
+        mockMvc.perform(get("/api/admin/enquiries"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void adminUserCanReadAllEnquiries() throws Exception {
-        when(enquiryService.getAllEnquiries()).thenReturn(List.of());
+        when(enquiryService.getAllEnquiriesForAdmin()).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/enquiries"))
+        mockMvc.perform(get("/api/admin/enquiries"))
                 .andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(roles = "STAFF")
     void staffUserCanReadAllEnquiries() throws Exception {
-        when(enquiryService.getAllEnquiries()).thenReturn(List.of());
+        when(enquiryService.getAllEnquiriesForAdmin()).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/enquiries"))
+        mockMvc.perform(get("/api/admin/enquiries"))
                 .andExpect(status().isOk());
     }
 

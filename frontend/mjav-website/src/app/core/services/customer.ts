@@ -20,6 +20,18 @@ export interface CustomerProfile {
   createdAt: string;
 }
 
+export interface UpdateCustomerProfileRequest {
+  companyName: string;
+  companyType: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  province: string;
+  postalCode: string;
+  country: string;
+}
+
 export interface CustomerEnquiry {
   id: number;
   customerId: number;
@@ -37,6 +49,19 @@ export interface CustomerEnquiry {
 
 export interface CustomerEnquiryProductItem {
   id: number;
+  productName: string;
+  color: string;
+  size: string;
+  quantity: string;
+}
+
+export interface CreateCustomerEnquiryRequest {
+  productsRequired: string;
+  productItems: CreateCustomerEnquiryProductItemRequest[];
+  message: string;
+}
+
+export interface CreateCustomerEnquiryProductItemRequest {
   productName: string;
   color: string;
   size: string;
@@ -150,8 +175,16 @@ export class CustomerService {
     return this.http.get<CustomerProfile>(`${this.apiUrl}/me`);
   }
 
+  updateMyProfile(request: UpdateCustomerProfileRequest): Observable<CustomerProfile> {
+    return this.http.put<CustomerProfile>(`${this.apiUrl}/me`, request);
+  }
+
   getMyEnquiries(): Observable<CustomerEnquiry[]> {
     return this.http.get<CustomerEnquiry[]>(`${this.apiUrl}/me/enquiries`);
+  }
+
+  createEnquiry(request: CreateCustomerEnquiryRequest): Observable<CustomerEnquiry> {
+    return this.http.post<CustomerEnquiry>(`${this.apiUrl}/me/enquiries`, request);
   }
 
   getMyQuotations(): Observable<CustomerQuotation[]> {

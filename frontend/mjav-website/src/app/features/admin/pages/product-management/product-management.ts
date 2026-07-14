@@ -9,6 +9,7 @@ import { AdminProduct, AdminProductRequest, AdminService } from '../../../../cor
 })
 export class ProductManagement implements OnInit {
   products: AdminProduct[] = [];
+  expandedProductIds = new Set<number>();
   isLoading = true;
   errorMessage = '';
   successMessage = '';
@@ -138,6 +139,19 @@ export class ProductManagement implements OnInit {
 
   getFormTitle(): string {
     return this.selectedProduct ? 'Edit Product' : 'Add Product';
+  }
+
+  toggleProductDetails(product: AdminProduct): void {
+    if (this.expandedProductIds.has(product.id)) {
+      this.expandedProductIds.delete(product.id);
+      return;
+    }
+
+    this.expandedProductIds.add(product.id);
+  }
+
+  isProductExpanded(product: AdminProduct): boolean {
+    return this.expandedProductIds.has(product.id);
   }
 
   private createEmptyProductForm(): AdminProductRequest {

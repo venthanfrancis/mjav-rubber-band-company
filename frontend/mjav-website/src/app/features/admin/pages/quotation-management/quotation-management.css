@@ -194,6 +194,37 @@
     color: #08213f;
 }
 
+.quotation-edit-line-items {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.quotation-edit-line-items .quote-line-heading,
+.quotation-edit-line-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(110px, 1fr)) repeat(2, minmax(120px, 1fr));
+    gap: 12px;
+    align-items: center;
+    padding: 14px 16px;
+}
+
+.quotation-edit-line-row {
+    border-top: 1px solid #e8eeee;
+}
+
+.quotation-edit-line-row input {
+    width: 100%;
+    border: 1px solid #cfd9d3;
+    border-radius: 6px;
+    color: #061f3f;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 10px 12px;
+}
+
 .state-message {
     padding: 18px 20px;
     border: 1px solid #dbe5e1;
@@ -280,6 +311,15 @@
 .primary-button:hover,
 .toolbar button:hover {
     background: #c91522;
+}
+
+.toolbar button:disabled,
+.card-actions button:disabled,
+.card-actions button:disabled:hover {
+    border-color: #dbe5e1;
+    background: #f1f5f3;
+    color: #8a98a8;
+    cursor: not-allowed;
 }
 
 .primary-button:disabled {
@@ -383,7 +423,8 @@
         display: none;
     }
 
-    .quote-line-row {
+    .quote-line-row,
+    .quotation-edit-line-row {
         grid-template-columns: 1fr;
         gap: 8px;
     }

@@ -3,6 +3,8 @@ import {
   AdminQuotation,
   AdminService,
   CreateAdminOrderRequest,
+  CreateAdminQuotationLineItemRequest,
+  CreateAdminQuotationRequest,
 } from '../../../../core/services/admin';
 
 @Component({
@@ -13,12 +15,15 @@ import {
 })
 export class QuotationManagement implements OnInit {
   quotations: AdminQuotation[] = [];
+  expandedQuotationIds = new Set<number>();
   isLoading = true;
   errorMessage = '';
   successMessage = '';
   actionErrorMessage = '';
   orderFormQuotation: AdminQuotation | null = null;
+  editFormQuotation: AdminQuotation | null = null;
   isCreatingOrder = false;
+  isSavingQuotation = false;
   orderForm = {
     orderNumber: '',
     productsOrdered: '',
@@ -26,6 +31,7 @@ export class QuotationManagement implements OnInit {
     currency: 'CAD',
     deliveryNotes: '',
   };
+  quotationForm: CreateAdminQuotationRequest = this.createEmptyQuotationForm();
   statusOptions = ['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED', 'EXPIRED'];
 
   constructor(
@@ -84,6 +90,82 @@ export class QuotationManagement implements OnInit {
   closeOrderForm(): void {
     this.orderFormQuotation = null;
     this.isCreatingOrder = false;
+  }
+
+  openEditForm(quotation: AdminQuotation): void {
+    this.editFormQuotation = quotation;
+    this.orderFormQuotation = null;
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+    this.quotationForm = {
+      customerId: quotation.customerId,
+      enquiryId: quotation.enquiryId,
+      quotationNumber: quotation.quotationNumber,
+      productsQuoted: quotation.productsQuoted,
+      lineItems: quotation.lineItems?.map((item) => ({
+        productName: item.productName,
+        color: item.color,
+        size: item.size,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal,
+      })),
+      totalAmount: quotation.totalAmount,
+      currency: quotation.currency,
+      status: quotation.status,
+      notes: quotation.notes || '',
+    };
+  }
+
+  closeEditForm(): void {
+    this.editFormQuotation = null;
+    this.isSavingQuotation = false;
+    this.quotationForm = this.createEmptyQuotationForm();
+  }
+
+  updateQuotationLineItemAmount(index: number, field: 'unitPrice' | 'lineTotal', value: number): void {
+    const lineItems = this.quotationForm.lineItems ?? [];
+    lineItems[index][field] = value;
+
+    const totalAmount = lineItems.reduce((total, item) => total + Number(item.lineTotal || 0), 0);
+
+    if (totalAmount > 0) {
+      this.quotationForm.totalAmount = totalAmount;
+    }
+  }
+
+  saveQuotation(): void {
+    if (!this.editFormQuotation) {
+      this.actionErrorMessage = 'Quotation is required before saving.';
+      return;
+    }
+
+    if (
+      !this.quotationForm.quotationNumber ||
+      !this.quotationForm.productsQuoted ||
+      this.quotationForm.totalAmount <= 0
+    ) {
+      this.actionErrorMessage = 'Quotation number, products quoted, and total amount are required.';
+      return;
+    }
+
+    this.isSavingQuotation = true;
+    this.successMessage = '';
+    this.actionErrorMessage = '';
+
+    this.adminService.updateQuotation(this.editFormQuotation.id, this.quotationForm).subscribe({
+      next: (quotation) => {
+        this.upsertQuotation(quotation);
+        this.successMessage = `Quotation ${quotation.quotationNumber} updated successfully.`;
+        this.closeEditForm();
+        this.changeDetectorRef.detectChanges();
+      },
+      error: (error) => {
+        this.actionErrorMessage = error.error?.message || 'Unable to update quotation.';
+        this.isSavingQuotation = false;
+        this.changeDetectorRef.detectChanges();
+      },
+    });
   }
 
   createOrder(): void {
@@ -180,6 +262,19 @@ export class QuotationManagement implements OnInit {
     return quotation.lineItems?.length > 0;
   }
 
+  toggleQuotationDetails(quotation: AdminQuotation): void {
+    if (this.expandedQuotationIds.has(quotation.id)) {
+      this.expandedQuotationIds.delete(quotation.id);
+      return;
+    }
+
+    this.expandedQuotationIds.add(quotation.id);
+  }
+
+  isQuotationExpanded(quotation: AdminQuotation): boolean {
+    return this.expandedQuotationIds.has(quotation.id);
+  }
+
   getStatusClass(status: string): string {
     if (status === 'DRAFT') {
       return 'status-draft';
@@ -194,5 +289,31 @@ export class QuotationManagement implements OnInit {
     }
 
     return 'status-closed';
+  }
+
+  private createEmptyQuotationForm(): CreateAdminQuotationRequest {
+    return {
+      customerId: 0,
+      quotationNumber: '',
+      productsQuoted: '',
+      lineItems: [] as CreateAdminQuotationLineItemRequest[],
+      totalAmount: 0,
+      currency: 'CAD',
+      status: 'SENT',
+      notes: '',
+    };
+  }
+
+  private upsertQuotation(quotation: AdminQuotation): void {
+    const existingIndex = this.quotations.findIndex(
+      (existingQuotation) => existingQuotation.id === quotation.id
+    );
+
+    if (existingIndex >= 0) {
+      this.quotations[existingIndex] = quotation;
+      return;
+    }
+
+    this.quotations = [quotation, ...this.quotations];
   }
 }

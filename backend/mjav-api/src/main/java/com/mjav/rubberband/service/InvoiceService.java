@@ -120,6 +120,42 @@ public class InvoiceService {
         return mapToResponseDto(savedInvoice);
     }
 
+    public InvoiceResponseDto updateInvoiceForAdmin(Long invoiceId, CreateInvoiceRequestDto requestDto) {
+        customerRepository.findById(requestDto.getCustomerId())
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
+
+        CustomerOrder order = customerOrderRepository.findById(requestDto.getOrderId())
+                .orElseThrow(() -> new NotFoundException("Order not found"));
+
+        if (!order.getCustomerId().equals(requestDto.getCustomerId())) {
+            throw new BadRequestException("Order does not belong to customer");
+        }
+
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new NotFoundException("Invoice not found"));
+
+        invoice.setCustomerId(requestDto.getCustomerId());
+        invoice.setOrderId(requestDto.getOrderId());
+        invoice.setInvoiceNumber(requestDto.getInvoiceNumber());
+        invoice.setTotalAmount(requestDto.getTotalAmount());
+        invoice.setCurrency(requestDto.getCurrency());
+        invoice.setStatus(requestDto.getStatus());
+        invoice.setInvoiceDate(requestDto.getInvoiceDate());
+        invoice.setDueDate(requestDto.getDueDate());
+        invoice.setNotes(requestDto.getNotes());
+
+        if (requestDto.getLineItems() != null) {
+            invoice.replaceLineItems(requestDto.getLineItems()
+                    .stream()
+                    .map(this::mapToLineItem)
+                    .toList());
+        }
+
+        Invoice savedInvoice = invoiceRepository.save(invoice);
+
+        return mapToResponseDto(savedInvoice);
+    }
+
     private InvoiceResponseDto mapToResponseDto(Invoice invoice) {
         return new InvoiceResponseDto(
                 invoice.getId(),

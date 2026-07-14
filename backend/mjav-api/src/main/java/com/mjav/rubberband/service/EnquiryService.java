@@ -2,6 +2,7 @@ package com.mjav.rubberband.service;
 
 import com.mjav.rubberband.dto.CreateEnquiryRequestDto;
 import com.mjav.rubberband.dto.CreateEnquiryProductItemDto;
+import com.mjav.rubberband.dto.CustomerEnquiryRequestDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryProductItemResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
@@ -88,6 +89,40 @@ public class EnquiryService {
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
+    }
+
+    public EnquiryResponseDto createCurrentCustomerEnquiry(
+            String email,
+            CustomerEnquiryRequestDto requestDto) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        Customer customer = customerRepository.findByUser(user)
+                .orElseThrow(() -> new NotFoundException("Customer profile not found"));
+
+        Enquiry enquiry = new Enquiry(
+                user.getFullName(),
+                customer.getCompanyName(),
+                user.getEmail(),
+                customer.getPhone() == null || customer.getPhone().isBlank()
+                        ? "Not provided"
+                        : customer.getPhone(),
+                customer.getCompanyType(),
+                requestDto.getProductsRequired(),
+                requestDto.getMessage());
+
+        enquiry.setCustomerId(customer.getId());
+
+        if (requestDto.getProductItems() != null) {
+            requestDto.getProductItems()
+                    .stream()
+                    .map(this::mapToProductItem)
+                    .forEach(enquiry::addProductItem);
+        }
+
+        Enquiry savedEnquiry = enquiryRepository.save(enquiry);
+
+        return mapToResponseDto(savedEnquiry);
     }
 
     public EnquiryResponseDto getEnquiryById(Long id) {
@@ -186,5 +221,27 @@ public class EnquiryService {
         enquiryRepository.save(enquiry);
 
         return customerService.convertToResponseDto(savedCustomer);
+    }
+
+    public EnquiryResponseDto linkEnquiryToCustomerForAdmin(Long enquiryId, Long customerId) {
+        Enquiry enquiry = enquiryRepository.findById(enquiryId)
+                .orElseThrow(() -> new NotFoundException("Enquiry not found"));
+
+        customerRepository.findById(customerId)
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
+
+        if (enquiry.getCustomerId() != null && !enquiry.getCustomerId().equals(customerId)) {
+            throw new BadRequestException("Enquiry is already linked to another customer");
+        }
+
+        enquiry.setCustomerId(customerId);
+
+        if (enquiry.getStatus() == EnquiryStatus.NEW) {
+            enquiry.setStatus(EnquiryStatus.IN_REVIEW);
+        }
+
+        Enquiry savedEnquiry = enquiryRepository.save(enquiry);
+
+        return mapToResponseDto(savedEnquiry);
     }
 }

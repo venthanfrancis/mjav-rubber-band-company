@@ -11,7 +11,9 @@
             <span>Total active and completed orders</span>
         </div>
 
-        <button type="button">Export Orders</button>
+        <button type="button" [disabled]="orders.length === 0" (click)="exportOrdersCsv()">
+            Export Orders
+        </button>
     </div>
 
     @if (isLoading) {
@@ -28,6 +30,160 @@
 
     @if (actionErrorMessage) {
     <p class="state-message error">{{ actionErrorMessage }}</p>
+    }
+
+    @if (editFormOrder) {
+    <section class="invoice-panel">
+        <div class="invoice-header">
+            <div>
+                <p class="label">Edit Order</p>
+                <h3>{{ editFormOrder.orderNumber }}</h3>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="closeEditForm()">
+                Cancel
+            </button>
+        </div>
+
+        <div class="invoice-grid">
+            <label>
+                <span>Order Number</span>
+                <input
+                    type="text"
+                    [value]="orderForm.orderNumber"
+                    (input)="orderForm.orderNumber = $any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Total Amount</span>
+                <input
+                    type="number"
+                    min="1"
+                    [value]="orderForm.totalAmount"
+                    (input)="orderForm.totalAmount = +$any($event.target).value"
+                />
+            </label>
+
+            <label>
+                <span>Currency</span>
+                <select
+                    [value]="orderForm.currency"
+                    (change)="orderForm.currency = $any($event.target).value"
+                >
+                    <option value="CAD">CAD</option>
+                    <option value="USD">USD</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Status</span>
+                <select
+                    [value]="orderForm.status"
+                    (change)="orderForm.status = $any($event.target).value"
+                >
+                    @for (status of statusOptions; track status) {
+                    <option [value]="status">{{ formatStatus(status) }}</option>
+                    }
+                </select>
+            </label>
+
+            <label class="full-width">
+                <span>Products Ordered</span>
+                <textarea
+                    rows="3"
+                    [value]="orderForm.productsOrdered"
+                    (input)="orderForm.productsOrdered = $any($event.target).value"
+                ></textarea>
+            </label>
+
+            @if (orderLineItems.length > 0) {
+            <div class="full-width order-edit-line-items">
+                <p class="label">Line Items</p>
+
+                @for (item of orderLineItems; track $index) {
+                <div class="order-edit-line-row">
+                    <label>
+                        <span>Product</span>
+                        <input
+                            type="text"
+                            [value]="item.productName"
+                            (input)="item.productName = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Color</span>
+                        <input
+                            type="text"
+                            [value]="item.color"
+                            (input)="item.color = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Size</span>
+                        <input
+                            type="text"
+                            [value]="item.size"
+                            (input)="item.size = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Quantity</span>
+                        <input
+                            type="text"
+                            [value]="item.quantity"
+                            (input)="item.quantity = $any($event.target).value"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Unit Price</span>
+                        <input
+                            type="number"
+                            min="0"
+                            [value]="item.unitPrice"
+                            (input)="updateOrderLineItemAmount($index, 'unitPrice', +$any($event.target).value)"
+                        />
+                    </label>
+
+                    <label>
+                        <span>Line Total</span>
+                        <input
+                            type="number"
+                            min="0"
+                            [value]="item.lineTotal"
+                            (input)="updateOrderLineItemAmount($index, 'lineTotal', +$any($event.target).value)"
+                        />
+                    </label>
+                </div>
+                }
+            </div>
+            }
+
+            <label class="full-width">
+                <span>Delivery Notes</span>
+                <textarea
+                    rows="3"
+                    [value]="orderForm.deliveryNotes"
+                    (input)="orderForm.deliveryNotes = $any($event.target).value"
+                ></textarea>
+            </label>
+        </div>
+
+        <div class="card-actions">
+            <button
+                type="button"
+                class="primary-button"
+                [disabled]="isSavingOrder"
+                (click)="saveOrder()"
+            >
+                {{ isSavingOrder ? 'Saving...' : 'Save Order' }}
+            </button>
+        </div>
+    </section>
     }
 
     @if (invoiceFormOrder) {
@@ -168,7 +324,7 @@
                 </label>
             </div>
 
-            @if (hasLineItems(order)) {
+            @if (isOrderExpanded(order) && hasLineItems(order)) {
             <div class="order-line-items">
                 <div class="order-line-heading">
                     <span>Product</span>
@@ -188,7 +344,7 @@
             </div>
             }
 
-            @if (hasTimeline(order)) {
+            @if (isOrderExpanded(order) && hasTimeline(order)) {
             <div class="order-timeline">
                 <p class="label">Order Timeline</p>
 
@@ -206,7 +362,12 @@
             }
 
             <div class="card-actions">
-                <button type="button" class="secondary-button">View</button>
+                <button type="button" class="secondary-button" (click)="toggleOrderDetails(order)">
+                    {{ isOrderExpanded(order) ? 'Hide Details' : 'View' }}
+                </button>
+                <button type="button" class="secondary-button" (click)="openEditForm(order)">
+                    Edit
+                </button>
                 <button
                     type="button"
                     class="primary-button"

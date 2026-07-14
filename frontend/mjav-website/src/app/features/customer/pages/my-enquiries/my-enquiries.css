@@ -52,13 +52,15 @@
     color: #516177;
 }
 
-.enquiry-toolbar a {
+.enquiry-toolbar button,
+.state-card button {
     padding: 13px 18px;
+    border: 1px solid #e51b2a;
     border-radius: 6px;
     background: #e51b2a;
     color: #ffffff;
     font-weight: 800;
-    text-decoration: none;
+    cursor: pointer;
 }
 
 .enquiry-list {
@@ -92,15 +94,9 @@
     color: #516177;
 }
 
-.state-card a {
+.state-card button {
     width: fit-content;
     margin-top: 8px;
-    padding: 12px 18px;
-    border-radius: 6px;
-    background: #e51b2a;
-    color: #ffffff;
-    font-weight: 800;
-    text-decoration: none;
 }
 
 .enquiry-main {
@@ -213,25 +209,165 @@
     justify-content: flex-end;
 }
 
-.card-actions button {
+.card-actions button,
+.secondary-button,
+.primary-button {
     padding: 12px 18px;
-    border: 1px solid #e51b2a;
     border-radius: 6px;
-    background: #ffffff;
-    color: #e51b2a;
     font-weight: 800;
     cursor: pointer;
 }
 
-.card-actions button:hover {
+.card-actions button,
+.secondary-button {
+    border: 1px solid #e51b2a;
+    background: #ffffff;
+    color: #e51b2a;
+}
+
+.card-actions button:hover,
+.secondary-button:hover {
     background: #e51b2a;
     color: #ffffff;
+}
+
+.primary-button {
+    border: 1px solid #e51b2a;
+    background: #e51b2a;
+    color: #ffffff;
+}
+
+.primary-button:hover,
+.enquiry-toolbar button:hover,
+.state-card button:hover {
+    background: #c91522;
+}
+
+.primary-button:disabled {
+    border-color: #dbe5e1;
+    background: #f1f5f3;
+    color: #8a98a8;
+    cursor: not-allowed;
+}
+
+.state-message {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #516177;
+    font-weight: 800;
+}
+
+.state-message.error {
+    border-color: #ffd1d5;
+    background: #fff4f5;
+    color: #e51b2a;
+}
+
+.state-message.success {
+    border-color: #cfe9df;
+    background: #f0fbf6;
+    color: #176b4d;
+}
+
+.enquiry-form-panel {
+    display: grid;
+    gap: 20px;
+    padding: 26px;
+    border: 1px solid #dbe5e1;
+    border-left: 5px solid #e51b2a;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 35px rgba(8, 33, 63, 0.08);
+}
+
+.form-header,
+.product-form-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.form-header h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.45rem;
+    font-weight: 900;
+}
+
+.enquiry-form-grid {
+    display: grid;
+    gap: 18px;
+}
+
+.enquiry-form-grid label,
+.product-form-row label {
+    display: grid;
+    gap: 8px;
+}
+
+.enquiry-form-grid label span,
+.product-form-row label span {
+    color: #08213f;
+    font-weight: 800;
+}
+
+.enquiry-form-grid input,
+.enquiry-form-grid textarea,
+.product-form-row input {
+    width: 100%;
+    border: 1px solid #cfd9d3;
+    border-radius: 6px;
+    color: #061f3f;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 14px;
+}
+
+.enquiry-form-grid textarea {
+    resize: vertical;
+}
+
+.product-form-panel {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #f7faf9;
+}
+
+.product-form-header strong {
+    color: #08213f;
+    line-height: 1.6;
+}
+
+.product-form-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr)) auto;
+    gap: 14px;
+    align-items: end;
+    padding: 16px;
+    border: 1px solid #dbe5e1;
+    border-left: 4px solid #e51b2a;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.full-width {
+    grid-column: 1 / -1;
 }
 
 @media (max-width: 800px) {
 
     .enquiry-toolbar,
-    .enquiry-main {
+    .enquiry-main,
+    .form-header,
+    .product-form-header,
+    .card-actions {
         align-items: flex-start;
         flex-direction: column;
     }
@@ -252,10 +388,15 @@
     .card-actions {
         justify-content: flex-start;
     }
+
+    .product-form-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 575px) {
     .enquiry-card,
+    .enquiry-form-panel,
     .enquiry-details {
         padding: 18px;
     }
@@ -269,7 +410,10 @@
     }
 
     .card-actions button,
-    .enquiry-toolbar a {
+    .enquiry-toolbar button,
+    .state-card button,
+    .secondary-button,
+    .primary-button {
         width: 100%;
         text-align: center;
     }

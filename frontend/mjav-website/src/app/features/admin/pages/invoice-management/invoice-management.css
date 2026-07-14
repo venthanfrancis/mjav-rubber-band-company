@@ -229,9 +229,109 @@
     cursor: not-allowed;
 }
 
+.invoice-edit-panel {
+    display: grid;
+    gap: 20px;
+    padding: 26px;
+    border: 1px solid #dbe5e1;
+    border-left: 5px solid #e51b2a;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 35px rgba(8, 33, 63, 0.08);
+}
+
+.invoice-edit-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.invoice-edit-header h3 {
+    margin: 0;
+    color: #08213f;
+    font-size: 1.45rem;
+    font-weight: 900;
+}
+
+.invoice-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.invoice-edit-grid label {
+    display: grid;
+    gap: 8px;
+}
+
+.invoice-edit-grid span {
+    color: #08213f;
+    font-weight: 800;
+}
+
+.invoice-edit-grid input,
+.invoice-edit-grid select,
+.invoice-edit-grid textarea {
+    width: 100%;
+    border: 1px solid #cfd9d3;
+    border-radius: 6px;
+    color: #061f3f;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 14px;
+}
+
+.invoice-edit-grid textarea {
+    resize: vertical;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.invoice-edit-line-items {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #dbe5e1;
+    border-radius: 8px;
+    background: #f7faf9;
+}
+
+.invoice-edit-line-items .label {
+    margin-bottom: 0;
+}
+
+.invoice-edit-line-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.5fr) repeat(5, minmax(120px, 1fr));
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #dbe5e1;
+    border-left: 4px solid #e51b2a;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+@media (max-width: 1200px) {
+    .invoice-edit-line-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 900px) {
-    .invoice-details {
+    .invoice-details,
+    .invoice-edit-grid {
         grid-template-columns: 1fr;
+    }
+
+    .invoice-edit-line-row {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-edit-header {
+        flex-direction: column;
     }
 }
 
@@ -261,7 +361,8 @@
 
 @media (max-width: 575px) {
     .invoice-card,
-    .invoice-details {
+    .invoice-details,
+    .invoice-edit-panel {
         padding: 18px;
     }
 

@@ -37,7 +37,8 @@
 }
 
 .profile-card,
-.details-panel {
+.details-panel,
+.edit-profile-panel {
     background: #ffffff;
     border: 1px solid #dbe5e1;
     border-radius: 8px;
@@ -90,9 +91,101 @@
     font-size: 0.85rem;
 }
 
+.edit-profile-button,
+.save-button,
+.cancel-button {
+    min-height: 46px;
+    border-radius: 6px;
+    padding: 0 18px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.edit-profile-button,
+.save-button {
+    border: 1px solid #e51b2a;
+    background: #e51b2a;
+    color: #ffffff;
+}
+
+.cancel-button {
+    border: 1px solid #cad8d3;
+    background: #ffffff;
+    color: #08213f;
+}
+
+.save-button:disabled,
+.cancel-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
 .profile-card h4 {
     font-size: 1.05rem;
     line-height: 1.5;
+}
+
+.profile-message {
+    margin: 0;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-weight: 800;
+}
+
+.success-message {
+    border: 1px solid #cfe7db;
+    background: #effaf4;
+    color: #176b4d;
+}
+
+.error-message {
+    border: 1px solid #f3c4ca;
+    background: #fff3f4;
+    color: #d91424;
+}
+
+.edit-profile-panel {
+    padding: 26px;
+}
+
+.profile-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.form-field {
+    display: grid;
+    gap: 8px;
+}
+
+.form-field label {
+    color: #08213f;
+    font-weight: 900;
+}
+
+.form-field input {
+    width: 100%;
+    min-height: 52px;
+    border: 1px solid #cad8d3;
+    border-radius: 6px;
+    padding: 0 14px;
+    color: #08213f;
+    font: inherit;
+    font-weight: 700;
+}
+
+.form-field input:focus {
+    border-color: #176b4d;
+    box-shadow: 0 0 0 3px rgba(23, 107, 77, 0.12);
+    outline: none;
+}
+
+.form-actions {
+    display: flex;
+    align-items: end;
+    justify-content: flex-end;
+    gap: 12px;
 }
 
 .details-grid {
@@ -147,7 +240,8 @@ address {
 @media (max-width: 1100px) {
 
     .profile-grid,
-    .details-grid {
+    .details-grid,
+    .profile-form {
         grid-template-columns: 1fr 1fr;
     }
 
@@ -160,7 +254,8 @@ address {
 
     .profile-grid,
     .details-grid,
-    .business-row {
+    .business-row,
+    .profile-form {
         grid-template-columns: 1fr;
     }
 
@@ -172,15 +267,24 @@ address {
     .main-profile strong {
         margin-left: 0;
     }
+
+    .form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
 }
 
 @media (max-width: 575px) {
     .profile-card,
-    .details-panel {
+    .details-panel,
+    .edit-profile-panel {
         padding: 18px;
     }
 
-    .main-profile strong {
+    .main-profile strong,
+    .edit-profile-button,
+    .save-button,
+    .cancel-button {
         width: 100%;
         text-align: center;
     }

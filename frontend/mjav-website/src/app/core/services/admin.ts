@@ -115,6 +115,12 @@ export interface AdminSupportMessage {
   createdAt: string;
 }
 
+export interface CreateAdminSupportMessageRequest {
+  customerId: number;
+  subject: string;
+  message: string;
+}
+
 export interface AdminCustomerProfile {
   id: number;
   userId: number;
@@ -145,6 +151,12 @@ export interface AdminCustomer {
   createdAt: string;
 }
 
+export interface UpdateAdminCustomerRequest {
+  companyName: string;
+  companyType: string;
+  phone: string;
+}
+
 export interface AdminCustomerHistory {
   customer: AdminCustomer;
   enquiries: AdminEnquiry[];
@@ -173,6 +185,13 @@ export interface AdminUser {
   role: string;
   active: boolean;
   createdAt: string;
+}
+
+export interface CreateAdminUserRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  role: string;
 }
 
 export interface AdminReportSummary {
@@ -288,7 +307,6 @@ export interface AdminProductRequest {
 })
 export class AdminService {
   private apiUrl = '/api/admin';
-  private enquiryApiUrl = '/api/enquiries';
 
   constructor(private http: HttpClient) {}
 
@@ -302,6 +320,20 @@ export class AdminService {
 
   getCustomerHistory(customerId: number): Observable<AdminCustomerHistory> {
     return this.http.get<AdminCustomerHistory>(`${this.apiUrl}/customers/${customerId}/history`);
+  }
+
+  updateCustomer(
+    customerId: number,
+    request: UpdateAdminCustomerRequest
+  ): Observable<AdminCustomer> {
+    return this.http.put<AdminCustomer>(`${this.apiUrl}/customers/${customerId}`, request);
+  }
+
+  updateCustomerStatus(customerId: number, active: boolean): Observable<AdminCustomer> {
+    return this.http.patch<AdminCustomer>(
+      `${this.apiUrl}/customers/${customerId}/status?active=${active}`,
+      {}
+    );
   }
 
   getAllProducts(): Observable<AdminProduct[]> {
@@ -335,6 +367,24 @@ export class AdminService {
     return this.http.get<AdminUser>(`${this.apiUrl}/users/${userId}`);
   }
 
+  createUser(request: CreateAdminUserRequest): Observable<AdminUser> {
+    return this.http.post<AdminUser>(`${this.apiUrl}/users`, request);
+  }
+
+  updateUserRole(userId: number, role: string): Observable<AdminUser> {
+    return this.http.patch<AdminUser>(
+      `${this.apiUrl}/users/${userId}/role?role=${role}`,
+      {}
+    );
+  }
+
+  updateUserStatus(userId: number, active: boolean): Observable<AdminUser> {
+    return this.http.patch<AdminUser>(
+      `${this.apiUrl}/users/${userId}/status?active=${active}`,
+      {}
+    );
+  }
+
   getReportSummary(): Observable<AdminReportSummary> {
     return this.http.get<AdminReportSummary>(`${this.apiUrl}/reports/summary`);
   }
@@ -360,7 +410,14 @@ export class AdminService {
 
   convertEnquiryToCustomer(enquiryId: number): Observable<AdminCustomerProfile> {
     return this.http.post<AdminCustomerProfile>(
-      `${this.enquiryApiUrl}/${enquiryId}/convert-to-customer`,
+      `${this.apiUrl}/enquiries/${enquiryId}/convert-to-customer`,
+      {}
+    );
+  }
+
+  linkEnquiryToCustomer(enquiryId: number, customerId: number): Observable<AdminEnquiry> {
+    return this.http.post<AdminEnquiry>(
+      `${this.apiUrl}/enquiries/${enquiryId}/link-customer?customerId=${customerId}`,
       {}
     );
   }
@@ -371,6 +428,13 @@ export class AdminService {
 
   createQuotation(request: CreateAdminQuotationRequest): Observable<AdminQuotation> {
     return this.http.post<AdminQuotation>(`${this.apiUrl}/quotations`, request);
+  }
+
+  updateQuotation(
+    quotationId: number,
+    request: CreateAdminQuotationRequest
+  ): Observable<AdminQuotation> {
+    return this.http.put<AdminQuotation>(`${this.apiUrl}/quotations/${quotationId}`, request);
   }
 
   getQuotationById(quotationId: number): Observable<AdminQuotation> {
@@ -392,6 +456,10 @@ export class AdminService {
     return this.http.post<AdminOrder>(`${this.apiUrl}/orders`, request);
   }
 
+  updateOrder(orderId: number, request: CreateAdminOrderRequest): Observable<AdminOrder> {
+    return this.http.put<AdminOrder>(`${this.apiUrl}/orders/${orderId}`, request);
+  }
+
   getOrderById(orderId: number): Observable<AdminOrder> {
     return this.http.get<AdminOrder>(`${this.apiUrl}/orders/${orderId}`);
   }
@@ -409,6 +477,10 @@ export class AdminService {
 
   createInvoice(request: CreateAdminInvoiceRequest): Observable<AdminInvoice> {
     return this.http.post<AdminInvoice>(`${this.apiUrl}/invoices`, request);
+  }
+
+  updateInvoice(invoiceId: number, request: CreateAdminInvoiceRequest): Observable<AdminInvoice> {
+    return this.http.put<AdminInvoice>(`${this.apiUrl}/invoices/${invoiceId}`, request);
   }
 
   getInvoiceById(invoiceId: number): Observable<AdminInvoice> {
@@ -437,6 +509,12 @@ export class AdminService {
 
   getAllSupportMessages(): Observable<AdminSupportMessage[]> {
     return this.http.get<AdminSupportMessage[]>(`${this.apiUrl}/support-messages`);
+  }
+
+  createSupportMessage(
+    request: CreateAdminSupportMessageRequest
+  ): Observable<AdminSupportMessage> {
+    return this.http.post<AdminSupportMessage>(`${this.apiUrl}/support-messages`, request);
   }
 
   updateSupportMessageStatus(

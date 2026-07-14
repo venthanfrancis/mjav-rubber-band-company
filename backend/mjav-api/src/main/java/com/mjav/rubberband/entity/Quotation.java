@@ -75,24 +75,48 @@ public class Quotation {
         return customerId;
     }
 
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
+    }
+
     public Long getEnquiryId() {
         return enquiryId;
+    }
+
+    public void setEnquiryId(Long enquiryId) {
+        this.enquiryId = enquiryId;
     }
 
     public String getQuotationNumber() {
         return quotationNumber;
     }
 
+    public void setQuotationNumber(String quotationNumber) {
+        this.quotationNumber = quotationNumber;
+    }
+
     public String getProductsQuoted() {
         return productsQuoted;
+    }
+
+    public void setProductsQuoted(String productsQuoted) {
+        this.productsQuoted = productsQuoted;
     }
 
     public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
     public String getCurrency() {
         return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
     }
 
     public QuotationStatus getStatus() {
@@ -107,6 +131,10 @@ public class Quotation {
         return notes;
     }
 
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
     public List<QuotationLineItem> getLineItems() {
         return Collections.unmodifiableList(lineItems);
     }
@@ -114,6 +142,11 @@ public class Quotation {
     public void addLineItem(QuotationLineItem lineItem) {
         lineItem.setQuotation(this);
         lineItems.add(lineItem);
+    }
+
+    public void replaceLineItems(List<QuotationLineItem> replacementLineItems) {
+        lineItems.clear();
+        replacementLineItems.forEach(this::addLineItem);
     }
 
     public LocalDateTime getCreatedAt() {

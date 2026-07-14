@@ -33,8 +33,6 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/health",
                                                                 "/api/auth/login",
-                                                                "/api/users/sample-admin",
-                                                                "/api/customers/sample",
                                                                 "/api/products",
                                                                 "/api/products/**")
                                                 .permitAll()

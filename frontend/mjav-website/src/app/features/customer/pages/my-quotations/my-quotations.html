@@ -62,7 +62,7 @@
                 </div>
             </div>
 
-            @if (hasLineItems(quote)) {
+            @if (isQuotationExpanded(quote) && hasLineItems(quote)) {
             <div class="quote-line-items">
                 <div class="quote-line-heading">
                     <span>Product</span>
@@ -82,13 +82,17 @@
             </div>
             }
 
+            @if (isQuotationExpanded(quote)) {
             <div class="quote-note">
                 <p class="label">Notes</p>
                 <span>{{ quote.notes || 'No notes added.' }}</span>
             </div>
+            }
 
             <div class="quote-actions">
-                <button type="button" class="secondary-button">View Quote</button>
+                <button type="button" class="secondary-button" (click)="toggleQuotationDetails(quote)">
+                    {{ isQuotationExpanded(quote) ? 'Hide Details' : 'View Quote' }}
+                </button>
                 <button
                     type="button"
                     class="primary-button"

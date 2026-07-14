@@ -78,6 +78,50 @@
     color: #e51b2a;
 }
 
+.state-message.success {
+    border-color: #cfe9df;
+    background: #f0fbf6;
+    color: #176b4d;
+}
+
+.customer-form-panel {
+    display: grid;
+    gap: 20px;
+    padding: 26px;
+    border: 1px solid #dbe5e1;
+    border-left: 5px solid #e51b2a;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 35px rgba(8, 33, 63, 0.08);
+}
+
+.customer-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.customer-form-grid label {
+    display: grid;
+    gap: 8px;
+}
+
+.customer-form-grid span {
+    color: #08213f;
+    font-weight: 800;
+}
+
+.customer-form-grid input,
+.customer-form-grid select {
+    width: 100%;
+    border: 1px solid #cfd9d3;
+    border-radius: 6px;
+    color: #061f3f;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 14px;
+}
+
 .customer-list {
     display: grid;
     gap: 18px;
@@ -180,6 +224,15 @@
     background: #c91522;
 }
 
+.toolbar button:disabled,
+.card-actions button:disabled,
+.card-actions button:disabled:hover {
+    border-color: #dbe5e1;
+    background: #f1f5f3;
+    color: #8a98a8;
+    cursor: not-allowed;
+}
+
 .customer-detail-panel {
     display: grid;
     gap: 18px;
@@ -265,7 +318,8 @@
 @media (max-width: 800px) {
     .customer-details,
     .history-summary,
-    .history-sections {
+    .history-sections,
+    .customer-form-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
@@ -282,7 +336,8 @@
 
     .customer-details,
     .history-summary,
-    .history-sections {
+    .history-sections,
+    .customer-form-grid {
         grid-template-columns: 1fr;
     }
 
@@ -296,6 +351,7 @@
 @media (max-width: 575px) {
     .customer-card,
     .customer-detail-card,
+    .customer-form-panel,
     .customer-details,
     .history-section {
         padding: 18px;
