@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import {
   CreateCustomerEnquiryProductItemRequest,
   CreateCustomerEnquiryRequest,
@@ -24,17 +24,22 @@ export class MyEnquiries implements OnInit {
   actionErrorMessage = '';
   enquiryForm: CreateCustomerEnquiryRequest = this.createEmptyEnquiryForm();
 
-  constructor(private customerService: CustomerService) {}
+  constructor(
+    private customerService: CustomerService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.customerService.getMyEnquiries().subscribe({
       next: (enquiries) => {
         this.enquiries = enquiries;
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to load enquiries right now.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
@@ -105,10 +110,12 @@ export class MyEnquiries implements OnInit {
         this.enquiries = [createdEnquiry, ...this.enquiries];
         this.successMessage = `${this.formatEnquiryNumber(createdEnquiry.id)} submitted successfully.`;
         this.closeEnquiryForm();
+        this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
         this.actionErrorMessage = getApiErrorMessage(error, 'Unable to submit enquiry right now.');
         this.isSubmitting = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }

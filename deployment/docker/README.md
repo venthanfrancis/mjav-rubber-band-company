@@ -53,6 +53,9 @@ $env:MJAV_DB_URL="jdbc:mysql://localhost:3307/mjav_rubber_band_company?useSSL=fa
 $env:MJAV_DB_USERNAME="mjav_app"
 $env:MJAV_DB_PASSWORD="mjav_local_password"
 $env:MJAV_JWT_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
+$env:MJAV_SEED_LOCAL_USERS="true"
+$env:MJAV_ADMIN_PASSWORD="Admin@12345"
+$env:MJAV_CUSTOMER_PASSWORD="Customer@12345"
 ```
 
 Then run:

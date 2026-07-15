@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CustomerOrder, CustomerService } from '../../../../core/services/customer';
 
 @Component({
@@ -13,17 +13,22 @@ export class MyOrders implements OnInit {
   errorMessage = '';
   expandedOrderIds = new Set<number>();
 
-  constructor(private customerService: CustomerService) {}
+  constructor(
+    private customerService: CustomerService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.customerService.getMyOrders().subscribe({
       next: (orders) => {
         this.orders = orders;
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to load orders right now.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CustomerQuotation, CustomerService } from '../../../../core/services/customer';
 
 @Component({
@@ -15,17 +15,22 @@ export class MyQuotations implements OnInit {
   confirmingQuotationId: number | null = null;
   expandedQuotationIds = new Set<number>();
 
-  constructor(private customerService: CustomerService) {}
+  constructor(
+    private customerService: CustomerService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.customerService.getMyQuotations().subscribe({
       next: (quotations) => {
         this.quotations = quotations;
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to load quotations right now.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
@@ -73,10 +78,12 @@ export class MyQuotations implements OnInit {
         quotation.status = 'ACCEPTED';
         this.successMessage = `Quotation confirmed. Order ${order.orderNumber} has been created.`;
         this.confirmingQuotationId = null;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to confirm quotation right now.';
         this.confirmingQuotationId = null;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }

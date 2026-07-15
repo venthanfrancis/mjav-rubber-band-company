@@ -1,8 +1,21 @@
 package com.mjav.rubberband.config;
 
+import com.mjav.rubberband.entity.Customer;
+import com.mjav.rubberband.entity.CustomerOrder;
+import com.mjav.rubberband.entity.Enquiry;
+import com.mjav.rubberband.entity.Invoice;
 import com.mjav.rubberband.entity.Product;
+import com.mjav.rubberband.entity.Quotation;
+import com.mjav.rubberband.entity.SupportMessage;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.repository.CustomerOrderRepository;
+import com.mjav.rubberband.repository.CustomerRepository;
+import com.mjav.rubberband.repository.EnquiryRepository;
+import com.mjav.rubberband.repository.InvoiceRepository;
 import com.mjav.rubberband.repository.ProductRepository;
+import com.mjav.rubberband.repository.QuotationRepository;
+import com.mjav.rubberband.repository.SupportMessageRepository;
 import com.mjav.rubberband.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,6 +23,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,6 +40,24 @@ class LocalDataSeederTest {
     private UserRepository userRepository;
 
     @Mock
+    private CustomerRepository customerRepository;
+
+    @Mock
+    private EnquiryRepository enquiryRepository;
+
+    @Mock
+    private QuotationRepository quotationRepository;
+
+    @Mock
+    private CustomerOrderRepository customerOrderRepository;
+
+    @Mock
+    private InvoiceRepository invoiceRepository;
+
+    @Mock
+    private SupportMessageRepository supportMessageRepository;
+
+    @Mock
     private ProductRepository productRepository;
 
     @Mock
@@ -37,12 +70,7 @@ class LocalDataSeederTest {
 
     @Test
     void runSeedsProductCatalog() {
-        LocalDataSeeder seeder = new LocalDataSeeder(
-                userRepository,
-                productRepository,
-                passwordEncoder,
-                false,
-                "");
+        LocalDataSeeder seeder = createSeeder(false, "", "");
 
         seeder.run();
 
@@ -54,12 +82,7 @@ class LocalDataSeederTest {
     void runDoesNotDuplicateExistingProducts() {
         when(productRepository.existsBySlug(any())).thenReturn(true);
 
-        LocalDataSeeder seeder = new LocalDataSeeder(
-                userRepository,
-                productRepository,
-                passwordEncoder,
-                false,
-                "");
+        LocalDataSeeder seeder = createSeeder(false, "", "");
 
         seeder.run();
 
@@ -67,31 +90,82 @@ class LocalDataSeederTest {
     }
 
     @Test
-    void runSeedsAdminUserWhenLocalUserSeedingIsEnabled() {
-        when(userRepository.existsByEmail("admin@mjav.ca")).thenReturn(false);
-        when(passwordEncoder.encode("Admin@12345")).thenReturn("encoded-password");
+    void runSeedsAdminAndCustomerUsersWhenLocalUserSeedingIsEnabled() {
+        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.empty());
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerRepository.existsByCompanyName("Test Buyer Wholesale")).thenReturn(false);
+        when(customerRepository.findByCompanyName("Test Buyer Wholesale")).thenReturn(Optional.empty());
+        when(passwordEncoder.encode("Admin@12345")).thenReturn("encoded-admin-password");
+        when(passwordEncoder.encode("Customer@12345")).thenReturn("encoded-customer-password");
 
-        LocalDataSeeder seeder = new LocalDataSeeder(
-                userRepository,
-                productRepository,
-                passwordEncoder,
-                true,
-                "Admin@12345");
+        LocalDataSeeder seeder = createSeeder(true, "Admin@12345", "Customer@12345");
 
         seeder.run();
 
-        verify(userRepository).save(any(User.class));
+        verify(userRepository, times(2)).save(any(User.class));
+        verify(customerRepository).save(any(Customer.class));
+    }
+
+    @Test
+    void runSeedsDemoHistoryForExistingLocalCustomer() {
+        User customerUser = new User(
+                "Test Buyer",
+                "buyer@test.com",
+                "encoded-customer-password",
+                UserRole.CUSTOMER);
+        Customer customer = new Customer(customerUser, "Test Buyer Wholesale", "Wholesaler");
+
+        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(new User(
+                "MJAV Admin",
+                "admin@mjav.ca",
+                "encoded-admin-password",
+                UserRole.ADMIN)));
+        when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.of(customerUser));
+        when(customerRepository.existsByCompanyName("Test Buyer Wholesale")).thenReturn(true);
+        when(customerRepository.findByCompanyName("Test Buyer Wholesale")).thenReturn(Optional.of(customer));
+        when(enquiryRepository.save(any(Enquiry.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(quotationRepository.save(any(Quotation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerOrderRepository.save(any(CustomerOrder.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        LocalDataSeeder seeder = createSeeder(true, "Admin@12345", "Customer@12345");
+
+        seeder.run();
+
+        verify(enquiryRepository).save(any(Enquiry.class));
+        verify(quotationRepository).save(any(Quotation.class));
+        verify(customerOrderRepository).save(any(CustomerOrder.class));
+        verify(invoiceRepository).save(any(Invoice.class));
+        verify(supportMessageRepository).save(any(SupportMessage.class));
     }
 
     @Test
     void runRejectsMissingAdminPasswordWhenLocalUserSeedingIsEnabled() {
-        LocalDataSeeder seeder = new LocalDataSeeder(
-                userRepository,
-                productRepository,
-                passwordEncoder,
-                true,
-                "");
+        LocalDataSeeder seeder = createSeeder(true, "", "");
 
         assertThrows(IllegalStateException.class, seeder::run);
+    }
+
+    @Test
+    void runRejectsMissingCustomerPasswordWhenLocalUserSeedingIsEnabled() {
+        LocalDataSeeder seeder = createSeeder(true, "Admin@12345", "");
+
+        assertThrows(IllegalStateException.class, seeder::run);
+    }
+
+    private LocalDataSeeder createSeeder(boolean seedLocalUsers, String adminPassword, String customerPassword) {
+        return new LocalDataSeeder(
+                userRepository,
+                customerRepository,
+                enquiryRepository,
+                quotationRepository,
+                customerOrderRepository,
+                invoiceRepository,
+                supportMessageRepository,
+                productRepository,
+                passwordEncoder,
+                seedLocalUsers,
+                adminPassword,
+                customerPassword);
     }
 }

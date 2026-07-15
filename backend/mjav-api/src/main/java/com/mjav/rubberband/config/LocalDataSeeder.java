@@ -1,35 +1,79 @@
 package com.mjav.rubberband.config;
 
+import com.mjav.rubberband.entity.Customer;
+import com.mjav.rubberband.entity.CustomerOrder;
+import com.mjav.rubberband.entity.Enquiry;
+import com.mjav.rubberband.entity.EnquiryProductItem;
+import com.mjav.rubberband.entity.EnquiryStatus;
+import com.mjav.rubberband.entity.Invoice;
+import com.mjav.rubberband.entity.InvoiceLineItem;
+import com.mjav.rubberband.entity.InvoiceStatus;
+import com.mjav.rubberband.entity.OrderLineItem;
+import com.mjav.rubberband.entity.OrderStatus;
 import com.mjav.rubberband.entity.Product;
+import com.mjav.rubberband.entity.Quotation;
+import com.mjav.rubberband.entity.QuotationLineItem;
+import com.mjav.rubberband.entity.QuotationStatus;
+import com.mjav.rubberband.entity.SupportMessage;
 import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.repository.CustomerOrderRepository;
+import com.mjav.rubberband.repository.CustomerRepository;
+import com.mjav.rubberband.repository.EnquiryRepository;
+import com.mjav.rubberband.repository.InvoiceRepository;
 import com.mjav.rubberband.repository.ProductRepository;
+import com.mjav.rubberband.repository.QuotationRepository;
+import com.mjav.rubberband.repository.SupportMessageRepository;
 import com.mjav.rubberband.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 @Component
 public class LocalDataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
+    private final CustomerRepository customerRepository;
+    private final EnquiryRepository enquiryRepository;
+    private final QuotationRepository quotationRepository;
+    private final CustomerOrderRepository customerOrderRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final SupportMessageRepository supportMessageRepository;
     private final ProductRepository productRepository;
     private final PasswordEncoder passwordEncoder;
     private final boolean seedLocalUsers;
     private final String adminPassword;
+    private final String customerPassword;
 
     public LocalDataSeeder(
             UserRepository userRepository,
+            CustomerRepository customerRepository,
+            EnquiryRepository enquiryRepository,
+            QuotationRepository quotationRepository,
+            CustomerOrderRepository customerOrderRepository,
+            InvoiceRepository invoiceRepository,
+            SupportMessageRepository supportMessageRepository,
             ProductRepository productRepository,
             PasswordEncoder passwordEncoder,
             @Value("${mjav.seed.local-users:false}") boolean seedLocalUsers,
-            @Value("${mjav.seed.admin-password:}") String adminPassword) {
+            @Value("${mjav.seed.admin-password:}") String adminPassword,
+            @Value("${mjav.seed.customer-password:}") String customerPassword) {
         this.userRepository = userRepository;
+        this.customerRepository = customerRepository;
+        this.enquiryRepository = enquiryRepository;
+        this.quotationRepository = quotationRepository;
+        this.customerOrderRepository = customerOrderRepository;
+        this.invoiceRepository = invoiceRepository;
+        this.supportMessageRepository = supportMessageRepository;
         this.productRepository = productRepository;
         this.passwordEncoder = passwordEncoder;
         this.seedLocalUsers = seedLocalUsers;
         this.adminPassword = adminPassword;
+        this.customerPassword = customerPassword;
     }
 
     @Override
@@ -44,17 +88,132 @@ public class LocalDataSeeder implements CommandLineRunner {
             throw new IllegalStateException("MJAV_ADMIN_PASSWORD is required when local user seeding is enabled");
         }
 
-        if (userRepository.existsByEmail("admin@mjav.ca")) {
+        if (customerPassword == null || customerPassword.isBlank()) {
+            throw new IllegalStateException("MJAV_CUSTOMER_PASSWORD is required when local user seeding is enabled");
+        }
+
+        seedUserIfMissing(
+                "MJAV Admin",
+                "admin@mjav.ca",
+                adminPassword,
+                UserRole.ADMIN);
+
+        User customerUser = seedUserIfMissing(
+                "Test Buyer",
+                "buyer@test.com",
+                customerPassword,
+                UserRole.CUSTOMER);
+
+        if (!customerRepository.existsByCompanyName("Test Buyer Wholesale")) {
+            Customer customer = new Customer(customerUser, "Test Buyer Wholesale", "Wholesaler");
+            customer.setPhone("4165550111");
+            customer.setCity("Toronto");
+            customer.setProvince("Ontario");
+            customer.setCountry("Canada");
+            customerRepository.save(customer);
+        }
+
+        customerRepository.findByCompanyName("Test Buyer Wholesale")
+                .ifPresent(this::seedDemoCustomerHistory);
+    }
+
+    private User seedUserIfMissing(String fullName, String email, String rawPassword, UserRole role) {
+        return userRepository.findByEmail(email)
+                .orElseGet(() -> userRepository.save(new User(
+                        fullName,
+                        email,
+                        passwordEncoder.encode(rawPassword),
+                        role)));
+    }
+
+    private void seedDemoCustomerHistory(Customer customer) {
+        String productsSummary = "Natural Rubber Band - Natural - Large - 2 tons";
+
+        boolean alreadySeeded = enquiryRepository.findByCustomerId(customer.getId()).stream()
+                .anyMatch(enquiry -> productsSummary.equals(enquiry.getProductsRequired()));
+
+        if (alreadySeeded) {
             return;
         }
 
-        User adminUser = new User(
-                "MJAV Admin",
-                "admin@mjav.ca",
-                passwordEncoder.encode(adminPassword),
-                UserRole.ADMIN);
+        Enquiry enquiry = new Enquiry(
+                customer.getUser().getFullName(),
+                customer.getCompanyName(),
+                customer.getUser().getEmail(),
+                customer.getPhone(),
+                customer.getCompanyType(),
+                productsSummary,
+                "Please quote for recurring monthly wholesale supply.");
+        enquiry.setCustomerId(customer.getId());
+        enquiry.setStatus(EnquiryStatus.CONVERTED_TO_ORDER);
+        enquiry.addProductItem(new EnquiryProductItem(
+                "Natural Rubber Band",
+                "Natural",
+                "Large",
+                "2 tons"));
+        Enquiry savedEnquiry = enquiryRepository.save(enquiry);
 
-        userRepository.save(adminUser);
+        BigDecimal totalAmount = new BigDecimal("8400.00");
+        Quotation quotation = new Quotation(
+                customer.getId(),
+                savedEnquiry.getId(),
+                "MJAV-QT-DEMO-1001",
+                productsSummary,
+                totalAmount,
+                "CAD",
+                QuotationStatus.ACCEPTED,
+                "Demo wholesale quotation for customer portal testing.");
+        quotation.addLineItem(new QuotationLineItem(
+                "Natural Rubber Band",
+                "Natural",
+                "Large",
+                "2 tons",
+                totalAmount,
+                totalAmount));
+        Quotation savedQuotation = quotationRepository.save(quotation);
+
+        CustomerOrder order = new CustomerOrder(
+                customer.getId(),
+                savedQuotation.getId(),
+                "MJAV-ORD-DEMO-1001",
+                productsSummary,
+                totalAmount,
+                "CAD",
+                OrderStatus.CONFIRMED,
+                "Order confirmed. Bulk rubber bands are being prepared for warehouse dispatch.");
+        order.addLineItem(new OrderLineItem(
+                "Natural Rubber Band",
+                "Natural",
+                "Large",
+                "2 tons",
+                totalAmount,
+                totalAmount));
+        order.recordStatus(OrderStatus.CONFIRMED, "Demo order created from accepted quotation.");
+        CustomerOrder savedOrder = customerOrderRepository.save(order);
+
+        Invoice invoice = new Invoice(
+                customer.getId(),
+                savedOrder.getId(),
+                "MJAV-INV-DEMO-1001",
+                totalAmount,
+                "CAD",
+                InvoiceStatus.ISSUED,
+                LocalDate.now(),
+                LocalDate.now().plusDays(30),
+                "Demo invoice for wholesale rubber band order.");
+        invoice.addLineItem(new InvoiceLineItem(
+                "Natural Rubber Band",
+                "Natural",
+                "Large",
+                "2 tons",
+                totalAmount,
+                totalAmount));
+        invoiceRepository.save(invoice);
+
+        supportMessageRepository.save(new SupportMessage(
+                customer.getId(),
+                "Confirm latest order timeline",
+                "Can you confirm the latest order timeline for this wholesale shipment?"));
     }
 
     private void seedProducts() {

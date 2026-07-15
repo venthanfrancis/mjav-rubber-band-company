@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   CustomerProfile,
@@ -30,7 +30,10 @@ export class MyProfile implements OnInit {
     { label: 'Packaging Need', value: 'Bulk cartons for distribution' },
   ];
 
-  constructor(private customerService: CustomerService) {}
+  constructor(
+    private customerService: CustomerService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.customerService.getMyProfile().subscribe({
@@ -38,10 +41,12 @@ export class MyProfile implements OnInit {
         this.customer = profile;
         this.profileForm = this.mapProfileToForm(profile);
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to load customer profile.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
@@ -95,10 +100,12 @@ export class MyProfile implements OnInit {
         this.profileForm = this.mapProfileToForm(updatedProfile);
         this.successMessage = 'Profile updated successfully.';
         this.closeEditForm();
+        this.changeDetectorRef.detectChanges();
       },
       error: (error) => {
         this.actionErrorMessage = getApiErrorMessage(error, 'Unable to update profile.');
         this.isSaving = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }

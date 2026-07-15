@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CustomerInvoice, CustomerService } from '../../../../core/services/customer';
 
 @Component({
@@ -14,17 +14,22 @@ export class MyInvoices implements OnInit {
   downloadErrorMessage = '';
   viewErrorMessage = '';
 
-  constructor(private customerService: CustomerService) {}
+  constructor(
+    private customerService: CustomerService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.customerService.getMyInvoices().subscribe({
       next: (invoices) => {
         this.invoices = invoices;
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to load invoices right now.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
@@ -59,6 +64,7 @@ export class MyInvoices implements OnInit {
       },
       error: () => {
         this.downloadErrorMessage = 'Unable to download invoice PDF right now.';
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
@@ -73,6 +79,7 @@ export class MyInvoices implements OnInit {
       },
       error: () => {
         this.viewErrorMessage = 'Unable to open invoice PDF right now.';
+        this.changeDetectorRef.detectChanges();
       },
     });
   }

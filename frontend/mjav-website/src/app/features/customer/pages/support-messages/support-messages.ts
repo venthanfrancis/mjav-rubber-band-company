@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   CustomerService,
@@ -22,7 +22,10 @@ export class SupportMessages implements OnInit {
     message: '',
   };
 
-  constructor(private customerService: CustomerService) {}
+  constructor(
+    private customerService: CustomerService,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadMessages();
@@ -33,10 +36,12 @@ export class SupportMessages implements OnInit {
       next: (messages) => {
         this.messages = messages;
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to load support messages right now.';
         this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
@@ -58,9 +63,11 @@ export class SupportMessages implements OnInit {
           message: '',
         };
         this.successMessage = 'Support message sent successfully.';
+        this.changeDetectorRef.detectChanges();
       },
       error: () => {
         this.errorMessage = 'Unable to send support message right now.';
+        this.changeDetectorRef.detectChanges();
       },
     });
   }
