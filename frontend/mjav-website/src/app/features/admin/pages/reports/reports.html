@@ -45,7 +45,12 @@
                         <span>{{ product.requestCount }} requests</span>
                     </div>
 
-                    <strong>{{ product.percentage }}%</strong>
+                    <div class="percentage-block">
+                        <div class="percentage-track">
+                            <span [style.width.%]="product.percentage"></span>
+                        </div>
+                        <strong>{{ product.percentage }}%</strong>
+                    </div>
                 </div>
                 }
                 }
@@ -66,10 +71,15 @@
                 } @else {
                 @for (invoice of details.outstandingInvoices; track invoice.invoiceId) {
                 <article class="activity-item">
-                    <h4>{{ invoice.invoiceNumber }}</h4>
-                    <p>Customer ID: {{ invoice.customerId }}</p>
-                    <span>{{ formatAmount(invoice.totalAmount, invoice.currency) }}</span>
-                    <small>{{ formatStatus(invoice.status) }} - Due {{ formatDate(invoice.dueDate) }}</small>
+                    <div>
+                        <h4>{{ invoice.invoiceNumber }}</h4>
+                        <p>Customer ID: {{ invoice.customerId }}</p>
+                    </div>
+
+                    <div class="invoice-report-meta">
+                        <span>{{ formatAmount(invoice.totalAmount, invoice.currency) }}</span>
+                        <small>{{ formatStatus(invoice.status) }} - Due {{ formatDate(invoice.dueDate) }}</small>
+                    </div>
                 </article>
                 }
                 }

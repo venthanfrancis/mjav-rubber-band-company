@@ -94,41 +94,6 @@
     </section>
     }
 
-    @if (roleFormUser) {
-    <section class="user-form-panel">
-        <div class="form-header">
-            <div>
-                <p class="label">Change Role</p>
-                <h3>{{ roleFormUser.fullName }}</h3>
-            </div>
-
-            <button type="button" class="secondary-button" (click)="closeRoleForm()">Cancel</button>
-        </div>
-
-        <div class="user-form-grid compact">
-            <label>
-                <span>Role</span>
-                <select [value]="roleForm.role" (change)="roleForm.role = $any($event.target).value">
-                    @for (role of roleOptions; track role) {
-                    <option [value]="role">{{ role }}</option>
-                    }
-                </select>
-            </label>
-        </div>
-
-        <div class="card-actions">
-            <button
-                type="button"
-                class="primary-button"
-                [disabled]="isUpdatingRole"
-                (click)="updateUserRole()"
-            >
-                {{ isUpdatingRole ? 'Updating...' : 'Update Role' }}
-            </button>
-        </div>
-    </section>
-    }
-
     <section class="user-list">
         @for (user of users; track user.userId) {
         <article class="user-card">
@@ -183,6 +148,36 @@
                     <strong>{{ user.email }}</strong>
                 </div>
             </div>
+            }
+
+            @if (roleFormUser?.userId === user.userId) {
+            <section class="role-editor-panel">
+                <div class="role-editor-title">
+                    <p class="label">Change Role</p>
+                    <h3>{{ roleFormUser?.fullName }}</h3>
+                </div>
+
+                <label class="role-editor-field">
+                    <span>Role</span>
+                    <select [value]="roleForm.role" (change)="roleForm.role = $any($event.target).value">
+                        @for (role of roleOptions; track role) {
+                        <option [value]="role">{{ role }}</option>
+                        }
+                    </select>
+                </label>
+
+                <div class="role-editor-actions">
+                    <button type="button" class="secondary-button" (click)="closeRoleForm()">Cancel</button>
+                    <button
+                        type="button"
+                        class="primary-button"
+                        [disabled]="isUpdatingRole"
+                        (click)="updateUserRole()"
+                    >
+                        {{ isUpdatingRole ? 'Updating...' : 'Update Role' }}
+                    </button>
+                </div>
+            </section>
             }
 
             <div class="card-actions">

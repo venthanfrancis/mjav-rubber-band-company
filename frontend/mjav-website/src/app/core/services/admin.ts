@@ -28,7 +28,7 @@ export interface AdminEnquiryProductItem {
 export interface AdminQuotation {
   id: number;
   customerId: number;
-  enquiryId: number;
+  enquiryId: number | null;
   quotationNumber: string;
   productsQuoted: string;
   lineItems: AdminQuotationLineItem[];

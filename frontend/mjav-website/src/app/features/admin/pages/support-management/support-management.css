@@ -138,6 +138,7 @@
 .message-card {
     display: grid;
     gap: 18px;
+    min-width: 0;
     padding: 26px;
 }
 
@@ -153,6 +154,8 @@
     color: #08213f;
     font-size: 1.35rem;
     font-weight: 900;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .message-header span {
@@ -164,32 +167,50 @@
     text-align: center;
 }
 
-.message-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    color: #516177;
+.message-details {
+    display: grid;
+    grid-template-columns: minmax(130px, 0.7fr) minmax(150px, 0.8fr) minmax(170px, 0.9fr);
+    gap: 18px;
+    align-items: start;
+    padding: 18px 20px;
+    border-radius: 8px;
+    background: #f7faf9;
 }
 
-.message-meta strong {
+.message-details > div,
+.status-control {
+    min-width: 0;
+}
+
+.message-details strong {
     color: #08213f;
+    line-height: 1.5;
 }
 
-.message-text {
+.message-body {
+    padding: 18px 20px;
+    border: 1px solid #e8eeee;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.message-body p {
     margin: 0;
     color: #516177;
     font-size: 1rem;
     line-height: 1.7;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .status-control {
     display: grid;
-    gap: 8px;
-    max-width: 260px;
+    gap: 6px;
+    justify-self: start;
 }
 
 .status-control span {
-    margin: 0 0 8px;
+    margin: 0;
     color: #e51b2a;
     font-size: 0.82rem;
     font-weight: 800;
@@ -197,12 +218,15 @@
 }
 
 .status-control select {
-    min-height: 44px;
-    padding: 10px 12px;
+    width: 170px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 10px;
     border: 1px solid #dbe5e1;
     border-radius: 6px;
     background: #ffffff;
     color: #08213f;
+    font-size: 0.95rem;
     font-weight: 800;
 }
 
@@ -318,8 +342,17 @@
         grid-template-columns: 1fr;
     }
 
+    .message-details {
+        grid-template-columns: 1fr;
+    }
+
     .status-control {
         max-width: none;
+        width: 100%;
+    }
+
+    .status-control select {
+        width: 100%;
     }
 
     .toolbar button,
@@ -330,7 +363,9 @@
 
 @media (max-width: 575px) {
     .message-form-panel,
-    .message-card {
+    .message-card,
+    .message-details,
+    .message-body {
         padding: 18px;
     }
 }

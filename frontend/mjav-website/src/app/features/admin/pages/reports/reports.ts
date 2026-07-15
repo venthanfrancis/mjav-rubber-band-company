@@ -56,7 +56,7 @@ export class Reports implements OnInit {
   }
 
   formatStatus(status: string): string {
-    return status.toLowerCase().replace('_', ' ');
+    return status.toLowerCase().replaceAll('_', ' ');
   }
 
   exportCsv(): void {

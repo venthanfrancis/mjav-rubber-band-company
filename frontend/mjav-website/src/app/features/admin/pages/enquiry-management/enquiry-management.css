@@ -70,6 +70,7 @@
 .enquiry-card {
     display: grid;
     gap: 20px;
+    min-width: 0;
     padding: 26px;
     border: 1px solid #dbe5e1;
     border-radius: 8px;
@@ -141,9 +142,15 @@
     background: #f7faf9;
 }
 
+.enquiry-details > div {
+    min-width: 0;
+}
+
 .enquiry-details strong {
     color: #08213f;
     line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .product-count {
@@ -156,6 +163,7 @@
 
 .card-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 12px;
 }

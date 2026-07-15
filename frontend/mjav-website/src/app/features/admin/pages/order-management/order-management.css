@@ -92,6 +92,7 @@
 .order-card {
     display: grid;
     gap: 20px;
+    min-width: 0;
     padding: 26px;
     border: 1px solid #dbe5e1;
     border-radius: 8px;
@@ -166,16 +167,23 @@
 
 .order-details {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: minmax(180px, 1.35fr) minmax(120px, 0.75fr) minmax(130px, 0.8fr) minmax(210px, 1.35fr) minmax(170px, 0.9fr);
     gap: 18px;
     padding: 20px;
     border-radius: 8px;
     background: #f7faf9;
 }
 
+.order-details > div,
+.status-control {
+    min-width: 0;
+}
+
 .order-details strong {
     color: #08213f;
     line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .line-count {
@@ -264,11 +272,13 @@
 
 .status-control {
     display: grid;
-    gap: 8px;
+    gap: 6px;
+    align-self: start;
+    justify-self: start;
 }
 
 .status-control span {
-    margin: 0 0 8px;
+    margin: 0;
     color: #e51b2a;
     font-size: 0.82rem;
     font-weight: 800;
@@ -276,17 +286,21 @@
 }
 
 .status-control select {
-    min-height: 44px;
-    padding: 10px 12px;
+    width: 160px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 10px;
     border: 1px solid #dbe5e1;
     border-radius: 6px;
     background: #ffffff;
     color: #08213f;
+    font-size: 0.95rem;
     font-weight: 800;
 }
 
 .card-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 12px;
 }

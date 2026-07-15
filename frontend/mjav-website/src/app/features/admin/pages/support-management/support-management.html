@@ -96,7 +96,7 @@
         <article class="message-card">
             <div class="message-header">
                 <div>
-                    <p class="label">Customer ID: {{ message.customerId }}</p>
+                    <p class="label">Support Message</p>
                     <h3>{{ message.subject }}</h3>
                 </div>
 
@@ -105,21 +105,30 @@
                 </span>
             </div>
 
-            <div class="message-meta">
-                <strong>Created</strong>
-                <span>{{ formatDate(message.createdAt) }}</span>
+            <div class="message-details">
+                <div>
+                    <p class="label">Customer ID</p>
+                    <strong>{{ message.customerId }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Created Date</p>
+                    <strong>{{ formatDate(message.createdAt) }}</strong>
+                </div>
+
+                <label class="status-control">
+                    <span>Status</span>
+                    <select [value]="message.status" (change)="updateStatus(message, $any($event.target).value)">
+                        @for (status of statusOptions; track status) {
+                        <option [value]="status">{{ formatStatus(status) }}</option>
+                        }
+                    </select>
+                </label>
             </div>
 
-            <p class="message-text">{{ message.message }}</p>
-
-            <label class="status-control">
-                <span>Status</span>
-                <select [value]="message.status" (change)="updateStatus(message, $any($event.target).value)">
-                    @for (status of statusOptions; track status) {
-                    <option [value]="status">{{ formatStatus(status) }}</option>
-                    }
-                </select>
-            </label>
+            <div class="message-body">
+                <p>{{ message.message }}</p>
+            </div>
         </article>
         }
     </section>

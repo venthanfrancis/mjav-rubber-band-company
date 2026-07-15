@@ -12,6 +12,7 @@
 
 body {
   margin: 0;
+  max-width: 100%;
   color: var(--brand-ink);
   background: var(--brand-surface);
   font-family: Arial, Helvetica, sans-serif;
@@ -37,6 +38,8 @@ button {
 input,
 select,
 textarea {
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -46,6 +49,7 @@ a {
 }
 
 @media (max-width: 575px) {
+  html,
   body {
     overflow-x: hidden;
   }

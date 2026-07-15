@@ -100,7 +100,7 @@ export class QuotationManagement implements OnInit {
     this.actionErrorMessage = '';
     this.quotationForm = {
       customerId: quotation.customerId,
-      enquiryId: quotation.enquiryId,
+      enquiryId: quotation.enquiryId ?? undefined,
       quotationNumber: quotation.quotationNumber,
       productsQuoted: quotation.productsQuoted,
       lineItems: quotation.lineItems?.map((item) => ({
@@ -239,7 +239,11 @@ export class QuotationManagement implements OnInit {
     });
   }
 
-  formatEnquiryNumber(enquiryId: number): string {
+  formatEnquiryNumber(enquiryId: number | null): string {
+    if (enquiryId === null) {
+      return 'Not linked';
+    }
+
     return `MJAV-ENQ-${enquiryId.toString().padStart(4, '0')}`;
   }
 

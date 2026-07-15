@@ -54,6 +54,7 @@
 
 .report-card,
 .report-panel {
+    min-width: 0;
     border: 1px solid #dbe5e1;
     border-radius: 8px;
     background: #ffffff;
@@ -61,6 +62,9 @@
 }
 
 .report-card {
+    display: grid;
+    align-content: space-between;
+    gap: 18px;
     min-height: 150px;
     padding: 24px;
 }
@@ -75,9 +79,9 @@
 
 .report-card span {
     display: block;
-    margin-top: 12px;
     color: #516177;
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .reports-layout {
@@ -99,11 +103,16 @@
     margin-bottom: 20px;
 }
 
+.panel-heading > div {
+    min-width: 0;
+}
+
 .panel-heading h3 {
     margin: 0;
     color: #08213f;
     font-size: 1.4rem;
     font-weight: 900;
+    overflow-wrap: anywhere;
 }
 
 .panel-heading button {
@@ -140,10 +149,10 @@
 }
 
 .product-report-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
     gap: 18px;
+    align-items: center;
 }
 
 .product-report-row h4,
@@ -152,6 +161,7 @@
     color: #08213f;
     font-size: 1.05rem;
     font-weight: 900;
+    overflow-wrap: anywhere;
 }
 
 .product-report-row span,
@@ -162,8 +172,30 @@
     line-height: 1.6;
 }
 
-.product-report-row strong {
-    min-width: 70px;
+.percentage-block {
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.percentage-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #edf2f0;
+}
+
+.percentage-track span {
+    display: block;
+    height: 100%;
+    min-width: 6px;
+    border-radius: inherit;
+    background: #176b4d;
+}
+
+.percentage-block strong {
+    min-width: 64px;
     padding: 8px 12px;
     border-radius: 999px;
     background: #e7f4ee;
@@ -175,6 +207,13 @@
 
 .activity-item p {
     margin: 0 0 8px;
+}
+
+.activity-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: start;
 }
 
 .activity-item span {
@@ -189,6 +228,13 @@
     font-size: 0.86rem;
     font-weight: 800;
     text-transform: capitalize;
+}
+
+.invoice-report-meta {
+    display: grid;
+    gap: 4px;
+    justify-items: end;
+    text-align: right;
 }
 
 .empty-report-state {
@@ -217,10 +263,30 @@
     .panel-heading,
     .product-report-row {
         align-items: flex-start;
+    }
+
+    .panel-heading {
         flex-direction: column;
     }
 
+    .product-report-row {
+        grid-template-columns: 1fr;
+    }
+
     .panel-heading button {
+        width: 100%;
+    }
+
+    .activity-item {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-report-meta {
+        justify-items: start;
+        text-align: left;
+    }
+
+    .percentage-block {
         width: 100%;
     }
 }
@@ -231,7 +297,7 @@
         padding: 18px;
     }
 
-    .product-report-row strong {
+    .percentage-block strong {
         width: 100%;
     }
 
