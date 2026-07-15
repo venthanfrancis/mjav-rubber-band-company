@@ -6,7 +6,7 @@ MJAV Rubber Band Company is a full-stack B2B wholesale rubber band management pr
 
 ## Project Status
 
-The Angular frontend, Spring Boot backend, MySQL database connection, JWT login, role-based routing, enquiry workflow, customer portal, admin workflows, quotation management, order management, invoice management, support messaging, JUnit/Mockito backend tests, and GitHub Actions CI checks are currently implemented. AWS deployment preparation is in progress.
+The Angular frontend, Spring Boot backend, MySQL database connection, JWT login, role-based routing, enquiry workflow, customer portal, admin workflows, quotation management, order management, invoice management, support messaging, JUnit/Mockito backend tests, Docker build files, GitHub Actions CI checks, and AWS deployment documentation are implemented. The project is locally prepared for AWS deployment; the actual AWS resources still need to be created and configured.
 
 ## Tech Stack
 
@@ -49,6 +49,8 @@ The Angular frontend, Spring Boot backend, MySQL database connection, JWT login,
 - About Us
 - Products
 - Product Details
+- Industries
+- Quality
 - Enquiry
 - Contact Us
 
@@ -203,12 +205,13 @@ Run the main local checks before committing larger batches:
 powershell -ExecutionPolicy Bypass -File scripts/check-project.ps1
 ```
 
-This runs the Git whitespace check, Angular TypeScript check, and Spring Boot backend tests.
+This runs the Git whitespace check, Angular TypeScript check, Angular production build, and Spring Boot backend tests.
 
-The script also warns if the active Node.js version is not Node 22 LTS.
+The script stops early if the active Node.js version is not Node 22 LTS.
 
-## Future Improvements
+## AWS Deployment Next Steps
 
-- AWS deployment
-- Production monitoring with CloudWatch
-- Additional responsive UI polish
+- Create AWS resources for S3, CloudFront, backend hosting, RDS MySQL, and CloudWatch.
+- Configure production environment variables and secrets in AWS.
+- Deploy the Angular production build and Spring Boot backend artifact/container.
+- Run the post-deployment smoke test from `docs/architecture/pre-aws-readiness-checklist.md`.

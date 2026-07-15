@@ -137,22 +137,24 @@
     }
 
     .admin-sidebar {
-        padding: 16px 16px 14px;
+        padding: 18px 16px;
     }
 
     .admin-sidebar nav {
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        padding-bottom: 2px;
-        -webkit-overflow-scrolling: touch;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 8px;
     }
 
     .admin-sidebar a {
-        flex: 0 0 auto;
-        padding: 9px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 9px 10px;
         font-size: 0.9rem;
-        white-space: nowrap;
+        line-height: 1.25;
+        text-align: center;
     }
 
     .admin-brand {
@@ -172,9 +174,9 @@
     }
 
     .admin-topbar {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 14px;
+        align-items: center;
+        flex-direction: row;
+        gap: 16px;
         padding: 18px 16px;
     }
 
@@ -185,9 +187,9 @@
     .topbar-actions {
         display: flex;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: flex-end;
         gap: 10px;
-        width: 100%;
+        flex-shrink: 0;
     }
 
     .topbar-actions a,
@@ -227,12 +229,26 @@
     }
 
     .admin-sidebar nav {
-        max-width: calc(100vw - 32px);
+        grid-template-columns: 1fr 1fr;
     }
 
     .admin-topbar h1 {
         font-size: 22px;
         line-height: 1.25;
+    }
+
+    .admin-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .topbar-actions {
+        width: 100%;
+    }
+
+    .topbar-actions a,
+    .topbar-actions button {
+        flex: 1;
     }
 }
 

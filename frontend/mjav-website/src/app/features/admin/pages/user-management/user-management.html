@@ -49,6 +49,8 @@
                 <input
                     type="text"
                     [value]="userForm.fullName"
+                    maxlength="120"
+                    autocomplete="name"
                     (input)="userForm.fullName = $any($event.target).value"
                 />
             </label>
@@ -58,6 +60,8 @@
                 <input
                     type="email"
                     [value]="userForm.email"
+                    maxlength="160"
+                    autocomplete="email"
                     (input)="userForm.email = $any($event.target).value"
                 />
             </label>
@@ -67,6 +71,9 @@
                 <input
                     type="password"
                     [value]="userForm.password"
+                    minlength="8"
+                    maxlength="100"
+                    autocomplete="new-password"
                     (input)="userForm.password = $any($event.target).value"
                 />
             </label>

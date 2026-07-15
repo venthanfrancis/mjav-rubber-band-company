@@ -100,8 +100,9 @@
 
 .quote-details {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 18px;
+    align-items: start;
     padding: 20px;
     border-radius: 8px;
     background: #f7faf9;
@@ -219,12 +220,6 @@
     border-color: #cfe9df;
     background: #f0fbf6;
     color: #176b4d;
-}
-
-@media (max-width: 1100px) {
-    .quote-details {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 @media (max-width: 700px) {

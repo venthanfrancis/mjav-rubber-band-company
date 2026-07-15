@@ -100,8 +100,9 @@
 
 .invoice-details {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 18px;
+    align-items: start;
     padding: 20px;
     border-radius: 8px;
     background: #f7faf9;
@@ -198,12 +199,6 @@
 
 .primary-button:hover {
     background: #c91522;
-}
-
-@media (max-width: 900px) {
-    .invoice-details {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 @media (max-width: 700px) {

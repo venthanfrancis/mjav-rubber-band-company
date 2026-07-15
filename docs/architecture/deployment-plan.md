@@ -2,7 +2,7 @@
 
 ## Deployment Goal
 
-The project is planned to be hosted on AWS after final local testing, production build verification, and deployment configuration are completed.
+The project is planned to be hosted on AWS after the local readiness checks pass and AWS infrastructure is created. The repository includes the production profile, Docker build files, CI checks, and deployment documentation needed to start AWS deployment.
 
 ## Planned AWS Services
 
@@ -72,16 +72,15 @@ Only health and info are exposed. Detailed health output is disabled.
 
 ## Deployment Phases
 
-1. Complete Angular frontend.
-2. Build Spring Boot backend.
-3. Connect backend to MySQL.
-4. Add authentication and role-based authorization.
-5. Test the full business flow locally.
-6. Build Angular production files.
-7. Deploy frontend to S3 and CloudFront.
-8. Deploy backend to AWS.
-9. Deploy MySQL database using RDS.
-10. Configure environment variables and monitoring.
+1. Verify local checks pass with `scripts/check-project.ps1`.
+2. Create the RDS MySQL database.
+3. Configure backend environment variables and secrets in AWS.
+4. Deploy the Spring Boot backend to Elastic Beanstalk or ECS.
+5. Build Angular production files.
+6. Upload the Angular browser output to S3.
+7. Configure CloudFront with HTTPS and SPA fallback.
+8. Confirm CloudWatch logging and Actuator health checks.
+9. Run the post-deployment smoke test.
 
 ## Backend Production Profile
 
@@ -139,3 +138,4 @@ It contains placeholder values only. Do not commit real database passwords, JWT 
 - Let Flyway manage database schema changes.
 - Keep frontend and backend deployment steps documented.
 - Test role-based access before making the project public.
+- Keep generated folders such as `dist/` and `target/` out of Git.

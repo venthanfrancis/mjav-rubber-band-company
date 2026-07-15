@@ -23,4 +23,4 @@ This folder contains planning and technical documentation for the MJAV rubber ba
 
 MJAV is designed as a full-stack B2B wholesale rubber band company application. The public website supports company information and product enquiries. The customer portal allows buyers to view their own business records. The admin panel supports internal management of enquiries, quotations, orders, invoices, products, users, and reports.
 
-The current implementation includes the Angular frontend, Spring Boot backend, MySQL database connection, JWT authentication, role-based portals, admin workflows, and backend tests. AWS deployment preparation is in progress.
+The current implementation includes the Angular frontend, Spring Boot backend, MySQL database connection, JWT authentication, role-based portals, admin workflows, backend tests, Docker build files, CI checks, and AWS deployment documentation. The project is locally prepared for AWS deployment; the actual AWS resources still need to be created and configured.

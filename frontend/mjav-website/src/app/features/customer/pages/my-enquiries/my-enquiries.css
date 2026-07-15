@@ -139,8 +139,9 @@
 
 .enquiry-details {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 18px;
+    align-items: start;
     padding: 20px;
     border-radius: 8px;
     background: #f7faf9;

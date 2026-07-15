@@ -34,7 +34,7 @@ if (-not $env:MJAV_JWT_SECRET) {
 
 $nodeVersion = (& node -p "process.versions.node").Trim()
 if (-not $nodeVersion.StartsWith("22.")) {
-    Write-Warning "Frontend production builds should use Node.js 22 LTS. Current Node.js version: $nodeVersion"
+    throw "Node.js 22 LTS is required for frontend production builds. Current Node.js version: $nodeVersion"
 }
 
 Run-Step `
@@ -46,6 +46,11 @@ Run-Step `
     -Title "Frontend TypeScript check" `
     -WorkingDirectory (Join-Path $repoRoot "frontend/mjav-website") `
     -Command { npm.cmd run typecheck }
+
+Run-Step `
+    -Title "Frontend production build" `
+    -WorkingDirectory (Join-Path $repoRoot "frontend/mjav-website") `
+    -Command { npm.cmd run build }
 
 Run-Step `
     -Title "Backend tests" `

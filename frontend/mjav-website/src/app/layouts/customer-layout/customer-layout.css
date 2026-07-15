@@ -108,35 +108,51 @@
 
     .portal-sidebar {
         position: static;
-        padding: 20px;
+        padding: 18px 16px;
     }
 
     .portal-sidebar nav {
-        display: flex;
-        gap: 10px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 8px;
     }
 
     .portal-sidebar a {
-        flex: 0 0 auto;
-        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 9px 10px;
+        font-size: 0.9rem;
+        line-height: 1.25;
+        text-align: center;
     }
 
     .portal-brand {
-        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .portal-brand span {
+        margin-bottom: 0;
     }
 
     .portal-topbar {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 18px;
-        padding: 20px;
+        align-items: center;
+        flex-direction: row;
+        gap: 16px;
+        padding: 18px 16px;
     }
 
     .portal-content {
         padding: 20px;
+    }
+
+    .topbar-actions {
+        justify-content: flex-end;
+        flex-shrink: 0;
     }
 }
 
@@ -158,22 +174,43 @@
     }
 
     .portal-sidebar nav {
-        max-width: calc(100vw - 32px);
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .portal-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .portal-topbar h1 {
+        font-size: 22px;
+        line-height: 1.25;
     }
 
     .topbar-actions {
-        align-items: stretch;
-        flex-direction: column;
+        display: flex;
+        align-items: center;
+        flex-direction: row;
+        gap: 10px;
         width: 100%;
     }
 
+    .topbar-actions a,
     .topbar-actions button {
-        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-height: 38px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        text-align: center;
     }
 
     .topbar-actions a {
-        display: block;
-        width: 100%;
-        text-align: center;
+        border: 1px solid #dbe5e1;
+        background: #ffffff;
+        color: #10233f;
     }
 }

@@ -8,6 +8,8 @@ Use this checklist before larger commits, demos, or deployment preparation.
 - About page explains MJAV as a wholesale rubber band supplier.
 - Products page lists all rubber band products.
 - Product detail page opens for each product slug.
+- Industries page loads correctly.
+- Quality page loads correctly.
 - Enquiry page allows multiple product requirements.
 - Contact page loads correctly.
 - Public users can view public pages without login.

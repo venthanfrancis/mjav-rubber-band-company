@@ -169,7 +169,7 @@
 
 .message-details {
     display: grid;
-    grid-template-columns: minmax(130px, 0.7fr) minmax(150px, 0.8fr) minmax(170px, 0.9fr);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 18px;
     align-items: start;
     padding: 18px 20px;
@@ -206,7 +206,8 @@
 .status-control {
     display: grid;
     gap: 6px;
-    justify-self: start;
+    justify-self: end;
+    width: min(100%, 190px);
 }
 
 .status-control span {
@@ -218,7 +219,7 @@
 }
 
 .status-control select {
-    width: 170px;
+    width: 100%;
     min-width: 0;
     min-height: 40px;
     padding: 8px 10px;
@@ -347,6 +348,7 @@
     }
 
     .status-control {
+        justify-self: stretch;
         max-width: none;
         width: 100%;
     }

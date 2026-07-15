@@ -23,7 +23,9 @@
 ### Changed
 
 - Frontend API error handling now uses a shared helper.
+- Public, customer, and admin layouts are refined for mobile and desktop readiness.
+- Local project check script now includes the Angular production build and enforces Node.js 22 LTS.
 - Admin UI hides admin-only links from non-admin staff users.
 - Backend API errors avoid exposing unexpected internal exception details.
 - Hibernate schema mode now validates database structure instead of updating tables automatically.
-- Project documentation now reflects the implemented full-stack system.
+- Project documentation now reflects the implemented full-stack system and AWS deployment readiness.

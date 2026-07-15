@@ -114,6 +114,16 @@ export class UserManagement implements OnInit {
       return;
     }
 
+    if (!this.isValidEmail(this.userForm.email)) {
+      this.actionErrorMessage = 'Enter a valid email address.';
+      return;
+    }
+
+    if (this.userForm.password.length < 8) {
+      this.actionErrorMessage = 'Password must be at least 8 characters.';
+      return;
+    }
+
     this.isSavingUser = true;
 
     this.adminService.createUser({
@@ -205,6 +215,10 @@ export class UserManagement implements OnInit {
       password: '',
       role: 'CUSTOMER',
     };
+  }
+
+  private isValidEmail(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
   private upsertUser(user: AdminUser): void {
