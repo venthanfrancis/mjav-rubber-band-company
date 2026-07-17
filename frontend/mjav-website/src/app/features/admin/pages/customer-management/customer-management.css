@@ -369,3 +369,57 @@
         font-size: 1.8rem;
     }
 }
+
+@container (max-width: 900px) {
+    .customer-details,
+    .history-summary,
+    .history-sections,
+    .customer-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 700px) {
+    .toolbar,
+    .customer-main,
+    .customer-detail-header,
+    .card-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .customer-details,
+    .history-summary,
+    .history-sections,
+    .customer-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-actions button,
+    .toolbar button,
+    .customer-detail-header button {
+        width: 100%;
+    }
+}
+
+@container (max-width: 560px) {
+    .customer-card,
+    .customer-detail-card,
+    .customer-form-panel,
+    .customer-details,
+    .history-section {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .customer-main span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

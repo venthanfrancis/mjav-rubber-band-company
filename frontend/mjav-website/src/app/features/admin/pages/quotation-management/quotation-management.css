@@ -472,3 +472,67 @@
         font-size: 1.8rem;
     }
 }
+
+@container (max-width: 900px) {
+    .order-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-header {
+        flex-direction: column;
+    }
+}
+
+@container (max-width: 700px) {
+    .toolbar,
+    .quote-main,
+    .card-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .quote-details {
+        grid-template-columns: 1fr;
+    }
+
+    .status-control {
+        justify-self: stretch;
+        width: 100%;
+    }
+
+    .quote-line-heading {
+        display: none;
+    }
+
+    .quote-line-row,
+    .quotation-edit-line-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .card-actions button,
+    .toolbar button {
+        width: 100%;
+    }
+}
+
+@container (max-width: 560px) {
+    .quote-card,
+    .order-panel,
+    .quote-details,
+    .quote-notes {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .quote-main span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

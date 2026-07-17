@@ -1,6 +1,7 @@
 .enquiries-page {
     display: grid;
     gap: 28px;
+    container-type: inline-size;
 }
 
 .page-heading {
@@ -392,6 +393,63 @@
 
     .product-form-row {
         grid-template-columns: 1fr;
+    }
+}
+
+@container (max-width: 760px) {
+    .enquiry-toolbar,
+    .enquiry-main,
+    .form-header,
+    .product-form-header,
+    .card-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .enquiry-details {
+        grid-template-columns: 1fr;
+    }
+
+    .product-items-heading {
+        display: none;
+    }
+
+    .product-item-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .card-actions {
+        justify-content: flex-start;
+    }
+
+    .product-form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@container (max-width: 560px) {
+    .enquiry-card,
+    .enquiry-form-panel,
+    .enquiry-details {
+        padding: 18px;
+    }
+
+    .enquiry-toolbar {
+        padding: 18px;
+    }
+
+    .enquiry-main span {
+        width: 100%;
+    }
+
+    .card-actions button,
+    .enquiry-toolbar button,
+    .state-card button,
+    .secondary-button,
+    .primary-button {
+        width: 100%;
+        text-align: center;
     }
 }
 

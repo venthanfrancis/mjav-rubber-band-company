@@ -28,6 +28,7 @@ import com.mjav.rubberband.service.CustomerService;
 import com.mjav.rubberband.service.EnquiryService;
 import com.mjav.rubberband.service.InvoicePdfService;
 import com.mjav.rubberband.service.InvoiceService;
+import com.mjav.rubberband.service.ProductCataloguePdfService;
 import com.mjav.rubberband.service.ProductService;
 import com.mjav.rubberband.service.QuotationService;
 import com.mjav.rubberband.service.SupportMessageService;
@@ -49,6 +50,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -107,6 +109,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private ProductService productService;
+
+    @MockitoBean
+    private ProductCataloguePdfService productCataloguePdfService;
 
     @MockitoBean
     private JwtService jwtService;
@@ -457,7 +462,7 @@ class SecurityConfigTest {
                 "/assets/images/rubber-band-product.png",
                 true);
 
-        when(productService.getActiveProducts()).thenReturn(List.of(product));
+        when(productService.searchActiveProducts(any(), any(), any(), any())).thenReturn(List.of(product));
 
         mockMvc.perform(get("/api/products"))
                 .andExpect(status().isOk())
@@ -486,6 +491,19 @@ class SecurityConfigTest {
                 .andExpect(jsonPath("$.id").value(1L))
                 .andExpect(jsonPath("$.productName").value("Natural Rubber Band"))
                 .andExpect(jsonPath("$.slug").value("natural-rubber-band"));
+    }
+
+    @Test
+    void publicUserCanDownloadProductCatalogue() throws Exception {
+        byte[] pdf = "%PDF test".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+        when(productService.getActiveProducts()).thenReturn(List.of());
+        when(productCataloguePdfService.generateCataloguePdf(List.of())).thenReturn(pdf);
+
+        mockMvc.perform(get("/api/products/catalogue.pdf"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(content().bytes(pdf));
     }
 
     @Test

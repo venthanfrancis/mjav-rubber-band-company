@@ -92,38 +92,82 @@ public class LocalDataSeeder implements CommandLineRunner {
             throw new IllegalStateException("MJAV_CUSTOMER_PASSWORD is required when local user seeding is enabled");
         }
 
-        seedUserIfMissing(
+        seedOrRefreshLocalUser(
                 "MJAV Admin",
                 "admin@mjav.ca",
                 adminPassword,
                 UserRole.ADMIN);
 
-        User customerUser = seedUserIfMissing(
+        User customerUser = seedOrRefreshLocalUser(
                 "Test Buyer",
                 "buyer@test.com",
                 customerPassword,
                 UserRole.CUSTOMER);
 
-        if (!customerRepository.existsByCompanyName("Test Buyer Wholesale")) {
-            Customer customer = new Customer(customerUser, "Test Buyer Wholesale", "Wholesaler");
-            customer.setPhone("4165550111");
-            customer.setCity("Toronto");
-            customer.setProvince("Ontario");
-            customer.setCountry("Canada");
-            customerRepository.save(customer);
-        }
+        Customer customer = customerRepository.findByUser(customerUser)
+                .orElseGet(() -> {
+                    Customer newCustomer = new Customer(customerUser, "Test Buyer Wholesale", "Wholesaler");
+                    newCustomer.setPhone("4165550111");
+                    newCustomer.setCity("Toronto");
+                    newCustomer.setProvince("Ontario");
+                    newCustomer.setCountry("Canada");
+                    customerRepository.save(newCustomer);
+                    return newCustomer;
+                });
 
-        customerRepository.findByCompanyName("Test Buyer Wholesale")
-                .ifPresent(this::seedDemoCustomerHistory);
+        ensureDemoCustomerDetails(customer);
+        seedDemoCustomerHistory(customer);
     }
 
-    private User seedUserIfMissing(String fullName, String email, String rawPassword, UserRole role) {
+    private User seedOrRefreshLocalUser(String fullName, String email, String rawPassword, UserRole role) {
         return userRepository.findByEmail(email)
+                .map(existingUser -> refreshLocalUser(existingUser, fullName, rawPassword, role))
                 .orElseGet(() -> userRepository.save(new User(
-                        fullName,
-                        email,
-                        passwordEncoder.encode(rawPassword),
-                        role)));
+                                fullName,
+                                email,
+                                passwordEncoder.encode(rawPassword),
+                                role)));
+    }
+
+    private User refreshLocalUser(User user, String fullName, String rawPassword, UserRole role) {
+        user.setFullName(fullName);
+        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setRole(role);
+        user.setActive(true);
+
+        return userRepository.save(user);
+    }
+
+    private void ensureDemoCustomerDetails(Customer customer) {
+        boolean changed = false;
+
+        if (isBlank(customer.getPhone())) {
+            customer.setPhone("4165550111");
+            changed = true;
+        }
+
+        if (isBlank(customer.getCity())) {
+            customer.setCity("Toronto");
+            changed = true;
+        }
+
+        if (isBlank(customer.getProvince())) {
+            customer.setProvince("Ontario");
+            changed = true;
+        }
+
+        if (isBlank(customer.getCountry())) {
+            customer.setCountry("Canada");
+            changed = true;
+        }
+
+        if (changed) {
+            customerRepository.save(customer);
+        }
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private void seedDemoCustomerHistory(Customer customer) {
@@ -152,11 +196,12 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Large",
                 "2 tons"));
         Enquiry savedEnquiry = enquiryRepository.save(enquiry);
+        Long enquiryId = savedEnquiry != null ? savedEnquiry.getId() : enquiry.getId();
 
         BigDecimal totalAmount = new BigDecimal("8400.00");
         Quotation quotation = new Quotation(
                 customer.getId(),
-                savedEnquiry.getId(),
+                enquiryId,
                 "MJAV-QT-DEMO-1001",
                 productsSummary,
                 totalAmount,
@@ -171,10 +216,11 @@ public class LocalDataSeeder implements CommandLineRunner {
                 totalAmount,
                 totalAmount));
         Quotation savedQuotation = quotationRepository.save(quotation);
+        Long quotationId = savedQuotation != null ? savedQuotation.getId() : quotation.getId();
 
         CustomerOrder order = new CustomerOrder(
                 customer.getId(),
-                savedQuotation.getId(),
+                quotationId,
                 "MJAV-ORD-DEMO-1001",
                 productsSummary,
                 totalAmount,
@@ -190,10 +236,11 @@ public class LocalDataSeeder implements CommandLineRunner {
                 totalAmount));
         order.recordStatus(OrderStatus.CONFIRMED, "Demo order created from accepted quotation.");
         CustomerOrder savedOrder = customerOrderRepository.save(order);
+        Long orderId = savedOrder != null ? savedOrder.getId() : order.getId();
 
         Invoice invoice = new Invoice(
                 customer.getId(),
-                savedOrder.getId(),
+                orderId,
                 "MJAV-INV-DEMO-1001",
                 totalAmount,
                 "CAD",
@@ -217,6 +264,8 @@ public class LocalDataSeeder implements CommandLineRunner {
     }
 
     private void seedProducts() {
+        String productImageUrl = "/assets/images/rubber-bands-hero.png";
+
         seedProduct(new Product(
                 "DC Rubber Band",
                 "dc-rubber-band",
@@ -224,7 +273,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Natural, Red, White",
                 "Medium, Large, Custom bulk sizes",
                 "Wholesale packaging, bundling, industrial sorting",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
 
         seedProduct(new Product(
                 "Natural Rubber Band",
@@ -233,7 +282,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Natural",
                 "Small, Medium, Large, Custom bulk sizes",
                 "Packaging suppliers, stationery wholesalers, business supply buyers",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
 
         seedProduct(new Product(
                 "Center Line Rubber Band",
@@ -242,7 +291,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Natural with center line, Color line options",
                 "Medium, Large, Custom bulk sizes",
                 "Sorting, bundling, wholesale packaging",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
 
         seedProduct(new Product(
                 "White Rubber Band",
@@ -251,7 +300,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "White",
                 "Medium, Large, Custom bulk sizes",
                 "Retail backroom use, paper bundling, product grouping",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
 
         seedProduct(new Product(
                 "Pure Rubber Band",
@@ -260,7 +309,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Natural",
                 "Small, Medium, Large, Custom bulk sizes",
                 "High-volume packaging, office supply wholesalers, distribution centers",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
 
         seedProduct(new Product(
                 "Red Rubber Band",
@@ -269,7 +318,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Red",
                 "Medium, Large, Custom bulk sizes",
                 "Color coding, inventory grouping, packaging operations",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
 
         seedProduct(new Product(
                 "Plain Rubber Band",
@@ -278,7 +327,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Natural, Assorted",
                 "Small, Medium, Large, Custom bulk sizes",
                 "General bundling, packaging, office wholesale supply",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
 
         seedProduct(new Product(
                 "Silky Rubber Band",
@@ -287,12 +336,24 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "Natural, Assorted",
                 "Medium, Large, Custom bulk sizes",
                 "Fast handling, repeat bundling, distribution operations",
-                "/assets/images/rubber-band-product.png"));
+                productImageUrl));
     }
 
     private void seedProduct(Product product) {
-        if (!productRepository.existsBySlug(product.getSlug())) {
-            productRepository.save(product);
-        }
+        productRepository.findBySlug(product.getSlug())
+                .ifPresentOrElse(
+                        existingProduct -> updateSeededProduct(existingProduct, product),
+                        () -> productRepository.save(product));
+    }
+
+    private void updateSeededProduct(Product existingProduct, Product seededProduct) {
+        existingProduct.setProductName(seededProduct.getProductName());
+        existingProduct.setDescription(seededProduct.getDescription());
+        existingProduct.setAvailableColors(seededProduct.getAvailableColors());
+        existingProduct.setAvailableSizes(seededProduct.getAvailableSizes());
+        existingProduct.setBestFor(seededProduct.getBestFor());
+        existingProduct.setImageUrl(seededProduct.getImageUrl());
+        existingProduct.setActive(true);
+        productRepository.save(existingProduct);
     }
 }

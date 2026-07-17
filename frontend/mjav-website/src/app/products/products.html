@@ -1,13 +1,62 @@
 <section class="products-page">
     <div class="container products-container">
         <div class="products-hero">
-            <p class="page-label">OUR PRODUCTS</p>
-            <h1>Wholesale Rubber Band Products</h1>
-            <p>
-                Explore MJAV rubber band products available for wholesalers, distributors,
-                packaging businesses, and industrial buyers who purchase in bulk.
-            </p>
+            <div>
+                <p class="page-label">OUR PRODUCTS</p>
+                <h1>Wholesale Rubber Band Products</h1>
+                <p>
+                    Explore MJAV rubber band products available for wholesalers, distributors,
+                    packaging businesses, and industrial buyers who purchase in bulk.
+                </p>
+            </div>
+
+            <div class="products-actions">
+                <span>Wholesale buyers can download the current product list as a PDF.</span>
+                <button
+                    type="button"
+                    class="catalogue-button"
+                    [disabled]="isDownloadingCatalogue"
+                    (click)="downloadCatalogue()"
+                >
+                    {{ isDownloadingCatalogue ? 'Preparing...' : 'Download Catalogue' }}
+                </button>
+            </div>
         </div>
+
+        @if (downloadErrorMessage) {
+        <p class="state-message error">{{ downloadErrorMessage }}</p>
+        }
+
+        <div class="product-filters" aria-label="Product search and filters">
+            <label>
+                <span>Search Products</span>
+                <input
+                    type="search"
+                    placeholder="Search by product or use"
+                    [value]="filters.search"
+                    (input)="onSearchInput($any($event.target).value)"
+                />
+            </label>
+
+            <label>
+                <span>Sort</span>
+                <select [value]="filters.sort" (change)="updateFilter('sort', $any($event.target).value)">
+                    @for (sortOption of sortOptions; track sortOption.value) {
+                    <option [value]="sortOption.value">{{ sortOption.label }}</option>
+                    }
+                </select>
+            </label>
+
+            <button type="button" [disabled]="!hasActiveFilters()" (click)="clearFilters()">
+                Clear Filters
+            </button>
+        </div>
+
+        @if (!isLoading && !errorMessage) {
+        <div class="products-summary">
+            <p class="products-count">{{ products.length }} products found</p>
+        </div>
+        }
 
         <div class="products-grid">
             @for (product of products; track product.slug) {
@@ -19,12 +68,17 @@
             </a>
             }
         </div>
+
+        @if (!isLoading && !errorMessage && products.length === 0) {
+        <p class="empty-products">No products match the selected filters.</p>
+        }
+
         @if (isLoading) {
-        <p>Loading products...</p>
+        <p class="state-message">Loading products...</p>
         }
 
         @if (errorMessage) {
-        <p>{{ errorMessage }}</p>
+        <p class="state-message error">{{ errorMessage }}</p>
         }
     </div>
 </section>

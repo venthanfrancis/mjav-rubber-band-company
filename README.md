@@ -78,6 +78,37 @@ The Angular frontend, Spring Boot backend, MySQL database connection, JWT login,
 
 Visitor sends enquiry -> Admin reviews enquiry -> Admin creates or links customer account -> Admin sends quotation -> Customer logs in and views quotation -> Customer confirms order -> Admin updates order and invoice -> Customer views full history.
 
+## Run Locally
+
+Recommended Windows startup:
+
+1. Start the local MySQL service.
+2. Make sure the `mjav_rubber_band_company` database exists.
+3. Run the local development startup script:
+
+```powershell
+cd D:\Portfolio\MJAV\rubber-band-company
+scripts\start-local-dev.cmd
+```
+
+The script rebuilds the Spring Boot JAR, opens the backend in one terminal window, and opens the Angular frontend in another terminal window.
+
+Open:
+
+```text
+Frontend: http://localhost:4200
+Products: http://localhost:4200/products
+Backend health: http://localhost:8080/api/health
+```
+
+Keep both generated terminal windows open while testing the website.
+
+Database setup instructions are available in:
+
+```text
+database/README.md
+```
+
 ## Run Frontend Locally
 
 Use Node.js 22 LTS for the Angular frontend. The frontend folder includes `.nvmrc` and `.node-version` files so version managers can switch to the correct runtime.

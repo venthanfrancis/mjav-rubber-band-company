@@ -2,6 +2,12 @@
 
 Use this checklist before larger commits, demos, or deployment preparation.
 
+For a detailed step-by-step local business-flow test with demo credentials, use:
+
+```text
+docs/testing/full-flow-test-checklist.md
+```
+
 ## Public Website
 
 - Home page loads with header, product section, enquiry call-to-action, and footer.

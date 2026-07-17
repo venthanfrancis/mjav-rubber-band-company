@@ -1,6 +1,7 @@
 .customer-dashboard {
     display: grid;
     gap: 28px;
+    container-type: inline-size;
 }
 
 .dashboard-heading {
@@ -194,6 +195,42 @@
 
     .dashboard-panel {
         grid-column: 1 / -1;
+    }
+}
+
+@container (max-width: 900px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-panel {
+        grid-column: 1 / -1;
+    }
+}
+
+@container (max-width: 620px) {
+    .summary-grid,
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-item,
+    .panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .summary-card,
+    .dashboard-panel {
+        padding: 18px;
+    }
+
+    .activity-item span {
+        width: 100%;
     }
 }
 

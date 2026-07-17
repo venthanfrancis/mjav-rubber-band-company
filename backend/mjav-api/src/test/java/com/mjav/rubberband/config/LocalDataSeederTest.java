@@ -28,7 +28,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -65,7 +65,7 @@ class LocalDataSeederTest {
 
     @BeforeEach
     void setUp() {
-        when(productRepository.existsBySlug(any())).thenReturn(false);
+        when(productRepository.findBySlug(any())).thenReturn(Optional.empty());
     }
 
     @Test
@@ -75,18 +75,28 @@ class LocalDataSeederTest {
         seeder.run();
 
         verify(productRepository, times(8)).save(any(Product.class));
-        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository, times(0)).save(any(User.class));
     }
 
     @Test
-    void runDoesNotDuplicateExistingProducts() {
-        when(productRepository.existsBySlug(any())).thenReturn(true);
+    void runUpdatesExistingProductsWithoutCreatingDuplicates() {
+        when(productRepository.findBySlug(any())).thenAnswer(invocation -> {
+            Product product = new Product(
+                    "Existing Product",
+                    invocation.getArgument(0),
+                    "Old description",
+                    "Old colors",
+                    "Old sizes",
+                    "Old use",
+                    "/assets/images/missing-product.png");
+            return Optional.of(product);
+        });
 
         LocalDataSeeder seeder = createSeeder(false, "", "");
 
         seeder.run();
 
-        verify(productRepository, never()).save(any(Product.class));
+        verify(productRepository, times(8)).save(any(Product.class));
     }
 
     @Test
@@ -94,8 +104,7 @@ class LocalDataSeederTest {
         when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.empty());
         when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.empty());
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(customerRepository.existsByCompanyName("Test Buyer Wholesale")).thenReturn(false);
-        when(customerRepository.findByCompanyName("Test Buyer Wholesale")).thenReturn(Optional.empty());
+        when(customerRepository.findByUser(any(User.class))).thenReturn(Optional.empty());
         when(passwordEncoder.encode("Admin@12345")).thenReturn("encoded-admin-password");
         when(passwordEncoder.encode("Customer@12345")).thenReturn("encoded-customer-password");
 
@@ -105,6 +114,43 @@ class LocalDataSeederTest {
 
         verify(userRepository, times(2)).save(any(User.class));
         verify(customerRepository).save(any(Customer.class));
+    }
+
+    @Test
+    void runRefreshesExistingLocalDemoUserPasswords() {
+        User adminUser = new User(
+                "Old Admin",
+                "admin@mjav.ca",
+                "old-admin-password",
+                UserRole.STAFF);
+        User customerUser = new User(
+                "Old Buyer",
+                "buyer@test.com",
+                "old-customer-password",
+                UserRole.CUSTOMER);
+        Customer customer = new Customer(customerUser, "Test Buyer Wholesale", "Wholesaler");
+
+        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(adminUser));
+        when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.of(customerUser));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(passwordEncoder.encode("Admin@12345")).thenReturn("encoded-admin-password");
+        when(passwordEncoder.encode("Customer@12345")).thenReturn("encoded-customer-password");
+        when(customerRepository.findByUser(customerUser)).thenReturn(Optional.of(customer));
+
+        LocalDataSeeder seeder = createSeeder(true, "Admin@12345", "Customer@12345");
+
+        seeder.run();
+
+        verify(userRepository).save(argThat(user ->
+                user.getEmail().equals("admin@mjav.ca")
+                        && user.getPassword().equals("encoded-admin-password")
+                        && user.getRole() == UserRole.ADMIN
+                        && user.isActive()));
+        verify(userRepository).save(argThat(user ->
+                user.getEmail().equals("buyer@test.com")
+                        && user.getPassword().equals("encoded-customer-password")
+                        && user.getRole() == UserRole.CUSTOMER
+                        && user.isActive()));
     }
 
     @Test
@@ -122,8 +168,10 @@ class LocalDataSeederTest {
                 "encoded-admin-password",
                 UserRole.ADMIN)));
         when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.of(customerUser));
-        when(customerRepository.existsByCompanyName("Test Buyer Wholesale")).thenReturn(true);
-        when(customerRepository.findByCompanyName("Test Buyer Wholesale")).thenReturn(Optional.of(customer));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(passwordEncoder.encode("Admin@12345")).thenReturn("encoded-admin-password");
+        when(passwordEncoder.encode("Customer@12345")).thenReturn("encoded-customer-password");
+        when(customerRepository.findByUser(customerUser)).thenReturn(Optional.of(customer));
         when(enquiryRepository.save(any(Enquiry.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(quotationRepository.save(any(Quotation.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(customerOrderRepository.save(any(CustomerOrder.class))).thenAnswer(invocation -> invocation.getArgument(0));

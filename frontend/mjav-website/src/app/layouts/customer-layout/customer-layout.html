@@ -1,18 +1,32 @@
 <div class="portal-layout">
     <aside class="portal-sidebar">
-        <div class="portal-brand">
-            <span>MJAV</span>
-            <strong>Customer Portal</strong>
+        <div class="portal-sidebar-header">
+            <div class="portal-brand">
+                <span>MJAV</span>
+                <strong>Customer Portal</strong>
+            </div>
+
+            <button
+                class="portal-menu-toggle"
+                type="button"
+                aria-label="Toggle customer navigation"
+                [attr.aria-expanded]="isMenuOpen"
+                (click)="toggleMenu()"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
 
-        <nav aria-label="Customer portal navigation">
-            <a routerLink="/customer/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
-            <a routerLink="/customer/profile" routerLinkActive="active" ariaCurrentWhenActive="page">My Profile</a>
-            <a routerLink="/customer/enquiries" routerLinkActive="active" ariaCurrentWhenActive="page">My Enquiries</a>
-            <a routerLink="/customer/quotations" routerLinkActive="active" ariaCurrentWhenActive="page">My Quotations</a>
-            <a routerLink="/customer/orders" routerLinkActive="active" ariaCurrentWhenActive="page">My Orders</a>
-            <a routerLink="/customer/invoices" routerLinkActive="active" ariaCurrentWhenActive="page">My Invoices</a>
-            <a routerLink="/customer/support" routerLinkActive="active" ariaCurrentWhenActive="page">Messages / Support</a>
+        <nav [class.is-open]="isMenuOpen" aria-label="Customer portal navigation">
+            <a routerLink="/customer/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Dashboard</a>
+            <a routerLink="/customer/profile" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">My Profile</a>
+            <a routerLink="/customer/enquiries" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">My Enquiries</a>
+            <a routerLink="/customer/quotations" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">My Quotations</a>
+            <a routerLink="/customer/orders" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">My Orders</a>
+            <a routerLink="/customer/invoices" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">My Invoices</a>
+            <a routerLink="/customer/support" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Messages / Support</a>
         </nav>
     </aside>
 

@@ -99,6 +99,7 @@
 
 .admin-content {
     padding: 32px;
+    container-type: inline-size;
 }
 
 @media (min-width: 901px) {

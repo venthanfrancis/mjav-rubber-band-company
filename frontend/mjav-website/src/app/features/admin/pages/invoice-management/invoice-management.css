@@ -476,3 +476,70 @@
         width: 100%;
     }
 }
+
+@container (max-width: 900px) {
+    .invoice-edit-grid,
+    .invoice-edit-line-row {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-edit-line-row {
+        min-width: 0;
+    }
+
+    .invoice-edit-header {
+        flex-direction: column;
+    }
+}
+
+@container (max-width: 700px) {
+    .toolbar,
+    .invoice-main,
+    .card-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .card-actions button,
+    .toolbar button {
+        width: 100%;
+    }
+
+    .invoice-details {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-line-heading {
+        display: none;
+    }
+
+    .invoice-line-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .status-control {
+        justify-self: stretch;
+        width: 100%;
+    }
+}
+
+@container (max-width: 560px) {
+    .invoice-card,
+    .invoice-details,
+    .invoice-edit-panel {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .invoice-main span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

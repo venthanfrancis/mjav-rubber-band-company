@@ -1,6 +1,7 @@
 .profile-page {
     display: grid;
     gap: 28px;
+    container-type: inline-size;
 }
 
 .profile-heading {
@@ -50,7 +51,8 @@
 }
 
 .main-profile {
-    display: flex;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 18px;
 }
@@ -76,6 +78,7 @@
 
 .main-profile h3 {
     font-size: 1.55rem;
+    overflow-wrap: anywhere;
 }
 
 .main-profile span {
@@ -83,12 +86,12 @@
 }
 
 .main-profile strong {
-    margin-left: auto;
     padding: 8px 14px;
     border-radius: 999px;
     background: #e7f4ee;
     color: #176b4d;
     font-size: 0.85rem;
+    white-space: nowrap;
 }
 
 .edit-profile-button,
@@ -99,6 +102,7 @@
     padding: 0 18px;
     font-weight: 900;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .edit-profile-button,
@@ -237,7 +241,7 @@ address {
     font-weight: 800;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1500px) {
 
     .profile-grid,
     .details-grid,
@@ -247,6 +251,55 @@ address {
 
     .main-profile {
         grid-column: 1 / -1;
+    }
+}
+
+@container (max-width: 920px) {
+    .profile-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .main-profile {
+        grid-column: 1 / -1;
+    }
+}
+
+@container (max-width: 620px) {
+    .profile-grid,
+    .details-grid,
+    .profile-form {
+        grid-template-columns: 1fr;
+    }
+
+    .main-profile {
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .company-avatar {
+        width: 56px;
+        height: 56px;
+    }
+
+    .main-profile h3 {
+        font-size: 1.35rem;
+        line-height: 1.2;
+    }
+
+    .main-profile strong {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        text-align: center;
+    }
+
+    .edit-profile-button {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        min-height: 42px;
+        padding: 0 16px;
     }
 }
 
@@ -261,11 +314,12 @@ address {
 
     .main-profile {
         align-items: flex-start;
-        flex-direction: column;
+        grid-template-columns: 1fr;
     }
 
     .main-profile strong {
-        margin-left: 0;
+        justify-self: stretch;
+        text-align: center;
     }
 
     .form-actions {

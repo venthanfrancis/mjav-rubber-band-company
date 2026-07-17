@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
@@ -64,6 +66,36 @@ class ProductServiceTest {
         assertEquals("Wholesale packaging, bundling, distribution", response.getBestFor());
         assertEquals("/assets/images/products/natural-rubber-band.jpg", response.getImageUrl());
         assertTrue(response.isActive());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void searchActiveProductsReturnsFilteredProductResponseList() {
+        Product product = new Product(
+                "Red Rubber Band",
+                "red-rubber-band",
+                "Red rubber bands for color-coded bundling.",
+                "Red",
+                "Medium, Large",
+                "Color coding, packaging operations",
+                "/assets/images/rubber-bands-hero.png");
+
+        ReflectionTestUtils.setField(product, "id", 2L);
+
+        when(productRepository.findAll(any(Specification.class), any(Sort.class)))
+                .thenReturn(List.of(product));
+
+        List<ProductResponseDto> products = productService.searchActiveProducts(
+                "red",
+                "Red",
+                "Large",
+                "nameAsc");
+
+        assertEquals(1, products.size());
+        assertEquals("Red Rubber Band", products.get(0).getProductName());
+        assertEquals("red-rubber-band", products.get(0).getSlug());
+
+        verify(productRepository).findAll(any(Specification.class), any(Sort.class));
     }
 
     @Test

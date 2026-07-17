@@ -624,3 +624,84 @@
         font-size: 1.8rem;
     }
 }
+
+@container (max-width: 900px) {
+    .enquiry-details,
+    .review-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quotation-grid,
+    .link-customer-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .quotation-line-heading {
+        display: none;
+    }
+
+    .quotation-line-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@container (max-width: 700px) {
+    .toolbar,
+    .enquiry-main,
+    .card-actions,
+    .review-header,
+    .section-title-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .enquiry-details,
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-item-heading {
+        display: none;
+    }
+
+    .product-item-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .card-actions button,
+    .toolbar button {
+        width: 100%;
+    }
+}
+
+@container (max-width: 560px) {
+    .enquiry-card,
+    .review-panel,
+    .quotation-panel,
+    .review-grid,
+    .review-products,
+    .quotation-line-items {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .enquiry-main span,
+    .review-header span,
+    .section-title-row > span {
+        width: 100%;
+        text-align: center;
+    }
+
+    .status-control {
+        max-width: none;
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

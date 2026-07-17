@@ -9,12 +9,23 @@ import { AuthService } from '../../core/services/auth';
   styleUrl: './customer-layout.css',
 })
 export class CustomerLayout {
+  isMenuOpen = false;
+
   constructor(
     private authService: AuthService,
     private router: Router
   ) { }
 
+  toggleMenu(): void {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  closeMenu(): void {
+    this.isMenuOpen = false;
+  }
+
   logout(): void {
+    this.closeMenu();
     this.authService.logout();
     this.router.navigateByUrl('/login');
   }

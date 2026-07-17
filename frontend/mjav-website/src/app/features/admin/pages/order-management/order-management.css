@@ -501,3 +501,67 @@
         font-size: 1.8rem;
     }
 }
+
+@container (max-width: 900px) {
+    .invoice-grid,
+    .order-edit-line-row {
+        grid-template-columns: 1fr;
+    }
+
+    .invoice-header {
+        flex-direction: column;
+    }
+}
+
+@container (max-width: 700px) {
+    .toolbar,
+    .order-main,
+    .card-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .order-details {
+        grid-template-columns: 1fr;
+    }
+
+    .status-control {
+        justify-self: stretch;
+        width: 100%;
+    }
+
+    .order-line-heading {
+        display: none;
+    }
+
+    .order-line-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .card-actions button,
+    .toolbar button {
+        width: 100%;
+    }
+}
+
+@container (max-width: 560px) {
+    .order-card,
+    .invoice-panel,
+    .order-details,
+    .order-timeline {
+        padding: 18px;
+    }
+
+    .toolbar {
+        padding: 18px;
+    }
+
+    .order-main span {
+        width: 100%;
+    }
+
+    .page-heading h2 {
+        font-size: 1.8rem;
+    }
+}

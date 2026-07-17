@@ -6,9 +6,14 @@ import com.mjav.rubberband.entity.Product;
 import com.mjav.rubberband.exception.BadRequestException;
 import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.ProductRepository;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ProductService {
@@ -21,6 +26,17 @@ public class ProductService {
 
     public List<ProductResponseDto> getActiveProducts() {
         return productRepository.findByActiveTrue()
+                .stream()
+                .map(this::mapToResponseDto)
+                .toList();
+    }
+
+    public List<ProductResponseDto> searchActiveProducts(
+            String search,
+            String color,
+            String size,
+            String sort) {
+        return productRepository.findAll(buildActiveProductSpecification(search, color, size), buildProductSort(sort))
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
@@ -119,6 +135,72 @@ public class ProductService {
                 product.isActive());
     }
 
+    private Specification<Product> buildActiveProductSpecification(
+            String search,
+            String color,
+            String size) {
+        return (root, query, criteriaBuilder) -> {
+            Predicate predicate = criteriaBuilder.isTrue(root.get("active"));
+
+            if (!isBlank(search)) {
+                String searchPattern = toLikePattern(search);
+                Predicate nameMatch = criteriaBuilder.like(
+                        criteriaBuilder.lower(root.get("productName")),
+                        searchPattern);
+                Predicate descriptionMatch = criteriaBuilder.like(
+                        criteriaBuilder.lower(root.get("description")),
+                        searchPattern);
+                Predicate bestForMatch = criteriaBuilder.like(
+                        lowerNullable(criteriaBuilder, root.get("bestFor")),
+                        searchPattern);
+
+                predicate = criteriaBuilder.and(
+                        predicate,
+                        criteriaBuilder.or(nameMatch, descriptionMatch, bestForMatch));
+            }
+
+            if (!isBlank(color)) {
+                predicate = criteriaBuilder.and(
+                        predicate,
+                        criteriaBuilder.like(
+                                lowerNullable(criteriaBuilder, root.get("availableColors")),
+                                toLikePattern(color)));
+            }
+
+            if (!isBlank(size)) {
+                predicate = criteriaBuilder.and(
+                        predicate,
+                        criteriaBuilder.like(
+                                lowerNullable(criteriaBuilder, root.get("availableSizes")),
+                                toLikePattern(size)));
+            }
+
+            return predicate;
+        };
+    }
+
+    private Expression<String> lowerNullable(
+            jakarta.persistence.criteria.CriteriaBuilder criteriaBuilder,
+            Expression<String> expression) {
+        return criteriaBuilder.lower(criteriaBuilder.coalesce(expression, ""));
+    }
+
+    private Sort buildProductSort(String sort) {
+        if ("nameDesc".equalsIgnoreCase(sort)) {
+            return Sort.by(Sort.Direction.DESC, "productName");
+        }
+
+        if ("newest".equalsIgnoreCase(sort)) {
+            return Sort.by(Sort.Direction.DESC, "createdAt");
+        }
+
+        if ("nameAsc".equalsIgnoreCase(sort)) {
+            return Sort.by(Sort.Direction.ASC, "productName");
+        }
+
+        return Sort.by(Sort.Direction.ASC, "id");
+    }
+
     private String normalizeSlug(String slug) {
         return slug.trim().toLowerCase();
     }
@@ -129,5 +211,13 @@ public class ProductService {
         }
 
         return value.trim();
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private String toLikePattern(String value) {
+        return "%" + value.trim().toLowerCase(Locale.ROOT) + "%";
     }
 }

@@ -17,6 +17,7 @@ This folder contains planning and technical documentation for the MJAV rubber ba
 - `../deployment/aws/README.md` - AWS deployment runbook
 - `../database/README.md` - database notes and Flyway migration location
 - `testing/manual-test-plan.md` - manual QA checklist for roles and workflows
+- `testing/full-flow-test-checklist.md` - step-by-step local full-flow test with demo credentials
 - `testing/api-smoke-tests.md` - local curl checks for important backend APIs
 
 ## Project Goal
