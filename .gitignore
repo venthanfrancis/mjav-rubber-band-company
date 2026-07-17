@@ -36,6 +36,7 @@ target/
 tmp/
 temp/
 *.tmp
+deployment/artifacts/
 
 # Local database files
 *.db

@@ -28,6 +28,18 @@ frontend/mjav-website/dist/mjav-website/browser
 
 Upload the browser output to the S3 bucket that hosts the frontend.
 
+You can also generate both frontend and backend deployable files together:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/package-deployment-artifacts.ps1
+```
+
+This creates ignored local deployment files under:
+
+```text
+deployment/artifacts/
+```
+
 ## 2. CloudFront Setup
 
 Configure CloudFront with:
