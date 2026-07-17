@@ -32,10 +32,19 @@ Upload the browser output to the S3 bucket that hosts the frontend.
 
 Configure CloudFront with:
 
-- S3 frontend bucket as origin
+- S3 frontend bucket as the default origin
+- Backend application URL as a second origin for API traffic
 - HTTPS certificate through AWS Certificate Manager
 - Default root object: `index.html`
 - SPA fallback from `403` or `404` to `/index.html`
+
+Add a CloudFront behavior for:
+
+```text
+/api/*
+```
+
+Route this behavior to the backend origin, allow the required HTTP methods, and disable caching for API responses. The Angular frontend uses relative `/api/...` URLs, so this CloudFront behavior is required when the frontend and backend share the same public domain.
 
 ## 3. Backend Build
 

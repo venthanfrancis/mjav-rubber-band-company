@@ -99,4 +99,3 @@ frontend/mjav-website/src/app/core/utils/api-error.ts
 - Add stronger form validation.
 - Add lazy loading for admin and customer sections.
 - Improve accessibility and keyboard navigation.
-- Add the production Angular build to CI after verifying the project with Node.js 22 LTS.

@@ -86,6 +86,8 @@ backend/mjav-api/src/main/resources/application-prod.properties
 ## 6. AWS Configuration
 
 - Frontend target: S3 + CloudFront.
+- CloudFront has a default S3 origin for Angular static files.
+- CloudFront has a `/api/*` behavior that forwards requests to the backend origin with API caching disabled.
 - Backend target: Elastic Beanstalk or ECS.
 - Database target: RDS MySQL.
 - Monitoring target: CloudWatch.

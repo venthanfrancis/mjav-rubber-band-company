@@ -2,6 +2,12 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$portableNodePath = Join-Path (Split-Path -Parent $repoRoot) ".tools/node-v22"
+
+if (Test-Path (Join-Path $portableNodePath "node.exe")) {
+    $env:PATH = "$portableNodePath;$env:PATH"
+    Write-Host "Using portable Node from $portableNodePath" -ForegroundColor DarkCyan
+}
 
 function Run-Step {
     param(
@@ -56,6 +62,11 @@ Run-Step `
     -Title "Backend tests" `
     -WorkingDirectory (Join-Path $repoRoot "backend/mjav-api") `
     -Command { mvn.cmd test }
+
+Run-Step `
+    -Title "Backend production package" `
+    -WorkingDirectory (Join-Path $repoRoot "backend/mjav-api") `
+    -Command { mvn.cmd package -DskipTests }
 
 Write-Host ""
 Write-Host "All project checks passed." -ForegroundColor Green

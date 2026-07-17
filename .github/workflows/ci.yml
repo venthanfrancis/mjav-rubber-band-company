@@ -36,6 +36,9 @@ jobs:
       - name: Run backend tests
         run: mvn test
 
+      - name: Build backend package
+        run: mvn package -DskipTests
+
   frontend:
     name: Frontend checks
     runs-on: ubuntu-latest

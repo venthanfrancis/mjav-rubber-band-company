@@ -15,6 +15,13 @@ The Angular frontend can be hosted with:
 
 S3 stores the static frontend files. CloudFront provides faster global delivery and HTTPS support.
 
+CloudFront should use two origins:
+
+- S3 as the default origin for Angular static files.
+- The Spring Boot backend as the origin for `/api/*` requests.
+
+The Angular frontend uses relative `/api/...` URLs, so the `/api/*` CloudFront behavior must forward requests to the backend and avoid caching API responses.
+
 The frontend also includes a Dockerfile for local container verification or container-based hosting experiments:
 
 ```text
@@ -78,7 +85,7 @@ Only health and info are exposed. Detailed health output is disabled.
 4. Deploy the Spring Boot backend to Elastic Beanstalk or ECS.
 5. Build Angular production files.
 6. Upload the Angular browser output to S3.
-7. Configure CloudFront with HTTPS and SPA fallback.
+7. Configure CloudFront with HTTPS, SPA fallback, and `/api/*` routing to the backend.
 8. Confirm CloudWatch logging and Actuator health checks.
 9. Run the post-deployment smoke test.
 

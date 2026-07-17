@@ -92,6 +92,7 @@ scripts\start-local-dev.cmd
 ```
 
 The script rebuilds the Spring Boot JAR, opens the backend in one terminal window, and opens the Angular frontend in another terminal window.
+On this workstation, the frontend startup script automatically uses the portable Node.js 22 runtime from `D:\Portfolio\MJAV\.tools\node-v22` when it exists.
 
 Open:
 
@@ -112,6 +113,7 @@ database/README.md
 ## Run Frontend Locally
 
 Use Node.js 22 LTS for the Angular frontend. The frontend folder includes `.nvmrc` and `.node-version` files so version managers can switch to the correct runtime.
+If you use the provided `scripts\start-frontend-local.cmd` script, it will prefer the local portable Node.js 22 runtime and fall back to the system Node.js installation only when the portable runtime is not available.
 
 Go to the Angular project folder:
 
@@ -238,7 +240,7 @@ powershell -ExecutionPolicy Bypass -File scripts/check-project.ps1
 
 This runs the Git whitespace check, Angular TypeScript check, Angular production build, and Spring Boot backend tests.
 
-The script stops early if the active Node.js version is not Node 22 LTS.
+The script uses the portable Node.js 22 runtime when available. If no portable runtime is found, it stops early when the active Node.js version is not Node 22 LTS.
 
 ## AWS Deployment Next Steps
 
