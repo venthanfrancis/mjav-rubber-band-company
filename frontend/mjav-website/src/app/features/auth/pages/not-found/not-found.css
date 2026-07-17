@@ -2,25 +2,25 @@
     display: grid;
     place-items: center;
     min-height: 100vh;
-    padding: 32px;
-    background: linear-gradient(180deg, #f7faf8 0%, #ffffff 100%);
+    padding: 48px 24px;
+    background: #f7faf9;
 }
 
 .not-found-card {
-    width: min(100%, 780px);
-    padding: 44px;
-    border: 1px solid #dce6e1;
-    border-radius: 8px;
-    background: #ffffff;
+    width: min(100%, 980px);
+    padding: 72px 48px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     text-align: center;
-    box-shadow: 0 18px 40px rgba(24, 38, 32, 0.08);
+    box-shadow: none;
 }
 
 .brand-lockup {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 34px;
+    margin-bottom: 42px;
     color: #10233f;
     text-decoration: none;
 }
@@ -31,44 +31,43 @@
     width: 48px;
     height: 48px;
     border-radius: 6px;
-    background: #d71920;
+    background: #b83a3f;
     color: #ffffff;
     font-weight: 800;
 }
 
 .brand-lockup strong {
-    font-size: 22px;
+    font-size: 20px;
 }
 
 .not-found-code {
-    margin-bottom: 18px;
-    color: #d71920;
-    font-size: 76px;
+    margin-bottom: 16px;
+    color: #b83a3f;
+    font-size: 120px;
     font-weight: 900;
     line-height: 1;
 }
 
 .page-label {
     margin: 0 0 10px;
-    color: #d71920;
+    color: #b83a3f;
     font-size: 14px;
     font-weight: 800;
 }
 
 .not-found-card h1 {
-    max-width: 620px;
-    margin: 0 auto;
+    margin: 0;
     color: #10233f;
-    font-size: 38px;
+    font-size: 44px;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.15;
 }
 
 .message {
-    max-width: 620px;
-    margin: 18px auto 28px;
+    max-width: 720px;
+    margin: 20px auto 34px;
     color: #5d6b82;
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1.7;
 }
 
@@ -88,26 +87,30 @@
 }
 
 .primary-action {
-    background: #d71920;
+    background: #b83a3f;
     color: #ffffff;
 }
 
 .secondary-action {
-    border: 1px solid #d71920;
-    color: #d71920;
+    border: 1px solid #b83a3f;
+    color: #b83a3f;
 }
 
 @media (max-width: 600px) {
     .not-found-card {
-        padding: 28px;
+        padding: 36px 0;
     }
 
     .not-found-code {
-        font-size: 56px;
+        font-size: 78px;
     }
 
     .not-found-card h1 {
-        font-size: 28px;
+        font-size: 30px;
+    }
+
+    .message {
+        font-size: 16px;
     }
 
     .action-row {

@@ -9,10 +9,7 @@
 }
 
 .products-hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
+    display: grid;
     margin-bottom: 32px;
 }
 
@@ -42,27 +39,9 @@
     line-height: 1.7;
 }
 
-.products-actions {
-    display: grid;
-    gap: 12px;
-    width: min(100%, 310px);
-    padding: 18px;
-    border: 1px solid #dce6e1;
-    border-radius: 8px;
-    background: #ffffff;
-    box-shadow: 0 14px 34px rgba(16, 35, 63, 0.06);
-}
-
-.products-actions span {
-    color: #5d6b82;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.5;
-}
-
 .catalogue-button {
-    min-height: 52px;
-    padding: 0 24px;
+    min-height: 48px;
+    padding: 0 20px;
     border: 1px solid #d71920;
     border-radius: 6px;
     color: #ffffff;
@@ -85,7 +64,7 @@
 
 .product-filters {
     display: grid;
-    grid-template-columns: minmax(280px, 1fr) minmax(180px, 260px) auto;
+    grid-template-columns: minmax(280px, 1fr) minmax(180px, 260px) auto auto;
     align-items: end;
     gap: 16px;
     margin-bottom: 16px;
@@ -135,6 +114,7 @@
     background: #ffffff;
     font-size: 15px;
     font-weight: 800;
+    white-space: nowrap;
 }
 
 .product-filters button:disabled {
@@ -142,6 +122,22 @@
     color: #8b9a95;
     background: #eef3f1;
     cursor: not-allowed;
+}
+
+.product-filters .catalogue-button {
+    border-color: #d71920;
+    color: #ffffff;
+    background: #d71920;
+}
+
+.product-filters .catalogue-button:hover {
+    background: #b9121b;
+}
+
+.product-filters .catalogue-button:disabled {
+    border-color: #cbd8d3;
+    color: #697973;
+    background: #e9efed;
 }
 
 .products-summary {
@@ -230,12 +226,8 @@
 }
 
 @media (max-width: 1200px) {
-    .products-hero {
-        align-items: flex-start;
-    }
-
     .product-filters {
-        grid-template-columns: minmax(0, 1fr) minmax(180px, 240px) auto;
+        grid-template-columns: minmax(260px, 1fr) minmax(160px, 220px) minmax(140px, auto) minmax(210px, auto);
     }
 
     .product-filters button {
@@ -247,18 +239,24 @@
     }
 }
 
+@media (max-width: 980px) {
+    .product-filters {
+        grid-template-columns: minmax(0, 1fr) minmax(160px, 220px);
+    }
+
+    .catalogue-button {
+        grid-column: auto;
+    }
+}
+
 @media (max-width: 768px) {
     .products-hero {
-        display: grid;
         gap: 22px;
         margin-bottom: 24px;
     }
 
-    .products-actions {
-        width: 100%;
-    }
-
     .catalogue-button {
+        grid-column: 1 / -1;
         width: 100%;
     }
 

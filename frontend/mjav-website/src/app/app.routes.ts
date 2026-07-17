@@ -17,7 +17,6 @@ export const routes: Routes = [
                 loadComponent: () => import('./product-detail/product-detail').then((m) => m.ProductDetailComponent),
             },
             { path: 'industries', loadComponent: () => import('./industries/industries').then((m) => m.IndustriesComponent) },
-            { path: 'quality', loadComponent: () => import('./quality/quality').then((m) => m.QualityComponent) },
             {
                 path: 'enquiry',
                 loadComponent: () => import('./features/public/pages/enquiry/enquiry').then((m) => m.Enquiry),

@@ -10,17 +10,6 @@
                 </p>
             </div>
 
-            <div class="products-actions">
-                <span>Wholesale buyers can download the current product list as a PDF.</span>
-                <button
-                    type="button"
-                    class="catalogue-button"
-                    [disabled]="isDownloadingCatalogue"
-                    (click)="downloadCatalogue()"
-                >
-                    {{ isDownloadingCatalogue ? 'Preparing...' : 'Download Catalogue' }}
-                </button>
-            </div>
         </div>
 
         @if (downloadErrorMessage) {
@@ -49,6 +38,15 @@
 
             <button type="button" [disabled]="!hasActiveFilters()" (click)="clearFilters()">
                 Clear Filters
+            </button>
+
+            <button
+                type="button"
+                class="catalogue-button"
+                [disabled]="isDownloadingCatalogue"
+                (click)="downloadCatalogue()"
+            >
+                {{ isDownloadingCatalogue ? 'Preparing...' : 'Download Catalogue' }}
             </button>
         </div>
 

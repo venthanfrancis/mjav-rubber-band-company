@@ -14,7 +14,7 @@ if exist "%PORTABLE_NODE%\node.exe" (
 cd /d "%PROJECT_ROOT%\frontend\mjav-website"
 
 node -v
-npm.cmd -v
-npm.cmd start
+call npm.cmd -v
+call npm.cmd start
 
 endlocal
