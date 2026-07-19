@@ -31,6 +31,19 @@ export const routes: Routes = [
         canActivate: [guestGuard],
     },
     {
+        path: 'register',
+        loadComponent: () => import('./features/auth/pages/register/register').then((m) => m.Register),
+        canActivate: [guestGuard],
+    },
+    {
+        path: 'forgot-password',
+        loadComponent: () => import('./features/auth/pages/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+    },
+    {
+        path: 'reset-password',
+        loadComponent: () => import('./features/auth/pages/reset-password/reset-password').then((m) => m.ResetPassword),
+    },
+    {
         path: 'unauthorized',
         loadComponent: () => import('./features/auth/pages/unauthorized/unauthorized').then((m) => m.Unauthorized),
     },
@@ -91,6 +104,13 @@ export const routes: Routes = [
                 path: 'customers',
                 loadComponent: () =>
                     import('./features/admin/pages/customer-management/customer-management').then((m) => m.CustomerManagement),
+            },
+            {
+                path: 'account-approvals',
+                canActivate: [roleGuard],
+                data: { roles: ['ADMIN'] },
+                loadComponent: () =>
+                    import('./features/admin/pages/account-approvals/account-approvals').then((m) => m.AccountApprovals),
             },
             {
                 path: 'enquiries',

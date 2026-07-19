@@ -1,0 +1,82 @@
+<section class="account-approvals-page">
+    <div class="page-heading">
+        <p>Account Approvals</p>
+        <h2>Review pending customer accounts</h2>
+        <span>Approve or reject wholesale customer portal requests before customers can sign in.</span>
+    </div>
+
+    <div class="toolbar">
+        <div>
+            <strong>{{ pendingAccounts.length }}</strong>
+            <span>Pending accounts</span>
+        </div>
+    </div>
+
+    @if (isLoading) {
+    <p class="state-message">Loading pending accounts...</p>
+    }
+
+    @if (errorMessage) {
+    <p class="state-message error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+    <p class="state-message success">{{ successMessage }}</p>
+    }
+
+    @if (!isLoading && pendingAccounts.length === 0) {
+    <p class="state-message">No pending customer accounts.</p>
+    }
+
+    <section class="account-list">
+        @for (account of pendingAccounts; track account.userId) {
+        <article class="account-card">
+            <div class="account-main">
+                <div>
+                    <p class="label">Company</p>
+                    <h3>{{ account.companyName }}</h3>
+                    <span>{{ account.fullName }}</span>
+                </div>
+
+                <strong class="status-badge">{{ account.accountStatus }}</strong>
+            </div>
+
+            <div class="account-details">
+                <div>
+                    <p class="label">Email</p>
+                    <strong>{{ account.email }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Phone Number</p>
+                    <strong>{{ account.phoneNumber }}</strong>
+                </div>
+
+                <div>
+                    <p class="label">Submitted Date</p>
+                    <strong>{{ formatDate(account.createdAt) }}</strong>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button
+                    type="button"
+                    class="secondary-button"
+                    [disabled]="isActionRunning(account)"
+                    (click)="rejectAccount(account)"
+                >
+                    Reject
+                </button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="isActionRunning(account)"
+                    (click)="approveAccount(account)"
+                >
+                    {{ isActionRunning(account) ? 'Updating...' : 'Approve Account' }}
+                </button>
+            </div>
+        </article>
+        }
+    </section>
+</section>

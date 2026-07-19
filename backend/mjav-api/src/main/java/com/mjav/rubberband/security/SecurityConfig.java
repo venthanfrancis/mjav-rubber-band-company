@@ -47,6 +47,9 @@ public class SecurityConfig {
                                                                 "/actuator/health",
                                                                 "/actuator/info",
                                                                 "/api/auth/login",
+                                                                "/api/auth/register",
+                                                                "/api/auth/forgot-password",
+                                                                "/api/auth/reset-password",
                                                                 "/api/products",
                                                                 "/api/products/**")
                                                 .permitAll()
@@ -57,6 +60,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/admin/products/**")
                                                 .hasRole("ADMIN")
                                                 .requestMatchers("/api/admin/users/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers("/api/admin/account-approvals/**")
                                                 .hasRole("ADMIN")
                                                 .requestMatchers("/api/admin/**")
                                                 .hasAnyRole("ADMIN", "STAFF")

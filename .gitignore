@@ -37,6 +37,7 @@ tmp/
 temp/
 *.tmp
 deployment/artifacts/
+deployment/packages/
 
 # Local database files
 *.db

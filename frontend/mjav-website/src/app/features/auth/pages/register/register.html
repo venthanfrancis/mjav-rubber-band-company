@@ -1,0 +1,83 @@
+<section class="register-page">
+    <div class="register-panel">
+        <form class="register-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <a routerLink="/home" class="brand-lockup">
+                <span>MJAV</span>
+                <strong>MJAV Rubber Band Manufacture</strong>
+            </a>
+
+            <p class="page-label">CREATE ACCOUNT</p>
+            <h2>Request customer portal access</h2>
+            <p class="form-intro">
+                Create a wholesale customer account request. Admin approval is required before login.
+            </p>
+
+            @if (message) {
+            <p class="success-message">{{ message }}</p>
+            }
+
+            @if (errorMessage) {
+            <p class="error-message">{{ errorMessage }}</p>
+            }
+
+            <div class="form-grid">
+                <div class="form-row">
+                    <label for="company-name">Company Name</label>
+                    <input id="company-name" type="text" formControlName="companyName" autocomplete="organization" />
+                    @if (isInvalid('companyName')) {
+                    <span class="field-error">{{ getErrorMessage('companyName') }}</span>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label for="full-name">Full Name</label>
+                    <input id="full-name" type="text" formControlName="fullName" autocomplete="name" />
+                    @if (isInvalid('fullName')) {
+                    <span class="field-error">{{ getErrorMessage('fullName') }}</span>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label for="register-email">Email</label>
+                    <input id="register-email" type="email" formControlName="email" autocomplete="email" />
+                    @if (isInvalid('email')) {
+                    <span class="field-error">{{ getErrorMessage('email') }}</span>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label for="phone-number">Phone Number</label>
+                    <input id="phone-number" type="tel" formControlName="phoneNumber" autocomplete="tel" />
+                    @if (isInvalid('phoneNumber')) {
+                    <span class="field-error">{{ getErrorMessage('phoneNumber') }}</span>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label for="register-password">Password</label>
+                    <input id="register-password" type="password" formControlName="password" autocomplete="new-password" />
+                    @if (isInvalid('password')) {
+                    <span class="field-error">{{ getErrorMessage('password') }}</span>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input id="confirm-password" type="password" formControlName="confirmPassword" autocomplete="new-password" />
+                    @if (isInvalid('confirmPassword')) {
+                    <span class="field-error">{{ getErrorMessage('confirmPassword') }}</span>
+                    }
+                </div>
+            </div>
+
+            <button type="submit" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Creating Account...' : 'Create Account' }}
+            </button>
+
+            <p class="login-link">
+                Already approved?
+                <a routerLink="/login">Sign in</a>
+            </p>
+        </form>
+    </div>
+</section>

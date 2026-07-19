@@ -184,6 +184,18 @@ export interface AdminUser {
   email: string;
   role: string;
   active: boolean;
+  accountStatus: string;
+  createdAt: string;
+}
+
+export interface PendingAccount {
+  userId: number;
+  customerId: number;
+  companyName: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  accountStatus: string;
   createdAt: string;
 }
 
@@ -381,6 +393,24 @@ export class AdminService {
   updateUserStatus(userId: number, active: boolean): Observable<AdminUser> {
     return this.http.patch<AdminUser>(
       `${this.apiUrl}/users/${userId}/status?active=${active}`,
+      {}
+    );
+  }
+
+  getPendingAccounts(): Observable<PendingAccount[]> {
+    return this.http.get<PendingAccount[]>(`${this.apiUrl}/account-approvals/pending`);
+  }
+
+  approveAccount(userId: number): Observable<PendingAccount> {
+    return this.http.patch<PendingAccount>(
+      `${this.apiUrl}/account-approvals/${userId}/approve`,
+      {}
+    );
+  }
+
+  rejectAccount(userId: number): Observable<PendingAccount> {
+    return this.http.patch<PendingAccount>(
+      `${this.apiUrl}/account-approvals/${userId}/reject`,
       {}
     );
   }

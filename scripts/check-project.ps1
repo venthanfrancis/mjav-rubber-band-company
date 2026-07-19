@@ -38,6 +38,12 @@ if (-not $env:MJAV_JWT_SECRET) {
     $env:MJAV_JWT_SECRET = "local-check-secret-value-with-more-than-thirty-two-characters"
 }
 
+$frontendBuildOutputPath = if ($env:MJAV_FRONTEND_BUILD_OUTPUT) {
+    $env:MJAV_FRONTEND_BUILD_OUTPUT
+} else {
+    "dist/aws-build"
+}
+
 $nodeVersion = (& node -p "process.versions.node").Trim()
 if (-not $nodeVersion.StartsWith("22.")) {
     throw "Node.js 22 LTS is required for frontend production builds. Current Node.js version: $nodeVersion"
@@ -51,12 +57,15 @@ Run-Step `
 Run-Step `
     -Title "Frontend TypeScript check" `
     -WorkingDirectory (Join-Path $repoRoot "frontend/mjav-website") `
-    -Command { npm.cmd run typecheck }
+    -Command { cmd.exe /c "npm.cmd run typecheck" }
 
 Run-Step `
     -Title "Frontend production build" `
     -WorkingDirectory (Join-Path $repoRoot "frontend/mjav-website") `
-    -Command { npm.cmd run build }
+    -Command {
+        $buildCommand = "npx.cmd ng build --output-path `"$frontendBuildOutputPath`" --delete-output-path=false"
+        cmd.exe /c $buildCommand
+    }
 
 Run-Step `
     -Title "Backend tests" `

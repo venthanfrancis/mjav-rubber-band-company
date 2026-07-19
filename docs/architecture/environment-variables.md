@@ -14,6 +14,16 @@ Do not commit real passwords, JWT secrets, database URLs, or AWS credentials.
 | `MJAV_JWT_SECRET` | Yes | Signing login tokens | `replace-with-a-long-random-secret-at-least-32-characters` |
 | `MJAV_JWT_EXPIRATION_MS` | No | Token lifetime in milliseconds | `86400000` |
 | `MJAV_CORS_ALLOWED_ORIGINS` | Yes in production | Allowed frontend domains | `http://localhost:4200` |
+| `MJAV_MAIL_ENABLED` | Yes for password reset email | Enables real outgoing email | `false` |
+| `MJAV_MAIL_HOST` | Yes when mail is enabled | SMTP host | `localhost` |
+| `MJAV_MAIL_PORT` | Yes when mail is enabled | SMTP port | `1025` |
+| `MJAV_MAIL_USERNAME` | Yes when SMTP requires login | SMTP username | `replace-with-smtp-username` |
+| `MJAV_MAIL_PASSWORD` | Yes when SMTP requires login | SMTP password | `replace-with-smtp-password` |
+| `MJAV_MAIL_SMTP_AUTH` | No | Enables SMTP auth | `false` |
+| `MJAV_MAIL_STARTTLS_ENABLE` | No | Enables SMTP STARTTLS | `false` |
+| `MJAV_MAIL_FROM` | No | Sender email address | `no-reply@mjav.ca` |
+| `MJAV_PASSWORD_RESET_URL` | Yes in production | Frontend reset-password page URL | `http://localhost:4200/reset-password` |
+| `MJAV_PASSWORD_RESET_EXPIRY_MINUTES` | No | Reset token lifetime | `30` |
 | `MJAV_SEED_LOCAL_USERS` | No | Enables local seed users | `false` |
 | `MJAV_ADMIN_PASSWORD` | Only when seeding | Local admin seed password | `replace-only-when-seeding-local-admin` |
 | `PORT` | No | Backend HTTP port in deployment | `8080` |
@@ -60,6 +70,12 @@ MJAV_DB_USERNAME
 MJAV_DB_PASSWORD
 MJAV_JWT_SECRET
 MJAV_CORS_ALLOWED_ORIGINS
+MJAV_MAIL_ENABLED
+MJAV_MAIL_HOST
+MJAV_MAIL_PORT
+MJAV_MAIL_USERNAME
+MJAV_MAIL_PASSWORD
+MJAV_PASSWORD_RESET_URL
 ```
 
 ## Database Migration Behavior

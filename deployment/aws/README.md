@@ -37,7 +37,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package-deployment-artifacts.ps
 This creates ignored local deployment files under:
 
 ```text
-deployment/artifacts/
+deployment/packages/package-YYYYMMDDHHMMSS/
 ```
 
 ## 2. CloudFront Setup
@@ -82,12 +82,22 @@ MJAV_DB_USERNAME=<rds-username>
 MJAV_DB_PASSWORD=<rds-password>
 MJAV_JWT_SECRET=<long-random-production-secret>
 MJAV_CORS_ALLOWED_ORIGINS=https://www.mjavrubberbands.com,https://mjavrubberbands.com
+MJAV_MAIL_ENABLED=true
+MJAV_MAIL_HOST=<smtp-host>
+MJAV_MAIL_PORT=587
+MJAV_MAIL_USERNAME=<smtp-username>
+MJAV_MAIL_PASSWORD=<smtp-password>
+MJAV_PASSWORD_RESET_URL=https://www.mjavrubberbands.com/reset-password
 ```
 
 Optional:
 
 ```text
 MJAV_JWT_EXPIRATION_MS=86400000
+MJAV_MAIL_FROM=no-reply@mjav.ca
+MJAV_MAIL_SMTP_AUTH=true
+MJAV_MAIL_STARTTLS_ENABLE=true
+MJAV_PASSWORD_RESET_EXPIRY_MINUTES=30
 PORT=8080
 ```
 

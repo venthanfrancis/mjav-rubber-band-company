@@ -1,38 +1,15 @@
 <section class="login-page">
-    <div class="login-brand-panel">
-        <a routerLink="/home" class="brand-lockup">
-            <span>MJAV</span>
-            <strong>MJAV Rubber Bands</strong>
-        </a>
-
-        <div class="brand-content">
-            <p class="page-label">SECURE PORTAL ACCESS</p>
-            <h1>Access your MJAV business portal</h1>
-            <p>
-                Customers can view enquiries, quotations, orders, invoices, and support messages.
-                Admin and staff users can manage business operations.
-            </p>
-        </div>
-
-        <div class="portal-list">
-            <div>
-                <span>Customer</span>
-                <p>View your own orders, invoices, quotations, and messages.</p>
-            </div>
-
-            <div>
-                <span>Admin / Staff</span>
-                <p>Manage customers, enquiries, quotations, orders, invoices, and reports.</p>
-            </div>
-        </div>
-    </div>
-
     <div class="login-form-panel">
         <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <a routerLink="/home" class="brand-lockup">
+                <span>MJAV</span>
+                <strong>MJAV Rubber Band Manufacture</strong>
+            </a>
+
             <p class="page-label">LOGIN</p>
-            <h2>Sign in to your account</h2>
+            <h2>Sign in to MJAV Portal</h2>
             <p class="form-intro">
-                Use the email and password provided by MJAV.
+                Access quotations, orders, invoices, and support messages for your wholesale rubber band account.
             </p>
 
             @if (loginMessage) {
@@ -67,10 +44,7 @@
                 }
             </div>
 
-            <div class="account-help">
-                <span>Forgot your password?</span>
-                <a routerLink="/contact-us">Contact MJAV support</a>
-            </div>
+            <a routerLink="/forgot-password" class="forgot-password-link">Forgot password?</a>
 
             @if (loginError) {
             <p class="login-error">{{ loginError }}</p>
@@ -80,9 +54,11 @@
                 {{ isSubmitting ? 'Signing In...' : 'Sign In' }}
             </button>
 
+            <a routerLink="/register" class="create-account-link">Create Account</a>
+
             <div class="login-note">
                 <strong>Need portal access?</strong>
-                <p>Contact MJAV support if your company account has not been created yet.</p>
+                <p>New wholesale customers can create an account and wait for admin approval before signing in.</p>
             </div>
         </form>
     </div>

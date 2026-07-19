@@ -16,6 +16,7 @@ import com.mjav.rubberband.entity.QuotationLineItem;
 import com.mjav.rubberband.entity.QuotationStatus;
 import com.mjav.rubberband.entity.SupportMessage;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.enums.UserAccountStatus;
 import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
@@ -134,6 +135,7 @@ public class LocalDataSeeder implements CommandLineRunner {
         user.setPassword(passwordEncoder.encode(rawPassword));
         user.setRole(role);
         user.setActive(true);
+        user.setAccountStatus(UserAccountStatus.APPROVED);
 
         return userRepository.save(user);
     }

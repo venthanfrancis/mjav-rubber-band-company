@@ -3,6 +3,7 @@ package com.mjav.rubberband.service;
 import com.mjav.rubberband.dto.LoginRequestDto;
 import com.mjav.rubberband.dto.LoginResponseDto;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.enums.UserAccountStatus;
 import com.mjav.rubberband.exception.BadRequestException;
 import com.mjav.rubberband.exception.UnauthorizedException;
 import com.mjav.rubberband.repository.UserRepository;
@@ -29,6 +30,14 @@ public class AuthService {
     public LoginResponseDto login(LoginRequestDto requestDto) {
         User user = userRepository.findByEmail(requestDto.getEmail())
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+
+        if (user.getAccountStatus() == UserAccountStatus.PENDING) {
+            throw new BadRequestException("Your account is waiting for admin approval.");
+        }
+
+        if (user.getAccountStatus() == UserAccountStatus.REJECTED) {
+            throw new BadRequestException("Your account was rejected. Please contact the administrator.");
+        }
 
         boolean passwordMatches = passwordEncoder.matches(
                 requestDto.getPassword(),

@@ -1,6 +1,7 @@
 package com.mjav.rubberband.entity;
 
 import com.mjav.rubberband.enums.UserRole;
+import com.mjav.rubberband.enums.UserAccountStatus;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -27,6 +28,10 @@ public class User {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserAccountStatus accountStatus = UserAccountStatus.APPROVED;
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -83,6 +88,14 @@ public class User {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public UserAccountStatus getAccountStatus() {
+        return accountStatus;
+    }
+
+    public void setAccountStatus(UserAccountStatus accountStatus) {
+        this.accountStatus = accountStatus;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -3,6 +3,7 @@ package com.mjav.rubberband.service;
 import com.mjav.rubberband.dto.LoginRequestDto;
 import com.mjav.rubberband.dto.LoginResponseDto;
 import com.mjav.rubberband.entity.User;
+import com.mjav.rubberband.enums.UserAccountStatus;
 import com.mjav.rubberband.enums.UserRole;
 import com.mjav.rubberband.exception.BadRequestException;
 import com.mjav.rubberband.exception.UnauthorizedException;
@@ -127,6 +128,42 @@ class AuthServiceTest {
         assertEquals("User account is inactive", exception.getMessage());
 
         verify(passwordEncoder).matches("Admin@12345", "$2a$10$encodedPasswordValue");
+        verify(jwtService, never()).generateToken(user);
+    }
+
+    @Test
+    void loginThrowsExceptionWhenCustomerAccountIsPending() {
+        LoginRequestDto requestDto = createLoginRequest("buyer@test.com", "Customer@12345");
+        User user = new User("Test Buyer", "buyer@test.com", "$2a$10$encodedPasswordValue", UserRole.CUSTOMER);
+        user.setAccountStatus(UserAccountStatus.PENDING);
+        user.setActive(false);
+
+        when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.of(user));
+
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> authService.login(requestDto));
+
+        assertEquals("Your account is waiting for admin approval.", exception.getMessage());
+        verify(passwordEncoder, never()).matches("Customer@12345", "$2a$10$encodedPasswordValue");
+        verify(jwtService, never()).generateToken(user);
+    }
+
+    @Test
+    void loginThrowsExceptionWhenCustomerAccountIsRejected() {
+        LoginRequestDto requestDto = createLoginRequest("buyer@test.com", "Customer@12345");
+        User user = new User("Test Buyer", "buyer@test.com", "$2a$10$encodedPasswordValue", UserRole.CUSTOMER);
+        user.setAccountStatus(UserAccountStatus.REJECTED);
+        user.setActive(false);
+
+        when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.of(user));
+
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> authService.login(requestDto));
+
+        assertEquals("Your account was rejected. Please contact the administrator.", exception.getMessage());
+        verify(passwordEncoder, never()).matches("Customer@12345", "$2a$10$encodedPasswordValue");
         verify(jwtService, never()).generateToken(user);
     }
 

@@ -2,6 +2,7 @@ package com.mjav.rubberband.security;
 
 import com.mjav.rubberband.controller.AdminCustomerController;
 import com.mjav.rubberband.controller.AdminEnquiryController;
+import com.mjav.rubberband.controller.AdminAccountApprovalController;
 import com.mjav.rubberband.controller.AdminProductController;
 import com.mjav.rubberband.controller.AdminSupportMessageController;
 import com.mjav.rubberband.controller.AdminUserController;
@@ -9,14 +10,20 @@ import com.mjav.rubberband.controller.AuthController;
 import com.mjav.rubberband.controller.CustomerController;
 import com.mjav.rubberband.controller.EnquiryController;
 import com.mjav.rubberband.controller.HealthController;
+import com.mjav.rubberband.controller.PasswordResetController;
 import com.mjav.rubberband.controller.ProductController;
+import com.mjav.rubberband.controller.RegistrationController;
 import com.mjav.rubberband.dto.AdminCustomerResponseDto;
 import com.mjav.rubberband.dto.AdminUserResponseDto;
 import com.mjav.rubberband.dto.CustomerResponseDto;
 import com.mjav.rubberband.dto.EnquiryResponseDto;
 import com.mjav.rubberband.dto.LoginResponseDto;
+import com.mjav.rubberband.dto.PasswordResetResponseDto;
+import com.mjav.rubberband.dto.PendingAccountResponseDto;
 import com.mjav.rubberband.dto.ProductResponseDto;
+import com.mjav.rubberband.dto.RegistrationResponseDto;
 import com.mjav.rubberband.dto.SupportMessageResponseDto;
+import com.mjav.rubberband.enums.UserAccountStatus;
 import com.mjav.rubberband.entity.EnquiryStatus;
 import com.mjav.rubberband.entity.SupportMessageStatus;
 import com.mjav.rubberband.enums.UserRole;
@@ -28,6 +35,7 @@ import com.mjav.rubberband.service.CustomerService;
 import com.mjav.rubberband.service.EnquiryService;
 import com.mjav.rubberband.service.InvoicePdfService;
 import com.mjav.rubberband.service.InvoiceService;
+import com.mjav.rubberband.service.PasswordResetService;
 import com.mjav.rubberband.service.ProductCataloguePdfService;
 import com.mjav.rubberband.service.ProductService;
 import com.mjav.rubberband.service.QuotationService;
@@ -53,6 +61,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -60,6 +69,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {
+        AdminAccountApprovalController.class,
         AdminCustomerController.class,
         AdminEnquiryController.class,
         AdminProductController.class,
@@ -69,7 +79,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         CustomerController.class,
         EnquiryController.class,
         HealthController.class,
-        ProductController.class
+        PasswordResetController.class,
+        ProductController.class,
+        RegistrationController.class,
 }, excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class SecurityConfigTest {
@@ -79,6 +91,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private PasswordResetService passwordResetService;
 
     @MockitoBean
     private CustomerService customerService;
@@ -186,6 +201,7 @@ class SecurityConfigTest {
                 "admin@mjav.ca",
                 UserRole.ADMIN,
                 true,
+                UserAccountStatus.APPROVED,
                 LocalDateTime.of(2026, 1, 15, 10, 30));
 
         when(userService.getAllUsersForAdmin()).thenReturn(List.of(user));
@@ -597,5 +613,126 @@ class SecurityConfigTest {
                 .andExpect(jsonPath("$.email").value("admin@mjav.ca"))
                 .andExpect(jsonPath("$.role").value("ADMIN"))
                 .andExpect(jsonPath("$.token").value("sample-jwt-token"));
+    }
+
+    @Test
+    void publicUserCanRegisterCustomerAccount() throws Exception {
+        RegistrationResponseDto response = new RegistrationResponseDto(
+                "Your account has been created successfully and is waiting for admin approval. You can close this page. We will notify you after your account is approved.");
+
+        when(userService.registerCustomerAccount(org.mockito.ArgumentMatchers.any())).thenReturn(response);
+
+        String requestBody = """
+                {
+                  "companyName": "ABC Wholesale Ltd",
+                  "fullName": "Test Buyer",
+                  "email": "buyer@abcwholesale.ca",
+                  "phoneNumber": "4165550101",
+                  "password": "Customer@12345",
+                  "confirmPassword": "Customer@12345"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value(
+                        "Your account has been created successfully and is waiting for admin approval. You can close this page. We will notify you after your account is approved."));
+    }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffUserCannotAccessPendingAccountApprovals() throws Exception {
+        mockMvc.perform(get("/api/admin/account-approvals/pending"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "CUSTOMER")
+    void customerUserCannotApproveAccount() throws Exception {
+        mockMvc.perform(patch("/api/admin/account-approvals/10/approve"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCanAccessPendingAccountApprovals() throws Exception {
+        PendingAccountResponseDto account = new PendingAccountResponseDto(
+                10L,
+                25L,
+                "ABC Wholesale Ltd",
+                "Test Buyer",
+                "buyer@abcwholesale.ca",
+                "4165550101",
+                UserAccountStatus.PENDING,
+                LocalDateTime.of(2026, 1, 15, 10, 30));
+
+        when(userService.getPendingCustomerAccountsForAdmin()).thenReturn(List.of(account));
+
+        mockMvc.perform(get("/api/admin/account-approvals/pending"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].userId").value(10L))
+                .andExpect(jsonPath("$[0].accountStatus").value("PENDING"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminUserCanApprovePendingAccount() throws Exception {
+        PendingAccountResponseDto account = new PendingAccountResponseDto(
+                10L,
+                25L,
+                "ABC Wholesale Ltd",
+                "Test Buyer",
+                "buyer@abcwholesale.ca",
+                "4165550101",
+                UserAccountStatus.APPROVED,
+                LocalDateTime.of(2026, 1, 15, 10, 30));
+
+        when(userService.approveCustomerAccountForAdmin(10L)).thenReturn(account);
+
+        mockMvc.perform(patch("/api/admin/account-approvals/10/approve"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountStatus").value("APPROVED"));
+    }
+
+    @Test
+    void publicUserCanRequestPasswordReset() throws Exception {
+        PasswordResetResponseDto response = new PasswordResetResponseDto("Password reset link sent.");
+
+        when(passwordResetService.requestPasswordReset(org.mockito.ArgumentMatchers.any())).thenReturn(response);
+
+        String requestBody = """
+                {
+                  "email": "buyer@test.com"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Password reset link sent."));
+    }
+
+    @Test
+    void publicUserCanResetPassword() throws Exception {
+        PasswordResetResponseDto response = new PasswordResetResponseDto("Password changed successfully.");
+
+        when(passwordResetService.resetPassword(org.mockito.ArgumentMatchers.any())).thenReturn(response);
+
+        String requestBody = """
+                {
+                  "token": "sample-reset-token",
+                  "newPassword": "NewPassword123",
+                  "confirmPassword": "NewPassword123"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Password changed successfully."));
     }
 }

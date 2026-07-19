@@ -7,6 +7,9 @@
 
         <nav aria-label="Admin panel navigation">
             <a routerLink="/admin/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
+            @if (isAdmin) {
+            <a routerLink="/admin/account-approvals" routerLinkActive="active" ariaCurrentWhenActive="page">Account Approvals</a>
+            }
             <a routerLink="/admin/customers" routerLinkActive="active" ariaCurrentWhenActive="page">Customer Management</a>
             <a routerLink="/admin/enquiries" routerLinkActive="active" ariaCurrentWhenActive="page">Enquiry Management</a>
             <a routerLink="/admin/quotations" routerLinkActive="active" ariaCurrentWhenActive="page">Quotation Management</a>

@@ -18,6 +18,29 @@ export interface LoginResponse {
     token: string;
 }
 
+export interface ForgotPasswordRequest {
+    email: string;
+}
+
+export interface ResetPasswordRequest {
+    token: string;
+    newPassword: string;
+    confirmPassword: string;
+}
+
+export interface RegisterCustomerRequest {
+    companyName: string;
+    fullName: string;
+    email: string;
+    phoneNumber: string;
+    password: string;
+    confirmPassword: string;
+}
+
+export interface AuthMessageResponse {
+    message: string;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -33,6 +56,18 @@ export class AuthService {
                 localStorage.setItem(this.storageKey, JSON.stringify(response));
             })
         );
+    }
+
+    forgotPassword(request: ForgotPasswordRequest): Observable<AuthMessageResponse> {
+        return this.http.post<AuthMessageResponse>(`${this.apiUrl}/forgot-password`, request);
+    }
+
+    resetPassword(request: ResetPasswordRequest): Observable<AuthMessageResponse> {
+        return this.http.post<AuthMessageResponse>(`${this.apiUrl}/reset-password`, request);
+    }
+
+    registerCustomer(request: RegisterCustomerRequest): Observable<AuthMessageResponse> {
+        return this.http.post<AuthMessageResponse>(`${this.apiUrl}/register`, request);
     }
 
     logout(): void {

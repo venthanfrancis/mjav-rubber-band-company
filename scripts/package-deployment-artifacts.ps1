@@ -2,13 +2,22 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$artifactRoot = Join-Path $repoRoot "deployment/artifacts"
-$frontendSource = Join-Path $repoRoot "frontend/mjav-website/dist/mjav-website/browser"
+$artifactRoot = Join-Path $repoRoot "deployment/packages"
+$packageStamp = Get-Date -Format "yyyyMMddHHmmss"
+$packageRoot = Join-Path $artifactRoot "package-$packageStamp"
+$frontendBuildOutput = Join-Path $packageRoot "frontend-build"
+$frontendSource = Join-Path $frontendBuildOutput "browser"
 $backendJar = Join-Path $repoRoot "backend/mjav-api/target/mjav-api-0.0.1-SNAPSHOT.jar"
-$frontendTarget = Join-Path $artifactRoot "frontend-browser"
-$backendTarget = Join-Path $artifactRoot "backend"
-$frontendZip = Join-Path $artifactRoot "frontend-browser.zip"
-$backendZip = Join-Path $artifactRoot "backend-jar.zip"
+$frontendTarget = Join-Path $packageRoot "frontend-browser"
+$backendTarget = Join-Path $packageRoot "backend"
+$frontendZip = Join-Path $packageRoot "frontend-browser.zip"
+$backendZip = Join-Path $packageRoot "backend-jar.zip"
+
+cmd.exe /c "mkdir `"$packageRoot`""
+if ($LASTEXITCODE -ne 0) {
+    throw "Could not create package directory: $packageRoot"
+}
+$env:MJAV_FRONTEND_BUILD_OUTPUT = $frontendBuildOutput
 
 Write-Host "Running project readiness checks before packaging..." -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot "check-project.ps1")
@@ -24,10 +33,6 @@ if (-not (Test-Path $backendJar)) {
     throw "Backend JAR was not found: $backendJar"
 }
 
-if (Test-Path $artifactRoot) {
-    Remove-Item -LiteralPath $artifactRoot -Recurse -Force
-}
-
 New-Item -ItemType Directory -Force -Path $frontendTarget | Out-Null
 New-Item -ItemType Directory -Force -Path $backendTarget | Out-Null
 
@@ -39,6 +44,7 @@ Compress-Archive -Path (Join-Path $backendTarget "*") -DestinationPath $backendZ
 
 Write-Host ""
 Write-Host "Deployment artifacts are ready:" -ForegroundColor Green
+Write-Host "Package:  $packageRoot"
 Write-Host "Frontend: $frontendTarget"
 Write-Host "Backend:  $backendTarget"
 Write-Host "Frontend ZIP: $frontendZip"
