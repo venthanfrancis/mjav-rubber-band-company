@@ -143,7 +143,7 @@ class SecurityConfigTest {
     @Test
     void unauthenticatedUserCannotAccessAdminCustomerEndpoint() throws Exception {
         mockMvc.perform(get("/api/admin/customers"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -246,7 +246,7 @@ class SecurityConfigTest {
     @Test
     void unauthenticatedUserCannotAccessCustomerProfileEndpoint() throws Exception {
         mockMvc.perform(get("/api/customers/me"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -254,7 +254,7 @@ class SecurityConfigTest {
         mockMvc.perform(put("/api/customers/me")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -362,7 +362,7 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/customers/me/enquiries")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -379,7 +379,7 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/customers/me/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -456,13 +456,13 @@ class SecurityConfigTest {
     @Test
     void sampleUserEndpointIsNotPublic() throws Exception {
         mockMvc.perform(get("/api/users/sample-admin"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
     void sampleCustomerEndpointIsNotPublic() throws Exception {
         mockMvc.perform(get("/api/customers/sample"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

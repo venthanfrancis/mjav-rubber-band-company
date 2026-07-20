@@ -36,6 +36,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class LocalDataSeederTest {
 
+    private static final String ADMIN_EMAIL = "venthanf@gmail.com";
+
     @Mock
     private UserRepository userRepository;
 
@@ -101,7 +103,7 @@ class LocalDataSeederTest {
 
     @Test
     void runSeedsAdminAndCustomerUsersWhenLocalUserSeedingIsEnabled() {
-        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(ADMIN_EMAIL)).thenReturn(Optional.empty());
         when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.empty());
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(customerRepository.findByUser(any(User.class))).thenReturn(Optional.empty());
@@ -120,7 +122,7 @@ class LocalDataSeederTest {
     void runRefreshesExistingLocalDemoUserPasswords() {
         User adminUser = new User(
                 "Old Admin",
-                "admin@mjav.ca",
+                ADMIN_EMAIL,
                 "old-admin-password",
                 UserRole.STAFF);
         User customerUser = new User(
@@ -130,7 +132,7 @@ class LocalDataSeederTest {
                 UserRole.CUSTOMER);
         Customer customer = new Customer(customerUser, "Test Buyer Wholesale", "Wholesaler");
 
-        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(adminUser));
+        when(userRepository.findByEmail(ADMIN_EMAIL)).thenReturn(Optional.of(adminUser));
         when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.of(customerUser));
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(passwordEncoder.encode("Admin@12345")).thenReturn("encoded-admin-password");
@@ -142,7 +144,7 @@ class LocalDataSeederTest {
         seeder.run();
 
         verify(userRepository).save(argThat(user ->
-                user.getEmail().equals("admin@mjav.ca")
+                user.getEmail().equals(ADMIN_EMAIL)
                         && user.getPassword().equals("encoded-admin-password")
                         && user.getRole() == UserRole.ADMIN
                         && user.isActive()));
@@ -162,9 +164,9 @@ class LocalDataSeederTest {
                 UserRole.CUSTOMER);
         Customer customer = new Customer(customerUser, "Test Buyer Wholesale", "Wholesaler");
 
-        when(userRepository.findByEmail("admin@mjav.ca")).thenReturn(Optional.of(new User(
+        when(userRepository.findByEmail(ADMIN_EMAIL)).thenReturn(Optional.of(new User(
                 "MJAV Admin",
-                "admin@mjav.ca",
+                ADMIN_EMAIL,
                 "encoded-admin-password",
                 UserRole.ADMIN)));
         when(userRepository.findByEmail("buyer@test.com")).thenReturn(Optional.of(customerUser));
@@ -213,6 +215,7 @@ class LocalDataSeederTest {
                 productRepository,
                 passwordEncoder,
                 seedLocalUsers,
+                ADMIN_EMAIL,
                 adminPassword,
                 customerPassword);
     }

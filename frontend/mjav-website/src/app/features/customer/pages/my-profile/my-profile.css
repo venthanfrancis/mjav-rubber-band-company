@@ -78,7 +78,7 @@
 
 .main-profile h3 {
     font-size: 1.55rem;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .main-profile span {
@@ -278,8 +278,16 @@ address {
     }
 
     .company-avatar {
+        grid-column: 1;
+        grid-row: 1;
         width: 56px;
         height: 56px;
+    }
+
+    .main-profile > div:not(.company-avatar) {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
     }
 
     .main-profile h3 {
@@ -333,6 +341,35 @@ address {
     .details-panel,
     .edit-profile-panel {
         padding: 18px;
+    }
+
+    .main-profile {
+        grid-template-columns: 56px minmax(0, 1fr);
+        align-items: center;
+        gap: 14px;
+    }
+
+    .company-avatar {
+        width: 56px;
+        height: 56px;
+    }
+
+    .main-profile h3 {
+        font-size: 1.35rem;
+        line-height: 1.18;
+        overflow-wrap: break-word;
+    }
+
+    .main-profile strong {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: stretch;
+    }
+
+    .edit-profile-button {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        justify-self: stretch;
     }
 
     .main-profile strong,

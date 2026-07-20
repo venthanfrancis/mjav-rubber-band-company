@@ -141,6 +141,12 @@ Complete the project readiness checklist first:
 docs/architecture/pre-aws-readiness-checklist.md
 ```
 
+Then track the AWS setup work here:
+
+```text
+docs/architecture/aws-deployment-checklist.md
+```
+
 ## Security Notes
 
 - Do not store production secrets in Git.

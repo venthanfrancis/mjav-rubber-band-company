@@ -6,6 +6,7 @@
 .products-container {
     width: min(100% - 48px, 1520px);
     max-width: none;
+    margin: 0 auto;
 }
 
 .products-hero {
@@ -279,9 +280,9 @@
 
 @media (max-width: 575px) {
     .products-container {
-        width: 100%;
-        padding-left: 16px;
-        padding-right: 16px;
+        width: calc(100vw - 32px);
+        padding-left: 0;
+        padding-right: 0;
     }
 
     .products-page {
@@ -293,7 +294,14 @@
     }
 
     .products-hero h1 {
+        max-width: 100%;
         font-size: 32px;
+        overflow-wrap: anywhere;
+    }
+
+    .products-hero p {
+        max-width: 100%;
+        overflow-wrap: anywhere;
     }
 
     .product-filters {

@@ -367,6 +367,19 @@
 }
 
 @media (max-width: 575px) {
+    .user-management-page,
+    .page-heading {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .page-heading span {
+        display: block;
+        max-width: 100%;
+        overflow-wrap: break-word;
+    }
+
     .user-card,
     .user-details,
     .user-extra-details,
@@ -386,7 +399,9 @@
     }
 
     .page-heading h2 {
-        font-size: 1.8rem;
+        font-size: 1.55rem;
+        line-height: 1.18;
+        overflow-wrap: break-word;
     }
 }
 
@@ -423,6 +438,19 @@
 }
 
 @container (max-width: 560px) {
+    .user-management-page,
+    .page-heading {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .page-heading span {
+        display: block;
+        max-width: 100%;
+        overflow-wrap: break-word;
+    }
+
     .user-card,
     .user-details,
     .user-extra-details,
@@ -442,6 +470,8 @@
     }
 
     .page-heading h2 {
-        font-size: 1.8rem;
+        font-size: 1.55rem;
+        line-height: 1.18;
+        overflow-wrap: break-word;
     }
 }

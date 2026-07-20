@@ -47,6 +47,7 @@ public class LocalDataSeeder implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final PasswordEncoder passwordEncoder;
     private final boolean seedLocalUsers;
+    private final String adminEmail;
     private final String adminPassword;
     private final String customerPassword;
 
@@ -61,6 +62,7 @@ public class LocalDataSeeder implements CommandLineRunner {
             ProductRepository productRepository,
             PasswordEncoder passwordEncoder,
             @Value("${mjav.seed.local-users:false}") boolean seedLocalUsers,
+            @Value("${mjav.seed.admin-email:venthanf@gmail.com}") String adminEmail,
             @Value("${mjav.seed.admin-password:}") String adminPassword,
             @Value("${mjav.seed.customer-password:}") String customerPassword) {
         this.userRepository = userRepository;
@@ -73,6 +75,7 @@ public class LocalDataSeeder implements CommandLineRunner {
         this.productRepository = productRepository;
         this.passwordEncoder = passwordEncoder;
         this.seedLocalUsers = seedLocalUsers;
+        this.adminEmail = adminEmail;
         this.adminPassword = adminPassword;
         this.customerPassword = customerPassword;
     }
@@ -85,6 +88,10 @@ public class LocalDataSeeder implements CommandLineRunner {
             return;
         }
 
+        if (adminEmail == null || adminEmail.isBlank()) {
+            throw new IllegalStateException("MJAV_ADMIN_EMAIL is required when local user seeding is enabled");
+        }
+
         if (adminPassword == null || adminPassword.isBlank()) {
             throw new IllegalStateException("MJAV_ADMIN_PASSWORD is required when local user seeding is enabled");
         }
@@ -95,7 +102,7 @@ public class LocalDataSeeder implements CommandLineRunner {
 
         seedOrRefreshLocalUser(
                 "MJAV Admin",
-                "admin@mjav.ca",
+                adminEmail.trim().toLowerCase(),
                 adminPassword,
                 UserRole.ADMIN);
 

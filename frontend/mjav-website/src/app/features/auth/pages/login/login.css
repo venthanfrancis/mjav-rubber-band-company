@@ -192,12 +192,22 @@
         padding: 24px 16px;
     }
 
+    .login-form-panel {
+        width: min(calc(100vw - 32px), 520px);
+    }
+
     .login-form {
         padding: 24px;
     }
 
     .login-form h2 {
         font-size: 27px;
+        overflow-wrap: anywhere;
+    }
+
+    .form-intro,
+    .login-note p {
+        overflow-wrap: anywhere;
     }
 
 }

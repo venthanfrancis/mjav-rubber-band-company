@@ -6,6 +6,7 @@
 
 .home-container {
     width: min(100% - 48px, 1520px);
+    margin: 0 auto;
 }
 
 .hero-content {
@@ -129,19 +130,23 @@
     }
 
     .home-container {
-        width: 100%;
-        padding-left: 16px;
-        padding-right: 16px;
+        width: calc(100vw - 32px);
+        padding-left: 0;
+        padding-right: 0;
     }
 
     .hero-text h1 {
+        max-width: 100%;
         font-size: 2rem;
         line-height: 1.14;
+        overflow-wrap: anywhere;
     }
 
     .hero-text p {
+        max-width: 100%;
         font-size: 1rem;
         line-height: 1.6;
+        overflow-wrap: anywhere;
     }
 
     .hero-button {

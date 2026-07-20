@@ -8,10 +8,10 @@ These accounts are created when local user seeding is enabled.
 
 ```text
 Admin email: admin@mjav.ca
-Admin password: Admin@12345
+Admin password: use the local admin seed password from your environment variables
 
 Customer email: buyer@test.com
-Customer password: Customer@12345
+Customer password: use the local customer seed password from your environment variables
 ```
 
 ## Start The Project
@@ -97,7 +97,7 @@ Logout from admin, then login as customer:
 
 ```text
 Customer email: buyer@test.com
-Customer password: Customer@12345
+Customer password: use the local customer seed password from your environment variables
 ```
 
 - [ ] Customer is redirected to `/customer/dashboard`.

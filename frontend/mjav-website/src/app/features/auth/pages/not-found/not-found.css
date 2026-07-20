@@ -97,7 +97,12 @@
 }
 
 @media (max-width: 600px) {
+    .not-found-page {
+        padding: 36px 16px;
+    }
+
     .not-found-card {
+        width: min(calc(100vw - 32px), 980px);
         padding: 36px 0;
     }
 
@@ -107,13 +112,20 @@
 
     .not-found-card h1 {
         font-size: 30px;
+        overflow-wrap: anywhere;
     }
 
     .message {
         font-size: 16px;
+        overflow-wrap: anywhere;
     }
 
     .action-row {
         flex-direction: column;
+    }
+
+    .primary-action,
+    .secondary-action {
+        width: 100%;
     }
 }
