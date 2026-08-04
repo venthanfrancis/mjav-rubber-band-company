@@ -306,9 +306,28 @@
     line-height: 1.6;
   }
 
-  .summary-grid,
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
   .spec-row {
     grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    padding: 14px;
+  }
+
+  .summary-card span {
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+  }
+
+  .summary-card strong {
+    font-size: 0.95rem;
+    line-height: 1.3;
   }
 
   .hero-image-panel,
@@ -323,9 +342,18 @@
     flex-direction: column;
   }
 
+  .hero-actions {
+    flex-wrap: nowrap;
+  }
+
   .primary-button,
   .secondary-button {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 10px;
+    padding-right: 10px;
+    font-size: 0.88rem;
+    white-space: nowrap;
   }
 }
 

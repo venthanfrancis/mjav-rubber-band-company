@@ -34,17 +34,6 @@
   text-decoration: none;
 }
 
-.footer-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 52px;
-  height: 42px;
-  border-radius: 6px;
-  color: #ffffff;
-  background: #d71920;
-  font-size: 0.9rem;
-  letter-spacing: 0.04em;
-}
 
 .footer-brand p,
 .footer-column p {
@@ -123,12 +112,6 @@
   .footer-logo {
     margin-bottom: 6px;
     font-size: 1rem;
-  }
-
-  .footer-mark {
-    width: 36px;
-    height: 30px;
-    font-size: 0.7rem;
   }
 
   .footer-brand p {

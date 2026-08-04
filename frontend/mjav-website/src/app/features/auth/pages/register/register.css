@@ -28,18 +28,6 @@
     text-decoration: none;
 }
 
-.brand-lockup span {
-    display: inline-grid;
-    place-items: center;
-    width: 58px;
-    height: 42px;
-    border-radius: 6px;
-    background: #d71920;
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 800;
-}
-
 .brand-lockup strong {
     color: #10233f;
     font-size: 20px;

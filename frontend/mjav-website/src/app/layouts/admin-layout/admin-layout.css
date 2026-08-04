@@ -20,12 +20,13 @@
 }
 
 .admin-brand span {
-    display: inline-block;
-    margin-bottom: 10px;
-    padding: 8px 10px;
-    border-radius: 4px;
-    background: #d71920;
+    display: block;
+    margin-bottom: 4px;
+    color: #e51b2a;
+    font-size: 13px;
     font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .admin-brand strong {
@@ -242,19 +243,12 @@
         margin-bottom: 16px;
     }
 
-    .admin-brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
     .sidebar-menu-button {
         margin-left: auto;
     }
 
     .admin-brand span {
-        margin-bottom: 0;
-        padding: 8px 10px;
+        font-size: 11px;
     }
 
     .admin-brand strong {
