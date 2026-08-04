@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ProductResponse, ProductService } from '../core/services/product';
+import { getProductImage } from '../core/utils/product-images';
 
 @Component({
   selector: 'app-product-detail',
@@ -43,6 +44,14 @@ export class ProductDetailComponent implements OnInit {
         this.errorMessage = 'Unable to load product details.';
       }
     });
+  }
+
+  protected get productImage(): string {
+    if (!this.product) {
+      return '';
+    }
+
+    return getProductImage(this.product.slug, this.product.imageUrl);
   }
 
   protected get summaryCards() {

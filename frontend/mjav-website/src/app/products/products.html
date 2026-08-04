@@ -60,7 +60,7 @@
             @for (product of products; track product.slug) {
             <a class="product-card" [routerLink]="['/products', product.slug]">
           <img
-            [src]="product.imageUrl"
+            [src]="getImage(product)"
             [alt]="product.productName"
           />
                 <h2>{{ product.productName }}</h2>

@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductResponse, ProductSearchFilters, ProductService } from '../core/services/product';
+import { getProductImage } from '../core/utils/product-images';
 
 @Component({
     selector: 'app-products',
@@ -64,6 +65,10 @@ export class ProductsComponent implements OnInit {
 
     protected hasActiveFilters(): boolean {
         return Object.values(this.filters).some((value) => Boolean(value));
+    }
+
+    protected getImage(product: ProductResponse): string {
+        return getProductImage(product.slug, product.imageUrl);
     }
 
     protected downloadCatalogue(): void {
