@@ -49,6 +49,7 @@ a {
 }
 
 @media (max-width: 575px) {
+
   html,
   body {
     overflow-x: hidden;
@@ -56,10 +57,224 @@ a {
 }
 
 @media (max-width: 480px) {
+
   input,
   select,
   textarea,
   button {
     min-height: 46px;
+  }
+}
+
+/* Site-wide typography tuning */
+:root {
+  --mjav-ui-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  font-family: var(--mjav-ui-font);
+  font-size: 1rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: inherit;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: 2.55rem;
+}
+
+h2 {
+  font-size: 2rem;
+}
+
+h3 {
+  font-size: 1.35rem;
+}
+
+body .hero-title {
+  font-size: 3.15rem;
+  line-height: 1.08;
+}
+
+body .page-title,
+body .auth-title,
+body .admin-page-title,
+body .portal-page-title,
+body .dashboard-title,
+body .management-title {
+  font-size: 2.25rem;
+  line-height: 1.16;
+}
+
+body .section-title {
+  font-size: 1.85rem;
+  line-height: 1.2;
+}
+
+body .nav-link,
+body .site-footer,
+body .admin-sidebar,
+body .customer-sidebar {
+  font-size: 0.95rem;
+}
+
+body .product-card h3,
+body .card-title {
+  font-size: 1.12rem;
+}
+
+@media (max-width: 991.98px) {
+  html {
+    font-size: 14.5px;
+  }
+
+  body .hero-title {
+    font-size: 2.65rem;
+  }
+
+  body .page-title,
+  body .auth-title,
+  body .admin-page-title,
+  body .portal-page-title,
+  body .dashboard-title,
+  body .management-title {
+    font-size: 2rem;
+  }
+
+  body .section-title {
+    font-size: 1.65rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  html {
+    font-size: 14px;
+  }
+
+  body .hero-title {
+    font-size: 2.3rem;
+  }
+
+  body .page-title,
+  body .auth-title,
+  body .admin-page-title,
+  body .portal-page-title,
+  body .dashboard-title,
+  body .management-title {
+    font-size: 1.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.55rem;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+  }
+}
+
+/* Mobile responsive foundation */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+picture,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  body {
+    min-width: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+
+  p {
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.55rem;
   }
 }

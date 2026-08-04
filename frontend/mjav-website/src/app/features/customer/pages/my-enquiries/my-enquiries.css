@@ -366,7 +366,6 @@
 @media (max-width: 800px) {
 
     .enquiry-toolbar,
-    .enquiry-main,
     .form-header,
     .product-form-header,
     .card-actions {
@@ -398,7 +397,6 @@
 
 @container (max-width: 760px) {
     .enquiry-toolbar,
-    .enquiry-main,
     .form-header,
     .product-form-header,
     .card-actions {
@@ -439,8 +437,14 @@
         padding: 18px;
     }
 
+    .enquiry-main {
+        gap: 12px;
+    }
+
     .enquiry-main span {
-        width: 100%;
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .card-actions button,
@@ -464,8 +468,14 @@
         padding: 18px;
     }
 
+    .enquiry-main {
+        gap: 12px;
+    }
+
     .enquiry-main span {
-        width: 100%;
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .card-actions button,
@@ -479,5 +489,10 @@
 
     .page-heading h2 {
         font-size: 1.8rem;
+    }
+
+    .page-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 }

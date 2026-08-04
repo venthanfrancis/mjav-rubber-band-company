@@ -256,17 +256,22 @@
         margin-bottom: 24px;
     }
 
-    .catalogue-button {
-        grid-column: 1 / -1;
-        width: 100%;
-    }
-
     .products-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 
     .product-filters {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
+        row-gap: 14px;
+    }
+
+    .product-filters label {
+        grid-column: 1 / -1;
+    }
+
+    .product-filters button,
+    .catalogue-button {
+        width: 100%;
     }
 
     .products-hero h1 {

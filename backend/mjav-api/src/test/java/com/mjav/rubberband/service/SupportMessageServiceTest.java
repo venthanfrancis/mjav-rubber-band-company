@@ -108,7 +108,7 @@ class SupportMessageServiceTest {
                 201L,
                 "INV-2026-002",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 LocalDate.of(2026, 7, 11),
                 LocalDate.of(2026, 8, 10),
@@ -133,7 +133,7 @@ class SupportMessageServiceTest {
         verify(supportMessageRepository).save(argThat(message ->
                 message.getCustomerId().equals(25L)
                         && message.getSubject().equals("Payment reminder for INV-2026-002")
-                        && message.getMessage().contains("CAD 2100.00")
+                        && message.getMessage().contains("INR 2100.00")
                         && message.getMessage().contains("2026-08-10")));
     }
 

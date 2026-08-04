@@ -150,32 +150,59 @@
     .support-grid,
     .industry-grid {
         grid-template-columns: 1fr;
+        gap: 24px;
     }
 }
 
 @media (max-width: 575px) {
     .industries-hero {
-        padding: 48px 0;
+        padding: 32px 0;
     }
 
     .industries-container {
         width: 100%;
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .industries-hero-grid,
+    .support-grid,
+    .industry-grid {
+        gap: 20px;
     }
 
     .industries-hero h1 {
-        font-size: 32px;
+        font-size: 28px;
     }
 
     .industries-summary-card h2,
     .section-title h2,
     .support-grid h2 {
-        font-size: 26px;
+        font-size: 22px;
+    }
+
+    .industries-hero p,
+    .industries-summary-card p,
+    .industry-card p,
+    .support-list span {
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .industries-summary-card {
+        padding: 22px;
     }
 
     .industry-list-section,
     .industry-support-section {
-        padding: 48px 0;
+        padding: 40px 0;
+    }
+
+    .industry-card {
+        padding: 20px;
+    }
+
+    .support-list div {
+        padding: 16px;
     }
 }

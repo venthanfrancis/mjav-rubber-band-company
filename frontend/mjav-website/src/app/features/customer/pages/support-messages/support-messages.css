@@ -224,26 +224,23 @@
 }
 
 @container (max-width: 620px) {
-    .message-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
     .message-card,
     .support-form-card {
         padding: 18px;
     }
 
-    .message-header span,
+    .message-header {
+        gap: 12px;
+    }
+
+    .message-header span {
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
+    }
+
     .support-form button {
         width: 100%;
-    }
-}
-
-@media (max-width: 700px) {
-    .message-header {
-        align-items: flex-start;
-        flex-direction: column;
     }
 }
 
@@ -253,12 +250,26 @@
         padding: 18px;
     }
 
-    .message-header span,
+    .message-header {
+        gap: 12px;
+    }
+
+    .message-header span {
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
+    }
+
     .support-form button {
         width: 100%;
     }
 
     .page-heading h2 {
         font-size: 1.8rem;
+    }
+
+    .page-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 }

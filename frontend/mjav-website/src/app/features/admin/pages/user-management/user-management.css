@@ -348,7 +348,6 @@
 
     .toolbar,
     .form-header,
-    .user-main,
     .card-actions {
         align-items: flex-start;
         flex-direction: column;
@@ -378,6 +377,8 @@
         display: block;
         max-width: 100%;
         overflow-wrap: break-word;
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 
     .user-card,
@@ -392,10 +393,16 @@
         padding: 18px;
     }
 
+    .user-main {
+        gap: 12px;
+    }
+
     .role-badge,
     .user-details span {
-        width: 100%;
-        text-align: center;
+        min-width: 0;
+        width: fit-content;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .page-heading h2 {
@@ -419,7 +426,6 @@
 @container (max-width: 700px) {
     .toolbar,
     .form-header,
-    .user-main,
     .card-actions {
         align-items: flex-start;
         flex-direction: column;
@@ -449,6 +455,8 @@
         display: block;
         max-width: 100%;
         overflow-wrap: break-word;
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 
     .user-card,
@@ -463,10 +471,16 @@
         padding: 18px;
     }
 
+    .user-main {
+        gap: 12px;
+    }
+
     .role-badge,
     .user-details span {
-        width: 100%;
-        text-align: center;
+        min-width: 0;
+        width: fit-content;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .page-heading h2 {

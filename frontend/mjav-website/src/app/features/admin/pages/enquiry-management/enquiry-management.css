@@ -206,7 +206,6 @@
 @media (max-width: 700px) {
 
     .toolbar,
-    .enquiry-main,
     .card-actions {
         align-items: flex-start;
         flex-direction: column;
@@ -571,17 +570,8 @@
 }
 
 @media (max-width: 700px) {
-    .review-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
     .review-grid {
         grid-template-columns: 1fr;
-    }
-
-    .section-title-row {
-        flex-direction: column;
     }
 
     .product-item-heading {
@@ -608,11 +598,18 @@
         padding: 18px;
     }
 
+    .enquiry-main,
+    .review-header,
+    .section-title-row {
+        gap: 12px;
+    }
+
     .enquiry-main span,
     .review-header span,
     .section-title-row > span {
-        width: 100%;
-        text-align: center;
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .status-control {
@@ -622,5 +619,10 @@
 
     .page-heading h2 {
         font-size: 1.8rem;
+    }
+
+    .page-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 }

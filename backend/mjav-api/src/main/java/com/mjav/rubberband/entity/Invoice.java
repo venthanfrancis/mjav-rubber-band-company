@@ -28,7 +28,7 @@ public class Invoice {
     private BigDecimal totalAmount;
 
     @Column(nullable = false)
-    private String currency = "CAD";
+    private String currency = "INR";
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

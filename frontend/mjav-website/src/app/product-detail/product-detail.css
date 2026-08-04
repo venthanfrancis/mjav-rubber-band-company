@@ -298,6 +298,14 @@
     line-height: 1.12;
   }
 
+  .hero-description,
+  .detail-panel p,
+  .detail-cta span,
+  .not-found p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
   .summary-grid,
   .spec-row {
     grid-template-columns: 1fr;

@@ -41,7 +41,7 @@ export class Reports implements OnInit {
   }
 
   formatAmount(amount: number, currency: string): string {
-    return new Intl.NumberFormat('en-CA', {
+    return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency,
     }).format(amount);

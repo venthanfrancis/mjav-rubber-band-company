@@ -214,7 +214,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "MJAV-QT-DEMO-1001",
                 productsSummary,
                 totalAmount,
-                "CAD",
+                "INR",
                 QuotationStatus.ACCEPTED,
                 "Demo wholesale quotation for customer portal testing.");
         quotation.addLineItem(new QuotationLineItem(
@@ -233,7 +233,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 "MJAV-ORD-DEMO-1001",
                 productsSummary,
                 totalAmount,
-                "CAD",
+                "INR",
                 OrderStatus.CONFIRMED,
                 "Order confirmed. Bulk rubber bands are being prepared for warehouse dispatch.");
         order.addLineItem(new OrderLineItem(
@@ -252,7 +252,7 @@ public class LocalDataSeeder implements CommandLineRunner {
                 orderId,
                 "MJAV-INV-DEMO-1001",
                 totalAmount,
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 LocalDate.now(),
                 LocalDate.now().plusDays(30),

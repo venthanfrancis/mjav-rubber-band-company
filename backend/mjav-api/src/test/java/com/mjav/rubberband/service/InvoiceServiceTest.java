@@ -86,7 +86,7 @@ class InvoiceServiceTest {
                 200L,
                 "INV-2026-001",
                 new BigDecimal("1250.00"),
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 invoiceDate,
                 dueDate,
@@ -97,7 +97,7 @@ class InvoiceServiceTest {
                 201L,
                 "INV-2026-002",
                 new BigDecimal("950.00"),
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 invoiceDate.plusDays(1),
                 dueDate.plusDays(1),
@@ -129,7 +129,7 @@ class InvoiceServiceTest {
         assertEquals(200L, response.getOrderId());
         assertEquals("INV-2026-001", response.getInvoiceNumber());
         assertEquals(new BigDecimal("1250.00"), response.getTotalAmount());
-        assertEquals("CAD", response.getCurrency());
+        assertEquals("INR", response.getCurrency());
         assertEquals(InvoiceStatus.ISSUED, response.getStatus());
         assertEquals(invoiceDate, response.getInvoiceDate());
         assertEquals(dueDate, response.getDueDate());
@@ -153,7 +153,7 @@ class InvoiceServiceTest {
                 "ORD-2026-002",
                 "Natural Rubber Band - 5 tons",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 OrderStatus.CONFIRMED,
                 "Deliver to Toronto warehouse.");
 
@@ -166,7 +166,7 @@ class InvoiceServiceTest {
         ReflectionTestUtils.setField(requestDto, "orderId", 201L);
         ReflectionTestUtils.setField(requestDto, "invoiceNumber", "INV-2026-002");
         ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2100.00"));
-        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "currency", "INR");
         ReflectionTestUtils.setField(requestDto, "status", InvoiceStatus.ISSUED);
         ReflectionTestUtils.setField(requestDto, "invoiceDate", invoiceDate);
         ReflectionTestUtils.setField(requestDto, "dueDate", dueDate);
@@ -193,7 +193,7 @@ class InvoiceServiceTest {
         assertEquals(201L, savedInvoice.getOrderId());
         assertEquals("INV-2026-002", savedInvoice.getInvoiceNumber());
         assertEquals(new BigDecimal("2100.00"), savedInvoice.getTotalAmount());
-        assertEquals("CAD", savedInvoice.getCurrency());
+        assertEquals("INR", savedInvoice.getCurrency());
         assertEquals(InvoiceStatus.ISSUED, savedInvoice.getStatus());
         assertEquals(invoiceDate, savedInvoice.getInvoiceDate());
         assertEquals(dueDate, savedInvoice.getDueDate());
@@ -229,7 +229,7 @@ class InvoiceServiceTest {
                 201L,
                 "INV-2026-009",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 LocalDate.of(2026, 7, 11),
                 LocalDate.of(2026, 8, 10),
@@ -259,7 +259,7 @@ class InvoiceServiceTest {
                 "ORD-2026-009",
                 "Natural Rubber Band - 5 tons",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 OrderStatus.CONFIRMED,
                 "Deliver to Toronto warehouse.");
 
@@ -268,7 +268,7 @@ class InvoiceServiceTest {
                 201L,
                 "INV-2026-009",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 LocalDate.of(2026, 7, 11),
                 LocalDate.of(2026, 8, 10),
@@ -290,7 +290,7 @@ class InvoiceServiceTest {
         ReflectionTestUtils.setField(requestDto, "orderId", 201L);
         ReflectionTestUtils.setField(requestDto, "invoiceNumber", "INV-2026-009-REV");
         ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2700.00"));
-        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "currency", "INR");
         ReflectionTestUtils.setField(requestDto, "status", InvoiceStatus.PAID);
         ReflectionTestUtils.setField(requestDto, "invoiceDate", LocalDate.of(2026, 7, 12));
         ReflectionTestUtils.setField(requestDto, "dueDate", LocalDate.of(2026, 8, 11));

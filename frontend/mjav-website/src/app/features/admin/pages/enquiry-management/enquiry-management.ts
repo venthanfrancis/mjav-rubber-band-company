@@ -39,7 +39,7 @@ export class EnquiryManagement implements OnInit {
     quotationNumber: '',
     productsQuoted: '',
     totalAmount: 0,
-    currency: 'CAD',
+    currency: 'INR',
     notes: '',
     lineItems: [] as QuotationFormLineItem[],
   };
@@ -198,7 +198,7 @@ export class EnquiryManagement implements OnInit {
       quotationNumber: `QT-${datePart}-${enquiry.id}`,
       productsQuoted: enquiry.productsRequired,
       totalAmount: 0,
-      currency: 'CAD',
+      currency: 'INR',
       notes: '',
       lineItems: this.createQuotationLineItems(enquiry.productItems),
     };

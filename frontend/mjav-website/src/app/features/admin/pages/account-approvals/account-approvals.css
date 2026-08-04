@@ -173,4 +173,9 @@
     .card-actions button {
         width: 100%;
     }
+
+    .page-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
 }

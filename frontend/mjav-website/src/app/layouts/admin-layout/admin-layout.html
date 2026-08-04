@@ -1,27 +1,40 @@
 <div class="admin-layout">
     <aside class="admin-sidebar">
-        <div class="admin-brand">
-            <span>MJAV</span>
-            <strong>Admin Panel</strong>
+        <div class="admin-sidebar-top">
+            <div class="admin-brand">
+                <span>MJAV</span>
+                <strong>Admin Panel</strong>
+            </div>
+
+            <button
+                class="sidebar-menu-button"
+                type="button"
+                aria-controls="admin-nav"
+                aria-label="Toggle menu"
+                [attr.aria-expanded]="isMenuOpen"
+                (click)="toggleMenu()"
+            >
+                <span class="menu-icon" aria-hidden="true"></span>
+            </button>
         </div>
 
-        <nav aria-label="Admin panel navigation">
-            <a routerLink="/admin/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
+        <nav id="admin-nav" aria-label="Admin panel navigation" [class.is-open]="isMenuOpen">
+            <a routerLink="/admin/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Dashboard</a>
             @if (isAdmin) {
-            <a routerLink="/admin/account-approvals" routerLinkActive="active" ariaCurrentWhenActive="page">Account Approvals</a>
+            <a routerLink="/admin/account-approvals" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Account Approvals</a>
             }
-            <a routerLink="/admin/customers" routerLinkActive="active" ariaCurrentWhenActive="page">Customer Management</a>
-            <a routerLink="/admin/enquiries" routerLinkActive="active" ariaCurrentWhenActive="page">Enquiry Management</a>
-            <a routerLink="/admin/quotations" routerLinkActive="active" ariaCurrentWhenActive="page">Quotation Management</a>
-            <a routerLink="/admin/orders" routerLinkActive="active" ariaCurrentWhenActive="page">Order Management</a>
+            <a routerLink="/admin/customers" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Customer Management</a>
+            <a routerLink="/admin/enquiries" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Enquiry Management</a>
+            <a routerLink="/admin/quotations" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Quotation Management</a>
+            <a routerLink="/admin/orders" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Order Management</a>
             @if (isAdmin) {
-            <a routerLink="/admin/products" routerLinkActive="active" ariaCurrentWhenActive="page">Product Management</a>
+            <a routerLink="/admin/products" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Product Management</a>
             }
-            <a routerLink="/admin/invoices" routerLinkActive="active" ariaCurrentWhenActive="page">Invoice Management</a>
-            <a routerLink="/admin/support" routerLinkActive="active" ariaCurrentWhenActive="page">Support Management</a>
-            <a routerLink="/admin/reports" routerLinkActive="active" ariaCurrentWhenActive="page">Reports</a>
+            <a routerLink="/admin/invoices" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Invoice Management</a>
+            <a routerLink="/admin/support" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Support Management</a>
+            <a routerLink="/admin/reports" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Reports</a>
             @if (isAdmin) {
-            <a routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page">User Management</a>
+            <a routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">User Management</a>
             }
         </nav>
     </aside>

@@ -1,0 +1,131 @@
+:root {
+  --mjav-font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  font-family: var(--mjav-font-family);
+  font-size: 1rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--mjav-font-family);
+  font-size: 0.95rem;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--mjav-font-family);
+  line-height: 1.16;
+  letter-spacing: 0;
+}
+
+body h1 {
+  font-size: 2.75rem;
+}
+
+body h2 {
+  font-size: 2rem;
+}
+
+body h3 {
+  font-size: 1.35rem;
+}
+
+body p,
+body li,
+body label,
+body td,
+body th {
+  font-size: 0.97rem;
+}
+
+body .hero-title,
+body .home-hero-title {
+  font-size: 3.75rem;
+  line-height: 1.08;
+}
+
+body .page-title,
+body .auth-title,
+body .admin-page-title,
+body .portal-page-title,
+body .dashboard-title,
+body .management-title {
+  font-size: 2.45rem;
+  line-height: 1.15;
+}
+
+body .section-title {
+  font-size: 1.85rem;
+  line-height: 1.2;
+}
+
+body .nav-link,
+body .site-footer,
+body .admin-sidebar,
+body .customer-sidebar {
+  font-size: 0.92rem;
+}
+
+body .btn,
+body button {
+  font-size: 0.94rem;
+}
+
+body .product-card h3,
+body .card-title {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 14.5px;
+  }
+
+  body .hero-title,
+  body .home-hero-title {
+    font-size: 2.6rem;
+  }
+
+  body .page-title,
+  body .auth-title,
+  body .admin-page-title,
+  body .portal-page-title,
+  body .dashboard-title,
+  body .management-title {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
+
+  body .hero-title,
+  body .home-hero-title {
+    font-size: 2.25rem;
+  }
+
+  body .page-title,
+  body .auth-title,
+  body .admin-page-title,
+  body .portal-page-title,
+  body .dashboard-title,
+  body .management-title {
+    font-size: 1.75rem;
+  }
+}

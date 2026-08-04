@@ -25,7 +25,7 @@ class InvoicePdfServiceTest {
                 201L,
                 "INV-2026-002",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 LocalDate.of(2026, 7, 11),
                 LocalDate.of(2026, 8, 10),

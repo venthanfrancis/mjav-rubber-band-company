@@ -150,7 +150,7 @@ export class InvoiceManagement implements OnInit {
   }
 
   formatAmount(amount: number, currency: string): string {
-    return `${currency} ${amount.toLocaleString('en-CA')}`;
+    return `${currency} ${amount.toLocaleString('en-IN')}`;
   }
 
   formatDate(value: string): string {
@@ -290,7 +290,7 @@ export class InvoiceManagement implements OnInit {
       orderId: 0,
       invoiceNumber: '',
       totalAmount: 0,
-      currency: 'CAD',
+      currency: 'INR',
       status: 'ISSUED',
       invoiceDate: '',
       dueDate: '',

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/services/auth';
 
@@ -15,6 +15,13 @@ export class HeaderComponent {
     private authService: AuthService,
     private router: Router
   ) { }
+
+  @HostListener('window:scroll')
+  protected onWindowScroll(): void {
+    if (this.isMenuOpen) {
+      this.closeMenu();
+    }
+  }
 
   protected toggleMenu(): void {
     this.isMenuOpen = !this.isMenuOpen;

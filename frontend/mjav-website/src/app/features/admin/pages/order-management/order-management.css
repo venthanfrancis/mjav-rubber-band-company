@@ -451,7 +451,6 @@
 @media (max-width: 700px) {
 
     .toolbar,
-    .order-main,
     .card-actions {
         align-items: flex-start;
         flex-direction: column;
@@ -493,12 +492,23 @@
         padding: 18px;
     }
 
+    .order-main {
+        gap: 12px;
+    }
+
     .order-main span {
-        width: 100%;
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .page-heading h2 {
         font-size: 1.8rem;
+    }
+
+    .page-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 }
 
@@ -515,7 +525,6 @@
 
 @container (max-width: 700px) {
     .toolbar,
-    .order-main,
     .card-actions {
         align-items: flex-start;
         flex-direction: column;
@@ -557,11 +566,22 @@
         padding: 18px;
     }
 
+    .order-main {
+        gap: 12px;
+    }
+
     .order-main span {
-        width: 100%;
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .page-heading h2 {
         font-size: 1.8rem;
+    }
+
+    .page-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 }

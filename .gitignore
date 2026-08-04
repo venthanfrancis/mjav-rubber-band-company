@@ -38,8 +38,13 @@ temp/
 *.tmp
 deployment/artifacts/
 deployment/packages/
+deployment/*.zip
 
 # Local database files
 *.db
 *.sqlite
 *.sqlite3
+
+# Local run logs
+.runlogs/
+logs/

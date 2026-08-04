@@ -179,7 +179,7 @@ export class CustomerManagement implements OnInit {
   }
 
   formatAmount(amount: number, currency: string): string {
-    return `${currency} ${amount.toLocaleString('en-CA')}`;
+    return `${currency} ${amount.toLocaleString('en-IN')}`;
   }
 
   private createEmptyCustomerForm(): UpdateAdminCustomerRequest {

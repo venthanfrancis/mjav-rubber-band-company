@@ -29,7 +29,7 @@ export class QuotationManagement implements OnInit {
     orderNumber: '',
     productsOrdered: '',
     totalAmount: 0,
-    currency: 'CAD',
+    currency: 'INR',
     deliveryNotes: '',
   };
   quotationForm: CreateAdminQuotationRequest = this.createEmptyQuotationForm();
@@ -248,7 +248,7 @@ export class QuotationManagement implements OnInit {
   }
 
   formatAmount(amount: number, currency: string): string {
-    return `${currency} ${amount.toLocaleString('en-CA')}`;
+    return `${currency} ${amount.toLocaleString('en-IN')}`;
   }
 
   formatDate(value: string): string {
@@ -303,7 +303,7 @@ export class QuotationManagement implements OnInit {
       productsQuoted: '',
       lineItems: [] as CreateAdminQuotationLineItemRequest[],
       totalAmount: 0,
-      currency: 'CAD',
+      currency: 'INR',
       status: 'SENT',
       notes: '',
     };

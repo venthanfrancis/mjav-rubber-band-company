@@ -383,4 +383,9 @@ address {
     .profile-heading h2 {
         font-size: 1.8rem;
     }
+
+    .profile-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
 }

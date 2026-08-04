@@ -29,7 +29,7 @@ export class OrderManagement implements OnInit {
   invoiceForm = {
     invoiceNumber: '',
     totalAmount: 0,
-    currency: 'CAD',
+    currency: 'INR',
     invoiceDate: '',
     dueDate: '',
     notes: '',
@@ -240,7 +240,7 @@ export class OrderManagement implements OnInit {
   }
 
   formatAmount(amount: number, currency: string): string {
-    return `${currency} ${amount.toLocaleString('en-CA')}`;
+    return `${currency} ${amount.toLocaleString('en-IN')}`;
   }
 
   formatDate(value: string): string {
@@ -354,7 +354,7 @@ export class OrderManagement implements OnInit {
       orderNumber: '',
       productsOrdered: '',
       totalAmount: 0,
-      currency: 'CAD',
+      currency: 'INR',
       status: 'CONFIRMED',
       deliveryNotes: '',
       lineItems: [],

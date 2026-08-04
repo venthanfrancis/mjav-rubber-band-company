@@ -81,7 +81,7 @@ class CustomerOrderServiceTest {
                 "ORD-2026-001",
                 "Natural Rubber Band - 3 tons",
                 new BigDecimal("1250.00"),
-                "CAD",
+                "INR",
                 OrderStatus.CONFIRMED,
                 "Deliver to Toronto warehouse.");
 
@@ -91,7 +91,7 @@ class CustomerOrderServiceTest {
                 "ORD-2026-002",
                 "Red Rubber Band - 1 ton",
                 new BigDecimal("950.00"),
-                "CAD",
+                "INR",
                 OrderStatus.PROCESSING,
                 "Second customer order.");
 
@@ -124,7 +124,7 @@ class CustomerOrderServiceTest {
         assertEquals("ORD-2026-001", response.getOrderNumber());
         assertEquals("Natural Rubber Band - 3 tons", response.getProductsOrdered());
         assertEquals(new BigDecimal("1250.00"), response.getTotalAmount());
-        assertEquals("CAD", response.getCurrency());
+        assertEquals("INR", response.getCurrency());
         assertEquals(OrderStatus.CONFIRMED, response.getStatus());
         assertEquals("Deliver to Toronto warehouse.", response.getDeliveryNotes());
         assertEquals(createdAt, response.getCreatedAt());
@@ -146,7 +146,7 @@ class CustomerOrderServiceTest {
                 "QT-2026-002",
                 "Natural Rubber Band - 5 tons",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 QuotationStatus.ACCEPTED,
                 "Customer approved quotation.");
 
@@ -157,7 +157,7 @@ class CustomerOrderServiceTest {
         ReflectionTestUtils.setField(requestDto, "orderNumber", "ORD-2026-002");
         ReflectionTestUtils.setField(requestDto, "productsOrdered", "Natural Rubber Band - 5 tons");
         ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2100.00"));
-        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "currency", "INR");
         ReflectionTestUtils.setField(requestDto, "status", OrderStatus.CONFIRMED);
         ReflectionTestUtils.setField(requestDto, "deliveryNotes", "Deliver to Toronto warehouse.");
         ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createLineItemDto()));
@@ -183,7 +183,7 @@ class CustomerOrderServiceTest {
         assertEquals("ORD-2026-002", savedOrder.getOrderNumber());
         assertEquals("Natural Rubber Band - 5 tons", savedOrder.getProductsOrdered());
         assertEquals(new BigDecimal("2100.00"), savedOrder.getTotalAmount());
-        assertEquals("CAD", savedOrder.getCurrency());
+        assertEquals("INR", savedOrder.getCurrency());
         assertEquals(OrderStatus.CONFIRMED, savedOrder.getStatus());
         assertEquals("Deliver to Toronto warehouse.", savedOrder.getDeliveryNotes());
         assertEquals(1, savedOrder.getLineItems().size());
@@ -222,7 +222,7 @@ class CustomerOrderServiceTest {
                 "QT-2026-005",
                 "Natural Rubber Band - 5 tons",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 QuotationStatus.SENT,
                 "Valid for 15 days.");
 
@@ -281,7 +281,7 @@ class CustomerOrderServiceTest {
                 "ORD-2026-002",
                 "Natural Rubber Band - 5 tons",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 OrderStatus.CONFIRMED,
                 "Deliver to Toronto warehouse.");
 
@@ -315,7 +315,7 @@ class CustomerOrderServiceTest {
                 "QT-2026-009",
                 "Natural Rubber Band - 4 tons",
                 new BigDecimal("1800.00"),
-                "CAD",
+                "INR",
                 QuotationStatus.ACCEPTED,
                 "Accepted quotation.");
 
@@ -325,7 +325,7 @@ class CustomerOrderServiceTest {
                 "ORD-2026-009",
                 "Natural Rubber Band - 4 tons",
                 new BigDecimal("1800.00"),
-                "CAD",
+                "INR",
                 OrderStatus.CONFIRMED,
                 "Original delivery notes.");
 
@@ -346,7 +346,7 @@ class CustomerOrderServiceTest {
         ReflectionTestUtils.setField(requestDto, "orderNumber", "ORD-2026-009-REV");
         ReflectionTestUtils.setField(requestDto, "productsOrdered", "Red Rubber Band - 6 tons");
         ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2700.00"));
-        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "currency", "INR");
         ReflectionTestUtils.setField(requestDto, "status", OrderStatus.PROCESSING);
         ReflectionTestUtils.setField(requestDto, "deliveryNotes", "Updated delivery notes.");
         ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createUpdatedLineItemDto()));

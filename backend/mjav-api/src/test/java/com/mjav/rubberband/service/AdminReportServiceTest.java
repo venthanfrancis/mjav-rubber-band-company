@@ -123,7 +123,7 @@ class AdminReportServiceTest {
                 201L,
                 "INV-2026-001",
                 new BigDecimal("2100.00"),
-                "CAD",
+                "INR",
                 InvoiceStatus.ISSUED,
                 LocalDate.of(2026, 7, 12),
                 LocalDate.of(2026, 8, 11),

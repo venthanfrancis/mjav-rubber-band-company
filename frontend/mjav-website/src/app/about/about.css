@@ -196,6 +196,7 @@
     .buyer-grid,
     .capability-grid {
         grid-template-columns: 1fr;
+        gap: 24px;
     }
 
     .wholesale-cta-box {
@@ -206,38 +207,68 @@
 
 @media (max-width: 575px) {
     .about-hero {
-        padding: 48px 0;
+        padding: 32px 0;
     }
 
     .about-container {
         width: 100%;
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: 20px;
+        padding-right: 20px;
     }
 
     .about-overview,
     .capability-section,
     .buyer-section {
-        padding: 44px 0;
+        padding: 40px 0;
     }
 
     .wholesale-cta {
-        padding: 0 0 52px;
+        padding: 0 0 40px;
+    }
+
+    .about-hero-grid,
+    .overview-grid,
+    .buyer-grid,
+    .capability-grid {
+        gap: 20px;
     }
 
     .about-hero h1 {
-        font-size: 32px;
+        font-size: 28px;
     }
 
     .overview-grid h2,
     .section-title h2,
     .buyer-grid h2,
     .wholesale-cta-box h2 {
-        font-size: 26px;
+        font-size: 22px;
+    }
+
+    .about-hero-copy p,
+    .overview-text p,
+    .capability-card p,
+    .wholesale-cta-box p {
+        font-size: 15px;
+        line-height: 1.6;
     }
 
     .about-stats {
         grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .about-stats div {
+        padding: 14px;
+    }
+
+    .capability-card {
+        padding: 20px;
+    }
+
+    .buyer-list span {
+        padding: 8px 14px;
+        font-size: 14px;
     }
 
     .wholesale-cta-box {
@@ -247,5 +278,9 @@
     .wholesale-cta-box a {
         width: 100%;
         text-align: center;
+    }
+
+    .about-image-panel {
+        display: none;
     }
 }

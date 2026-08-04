@@ -73,7 +73,7 @@ class QuotationServiceTest {
                 "QT-2026-001",
                 "Natural Rubber Band - 3 tons",
                 new BigDecimal("1250.00"),
-                "CAD",
+                "INR",
                 QuotationStatus.SENT,
                 "Valid for 15 days.");
 
@@ -83,7 +83,7 @@ class QuotationServiceTest {
                 "QT-2026-002",
                 "Red Rubber Band - 1 ton",
                 new BigDecimal("950.00"),
-                "CAD",
+                "INR",
                 QuotationStatus.SENT,
                 "Second customer quotation.");
 
@@ -116,7 +116,7 @@ class QuotationServiceTest {
         assertEquals("QT-2026-001", response.getQuotationNumber());
         assertEquals("Natural Rubber Band - 3 tons", response.getProductsQuoted());
         assertEquals(new BigDecimal("1250.00"), response.getTotalAmount());
-        assertEquals("CAD", response.getCurrency());
+        assertEquals("INR", response.getCurrency());
         assertEquals(QuotationStatus.SENT, response.getStatus());
         assertEquals("Valid for 15 days.", response.getNotes());
         assertEquals(createdAt, response.getCreatedAt());
@@ -139,7 +139,7 @@ class QuotationServiceTest {
         ReflectionTestUtils.setField(requestDto, "quotationNumber", "QT-2026-002");
         ReflectionTestUtils.setField(requestDto, "productsQuoted", "Natural Rubber Band - 5 tons");
         ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2100.00"));
-        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "currency", "INR");
         ReflectionTestUtils.setField(requestDto, "status", QuotationStatus.SENT);
         ReflectionTestUtils.setField(requestDto, "notes", "Valid for 15 days.");
         ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createLineItemDto()));
@@ -164,7 +164,7 @@ class QuotationServiceTest {
         assertEquals("QT-2026-002", savedQuotation.getQuotationNumber());
         assertEquals("Natural Rubber Band - 5 tons", savedQuotation.getProductsQuoted());
         assertEquals(new BigDecimal("2100.00"), savedQuotation.getTotalAmount());
-        assertEquals("CAD", savedQuotation.getCurrency());
+        assertEquals("INR", savedQuotation.getCurrency());
         assertEquals(QuotationStatus.SENT, savedQuotation.getStatus());
         assertEquals("Valid for 15 days.", savedQuotation.getNotes());
         assertEquals(1, savedQuotation.getLineItems().size());
@@ -192,7 +192,7 @@ class QuotationServiceTest {
                 "QT-OLD",
                 "Old products",
                 new BigDecimal("100.00"),
-                "CAD",
+                "INR",
                 QuotationStatus.DRAFT,
                 "Old notes");
 
@@ -212,7 +212,7 @@ class QuotationServiceTest {
         ReflectionTestUtils.setField(requestDto, "quotationNumber", "QT-UPDATED");
         ReflectionTestUtils.setField(requestDto, "productsQuoted", "Updated Rubber Band - 6 tons");
         ReflectionTestUtils.setField(requestDto, "totalAmount", new BigDecimal("2400.00"));
-        ReflectionTestUtils.setField(requestDto, "currency", "CAD");
+        ReflectionTestUtils.setField(requestDto, "currency", "INR");
         ReflectionTestUtils.setField(requestDto, "status", QuotationStatus.SENT);
         ReflectionTestUtils.setField(requestDto, "notes", "Updated notes.");
         ReflectionTestUtils.setField(requestDto, "lineItems", List.of(createLineItemDto()));

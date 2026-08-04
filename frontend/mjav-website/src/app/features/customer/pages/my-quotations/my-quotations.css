@@ -225,7 +225,6 @@
 
 @media (max-width: 700px) {
 
-    .quote-header,
     .quote-actions {
         align-items: flex-start;
         flex-direction: column;
@@ -250,7 +249,6 @@
 }
 
 @container (max-width: 760px) {
-    .quote-header,
     .quote-actions {
         align-items: flex-start;
         flex-direction: column;
@@ -280,8 +278,14 @@
         padding: 18px;
     }
 
+    .quote-header {
+        gap: 12px;
+    }
+
     .quote-header span {
-        width: 100%;
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 }
 
@@ -291,11 +295,22 @@
         padding: 18px;
     }
 
+    .quote-header {
+        gap: 12px;
+    }
+
     .quote-header span {
-        width: 100%;
+        min-width: 0;
+        padding: 6px 12px;
+        font-size: 0.76rem;
     }
 
     .page-heading h2 {
         font-size: 1.8rem;
+    }
+
+    .page-heading span {
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
 }
