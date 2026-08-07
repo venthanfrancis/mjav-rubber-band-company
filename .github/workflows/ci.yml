@@ -64,5 +64,8 @@ jobs:
       - name: Check TypeScript
         run: npm run typecheck
 
+      - name: Run frontend tests
+        run: npm test -- --no-watch --no-progress --browsers=ChromeHeadless
+
       - name: Build frontend
         run: npm run build
