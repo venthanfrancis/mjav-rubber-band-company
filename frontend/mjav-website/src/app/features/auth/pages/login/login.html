@@ -12,7 +12,7 @@
             </p>
 
             @if (loginMessage) {
-            <p class="login-message">{{ loginMessage }}</p>
+            <p class="login-message" aria-live="polite">{{ loginMessage }}</p>
             }
 
             <div class="form-row">
@@ -46,7 +46,7 @@
             <a routerLink="/forgot-password" class="forgot-password-link">Forgot password?</a>
 
             @if (loginError) {
-            <p class="login-error">{{ loginError }}</p>
+            <p class="login-error" role="alert">{{ loginError }}</p>
             }
 
             <button type="submit" [disabled]="isSubmitting">

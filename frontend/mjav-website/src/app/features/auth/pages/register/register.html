@@ -12,11 +12,11 @@
             </p>
 
             @if (message) {
-            <p class="success-message">{{ message }}</p>
+            <p class="success-message" aria-live="polite">{{ message }}</p>
             }
 
             @if (errorMessage) {
-            <p class="error-message">{{ errorMessage }}</p>
+            <p class="error-message" role="alert">{{ errorMessage }}</p>
             }
 
             <div class="form-grid">

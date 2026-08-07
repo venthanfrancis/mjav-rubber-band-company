@@ -15,19 +15,19 @@
     </div>
 
     @if (isLoading) {
-    <p class="state-message">Loading support messages...</p>
+    <p class="state-message" aria-live="polite">Loading support messages...</p>
     }
 
     @if (errorMessage) {
-    <p class="state-message error">{{ errorMessage }}</p>
+    <p class="state-message error" role="alert">{{ errorMessage }}</p>
     }
 
     @if (successMessage) {
-    <p class="state-message success">{{ successMessage }}</p>
+    <p class="state-message success" aria-live="polite">{{ successMessage }}</p>
     }
 
     @if (actionErrorMessage) {
-    <p class="state-message error">{{ actionErrorMessage }}</p>
+    <p class="state-message error" role="alert">{{ actionErrorMessage }}</p>
     }
 
     @if (isMessageFormOpen) {

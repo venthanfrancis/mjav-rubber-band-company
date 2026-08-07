@@ -48,11 +48,11 @@
             </div>
 
             @if (errorMessage) {
-            <p class="form-message error-message">{{ errorMessage }}</p>
+            <p class="form-message error-message" role="alert">{{ errorMessage }}</p>
             }
 
             @if (successMessage) {
-            <p class="form-message success-message">{{ successMessage }}</p>
+            <p class="form-message success-message" aria-live="polite">{{ successMessage }}</p>
             }
 
             <form class="support-form" (ngSubmit)="sendMessage()">

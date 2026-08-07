@@ -7,14 +7,14 @@
 
     <section class="invoice-list">
         @if (downloadErrorMessage) {
-        <article class="invoice-card state-card">
+        <article class="invoice-card state-card" role="alert">
             <h3>Unable to download invoice</h3>
             <p>{{ downloadErrorMessage }}</p>
         </article>
         }
 
         @if (viewErrorMessage) {
-        <article class="invoice-card state-card">
+        <article class="invoice-card state-card" role="alert">
             <h3>Unable to open invoice</h3>
             <p>{{ viewErrorMessage }}</p>
         </article>

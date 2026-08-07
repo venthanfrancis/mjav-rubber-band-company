@@ -13,19 +13,19 @@
     </div>
 
     @if (isLoading) {
-    <p class="state-message">Loading pending accounts...</p>
+    <p class="state-message" aria-live="polite">Loading pending accounts...</p>
     }
 
     @if (errorMessage) {
-    <p class="state-message error">{{ errorMessage }}</p>
+    <p class="state-message error" role="alert">{{ errorMessage }}</p>
     }
 
     @if (successMessage) {
-    <p class="state-message success">{{ successMessage }}</p>
+    <p class="state-message success" aria-live="polite">{{ successMessage }}</p>
     }
 
     @if (!isLoading && pendingAccounts.length === 0) {
-    <p class="state-message">No pending customer accounts.</p>
+    <p class="state-message" aria-live="polite">No pending customer accounts.</p>
     }
 
     <section class="account-list">

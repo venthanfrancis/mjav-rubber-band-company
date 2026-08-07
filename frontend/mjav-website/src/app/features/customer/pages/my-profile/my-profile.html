@@ -11,11 +11,11 @@
     <p>{{ errorMessage }}</p>
     } @else if (customer) {
     @if (successMessage) {
-    <p class="profile-message success-message">{{ successMessage }}</p>
+    <p class="profile-message success-message" aria-live="polite">{{ successMessage }}</p>
     }
 
     @if (actionErrorMessage) {
-    <p class="profile-message error-message">{{ actionErrorMessage }}</p>
+    <p class="profile-message error-message" role="alert">{{ actionErrorMessage }}</p>
     }
 
     <div class="profile-grid">

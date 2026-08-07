@@ -15,11 +15,11 @@
     </div>
 
     @if (successMessage) {
-    <p class="state-message success">{{ successMessage }}</p>
+    <p class="state-message success" aria-live="polite">{{ successMessage }}</p>
     }
 
     @if (actionErrorMessage) {
-    <p class="state-message error">{{ actionErrorMessage }}</p>
+    <p class="state-message error" role="alert">{{ actionErrorMessage }}</p>
     }
 
     @if (isFormOpen) {

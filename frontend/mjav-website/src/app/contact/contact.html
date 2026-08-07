@@ -68,11 +68,11 @@
                 </div>
 
                 @if (successMessage) {
-                <p class="success-message">{{ successMessage }}</p>
+                <p class="success-message" aria-live="polite">{{ successMessage }}</p>
                 }
 
                 @if (errorMessage) {
-                <p class="error-message">{{ errorMessage }}</p>
+                <p class="error-message" role="alert">{{ errorMessage }}</p>
                 }
 
                 <button type="submit" [disabled]="isSubmitting">
