@@ -1,6 +1,7 @@
 package com.mjav.rubberband.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -39,6 +40,7 @@ public class Enquiry {
     private String message;
 
     @OneToMany(mappedBy = "enquiry", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
     private List<EnquiryProductItem> productItems = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)

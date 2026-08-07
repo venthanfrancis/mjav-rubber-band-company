@@ -1,6 +1,7 @@
 package com.mjav.rubberband.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -40,6 +41,7 @@ public class Quotation {
     private String notes;
 
     @OneToMany(mappedBy = "quotation", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
     private List<QuotationLineItem> lineItems = new ArrayList<>();
 
     @Column(nullable = false)

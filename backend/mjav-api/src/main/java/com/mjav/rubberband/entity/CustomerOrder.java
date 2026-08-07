@@ -1,6 +1,7 @@
 package com.mjav.rubberband.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -40,10 +41,12 @@ public class CustomerOrder {
     private String deliveryNotes;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
     private List<OrderLineItem> lineItems = new ArrayList<>();
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC")
+    @BatchSize(size = 50)
     private List<OrderStatusHistory> statusHistory = new ArrayList<>();
 
     @Column(nullable = false)

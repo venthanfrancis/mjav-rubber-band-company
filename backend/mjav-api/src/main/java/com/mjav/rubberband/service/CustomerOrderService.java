@@ -20,6 +20,9 @@ import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.QuotationRepository;
 import com.mjav.rubberband.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -57,7 +60,7 @@ public class CustomerOrderService {
     }
 
     public List<OrderResponseDto> getAllOrdersForAdmin() {
-        return customerOrderRepository.findAll()
+        return customerOrderRepository.findAll(PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "createdAt")))
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
@@ -98,6 +101,7 @@ public class CustomerOrderService {
         return mapToResponseDto(savedOrder);
     }
 
+    @Transactional
     public OrderResponseDto confirmQuotationForCurrentCustomer(Long quotationId, String email) {
         Customer customer = getCustomerByEmail(email);
 

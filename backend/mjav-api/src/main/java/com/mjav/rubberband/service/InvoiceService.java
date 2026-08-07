@@ -16,6 +16,8 @@ import com.mjav.rubberband.repository.CustomerOrderRepository;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.InvoiceRepository;
 import com.mjav.rubberband.repository.UserRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -49,7 +51,7 @@ public class InvoiceService {
     }
 
     public List<InvoiceResponseDto> getAllInvoicesForAdmin() {
-        return invoiceRepository.findAll()
+        return invoiceRepository.findAll(PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "createdAt")))
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();

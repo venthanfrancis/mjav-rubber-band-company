@@ -8,6 +8,8 @@ import com.mjav.rubberband.entity.User;
 import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.UserRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -52,7 +54,7 @@ public class CustomerService {
     }
 
     public List<AdminCustomerResponseDto> getAllCustomersForAdmin() {
-        return customerRepository.findAll()
+        return customerRepository.findAll(PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "createdAt")))
                 .stream()
                 .map(this::mapToAdminCustomerResponseDto)
                 .toList();

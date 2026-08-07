@@ -17,6 +17,9 @@ import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.EnquiryRepository;
 import com.mjav.rubberband.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -68,7 +71,7 @@ public class EnquiryService {
     }
 
     public List<EnquiryResponseDto> getAllEnquiries() {
-        return enquiryRepository.findAll()
+        return enquiryRepository.findAll(PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "createdAt")))
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
@@ -187,6 +190,7 @@ public class EnquiryService {
         return updateEnquiryStatus(enquiryId, status);
     }
 
+    @Transactional
     public CustomerResponseDto convertEnquiryToCustomer(Long enquiryId) {
         Enquiry enquiry = enquiryRepository.findById(enquiryId)
                 .orElseThrow(() -> new NotFoundException("Enquiry not found"));

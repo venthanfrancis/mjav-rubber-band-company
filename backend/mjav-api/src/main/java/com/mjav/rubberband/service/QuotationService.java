@@ -13,6 +13,8 @@ import com.mjav.rubberband.exception.NotFoundException;
 import com.mjav.rubberband.repository.CustomerRepository;
 import com.mjav.rubberband.repository.QuotationRepository;
 import com.mjav.rubberband.repository.UserRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -47,7 +49,7 @@ public class QuotationService {
     }
 
     public List<QuotationResponseDto> getAllQuotationsForAdmin() {
-        return quotationRepository.findAll()
+        return quotationRepository.findAll(PageRequest.of(0, 500, Sort.by(Sort.Direction.DESC, "createdAt")))
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();

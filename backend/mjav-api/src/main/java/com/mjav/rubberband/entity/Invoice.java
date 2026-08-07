@@ -1,6 +1,7 @@
 package com.mjav.rubberband.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,6 +45,7 @@ public class Invoice {
     private String notes;
 
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
     private List<InvoiceLineItem> lineItems = new ArrayList<>();
 
     @Column(nullable = false)
