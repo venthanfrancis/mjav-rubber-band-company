@@ -13,7 +13,7 @@
         </div>
 
         @if (downloadErrorMessage) {
-        <p class="state-message error">{{ downloadErrorMessage }}</p>
+        <p class="state-message error" role="alert">{{ downloadErrorMessage }}</p>
         }
 
         <div class="product-filters" aria-label="Product search and filters">
@@ -62,6 +62,7 @@
           <img
             [src]="getImage(product)"
             [alt]="product.productName"
+            loading="lazy"
           />
                 <h2>{{ product.productName }}</h2>
                 <p>{{ product.description }}</p>
@@ -75,11 +76,11 @@
         }
 
         @if (isLoading) {
-        <p class="state-message">Loading products...</p>
+        <p class="state-message" aria-live="polite">Loading products...</p>
         }
 
         @if (errorMessage) {
-        <p class="state-message error">{{ errorMessage }}</p>
+        <p class="state-message error" role="alert">{{ errorMessage }}</p>
         }
     </div>
 </section>
