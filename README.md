@@ -6,7 +6,7 @@ MJAV Rubber Band Company is a full-stack B2B wholesale rubber band management pr
 
 ## Project Status
 
-The Angular frontend, Spring Boot backend, MySQL database connection, JWT login, role-based routing, enquiry workflow, customer portal, admin workflows, quotation management, order management, invoice management, support messaging, JUnit/Mockito backend tests, Docker build files, GitHub Actions CI checks, and AWS deployment documentation are implemented. The project is locally prepared for AWS deployment; the actual AWS resources still need to be created and configured.
+The Angular frontend, Spring Boot backend, MySQL database connection, JWT login, role-based routing, enquiry workflow, customer portal, admin workflows, quotation management, order management, invoice management, support messaging, JUnit/Mockito backend tests, Docker build files, and GitHub Actions CI/CD are implemented and live in production. The site is deployed on AWS (S3 + CloudFront for the frontend, Elastic Beanstalk + RDS MySQL for the backend) at [mjavrubberbands.com](https://mjavrubberbands.com), with GitHub Actions deploying automatically on every push to `main`.
 
 ## Tech Stack
 
@@ -50,7 +50,6 @@ The Angular frontend, Spring Boot backend, MySQL database connection, JWT login,
 - Products
 - Product Details
 - Industries
-- Quality
 - Enquiry
 - Contact Us
 
@@ -242,9 +241,6 @@ This runs the Git whitespace check, Angular TypeScript check, Angular production
 
 The script uses the portable Node.js 22 runtime when available. If no portable runtime is found, it stops early when the active Node.js version is not Node 22 LTS.
 
-## AWS Deployment Next Steps
+## Live Deployment
 
-- Create AWS resources for S3, CloudFront, backend hosting, RDS MySQL, and CloudWatch.
-- Configure production environment variables and secrets in AWS.
-- Deploy the Angular production build and Spring Boot backend artifact/container.
-- Run the post-deployment smoke test from `docs/architecture/pre-aws-readiness-checklist.md`.
+The site is live at [mjavrubberbands.com](https://mjavrubberbands.com). Every push to `main` triggers `.github/workflows/deploy-aws.yml`, which builds and deploys the Spring Boot backend to Elastic Beanstalk and the Angular frontend to S3 with a CloudFront cache invalidation. Database schema and content changes are not part of this pipeline and must be applied to the production RDS MySQL instance separately.
