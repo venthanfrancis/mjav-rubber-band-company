@@ -1,6 +1,6 @@
 # MJAV Rubber Band Company
 
-[![MJAV CI](https://github.com/VS-Studio-Hub/mjav-rubber-band-company/actions/workflows/ci.yml/badge.svg)](https://github.com/VS-Studio-Hub/mjav-rubber-band-company/actions/workflows/ci.yml)
+[![MJAV CI](https://github.com/venthanfrancis/mjav-rubber-band-company/actions/workflows/ci.yml/badge.svg)](https://github.com/venthanfrancis/mjav-rubber-band-company/actions/workflows/ci.yml)
 
 MJAV Rubber Band Company is a full-stack B2B wholesale rubber band management project. The application is designed for wholesalers, distributors, packaging businesses, industrial buyers, and manufacturing units that purchase rubber bands in bulk quantities.
 
