@@ -22,6 +22,12 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      - name: TEMP debug AWS_ROLE_ARN secret
+        run: |
+          VALUE="${{ secrets.AWS_ROLE_ARN }}"
+          echo "Length: ${#VALUE}"
+          echo -n "$VALUE" | sha256sum
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
